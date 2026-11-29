@@ -87,7 +87,9 @@ export default function Inmuebles() {
     variables: { search: busqueda.trim() || null },
     fetchPolicy: 'network-only',
   });
-  const { data: dataActivos } = useQuery(GET_ACTIVOS_SELECT);
+  const { data: dataActivos, refetch: refetchActivos } = useQuery(GET_ACTIVOS_SELECT, {
+    fetchPolicy: 'network-only',
+  });
   const [guardarInmueble] = useMutation(GUARDAR_INMUEBLE);
 
   const inmuebles: any[] = useMemo(() => data?.todosInmuebles || [], [data]);
@@ -109,6 +111,7 @@ export default function Inmuebles() {
     setForm((prev: any) => ({ ...prev, [campo]: valor }));
 
   const abrirNueva = () => {
+    refetchActivos();
     setEditando(false);
     setFiltroActivo('');
     setShowActivoDropdown(false);
@@ -165,7 +168,14 @@ export default function Inmuebles() {
       title="Ficha de Inmuebles e Inspección Técnica (I.T.E.)"
       actions={[
         ...(puedeEditar ? [{ label: 'Nueva ficha', icon: '+', onClick: abrirNueva }] : []),
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
+        {
+          label: 'Actualizar',
+          icon: '↺',
+          onClick: () => {
+            refetch();
+            refetchActivos();
+          }
+        },
       ]}
       toolbar={
         <input
