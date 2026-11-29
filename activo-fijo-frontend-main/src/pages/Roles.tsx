@@ -767,7 +767,7 @@ export default function Roles() {
 
       {/* ==================== MODAL: ABM ROL ==================== */}
       {showRolModal && (
-        <div className="modal-overlay" onClick={() => setShowRolModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editRolObj ? 'Editar Rol' : 'Nuevo Rol'}</h2>
             <div className="form-grid">
@@ -800,7 +800,7 @@ export default function Roles() {
 
       {/* ==================== MODAL: ABM PERMISO ==================== */}
       {showPermModal && (
-        <div className="modal-overlay" onClick={() => setShowPermModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editPermObj ? 'Editar Permiso' : 'Nuevo Permiso'}</h2>
             <div className="form-group">

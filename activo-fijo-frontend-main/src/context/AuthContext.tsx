@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     // Llamar al backend para eliminar la cookie
-    fetch('http://localhost:8000/graphql/', {
+    fetch('/graphql/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.removeItem('esAdmin');
       setUser(null);
     };
-    fetch('http://localhost:8000/graphql/', {
+    fetch('/graphql/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

@@ -193,36 +193,18 @@ const requiereDatosTecnicos = (grupo: any): boolean => {
 // Helper functions for office/group codes
 function getOfficeUnifiedCode(ofic: any): string {
   if (!ofic) return '';
-  const parts = [];
-  let current = ofic;
-  while (current) {
-    parts.unshift(current.codDpto);
-    current = current.codPadre;
-  }
-  return parts.join('');
+  return String(ofic.codDpto || '').trim();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function getGroupFullCode(grupo: any): string {
   if (!grupo) return '';
-  const parts = [];
-  let current = grupo;
-  while (current) {
-    parts.unshift(current.codHijo);
-    current = current.codPadre;
-  }
-  return parts.join('-');
+  return grupo.codHijo || '';
 }
 
 function getGroupUnifiedCode(grupo: any): string {
   if (!grupo) return '';
-  const parts = [];
-  let current = grupo;
-  while (current) {
-    parts.unshift(current.codHijo);
-    current = current.codPadre;
-  }
-  return parts.join('');
+  return grupo.codHijo || '';
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -269,7 +251,7 @@ const FORM_VACIO = {
   codGest: '', codActivo: '', codGrupo: '', descripcion: '', codEstado: '',
   nroIngreso: '', monto: '', fecAdqui: '', nroSerie: '',
   codMarca: '', codModelo: '', codProve: '', codCond: '', codUnidad: '',
-  organismoFinanciador: '', codRube: '', nroConvenio: '', estadoRegistro: 'ELABORADO'
+  organismoFinanciador: '', codRube: '', nroConvenio: '', estadoRegistro: 'APROBADO'
 };
 
 const ITEMS_POR_PAGINA = 20;
@@ -293,7 +275,6 @@ export default function Activos() {
   const [paginaActual, setPaginaActual] = useState(1);
   const [selectedActivoSpecs, setSelectedActivoSpecs] = useState<any>(null);
   const [showSpecsModal, setShowSpecsModal] = useState(false);
-  const [showMassSpecsModal, setShowMassSpecsModal] = useState(false);
   const [showVehiculoModal, setShowVehiculoModal] = useState(false);
   const [selectedActivoVehiculo, setSelectedActivoVehiculo] = useState<any>(null);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -304,10 +285,8 @@ export default function Activos() {
   const [showHistorialModal, setShowHistorialModal] = useState(false);
   const [selectedActivoHistorial, setSelectedActivoHistorial] = useState<any>(null);
 
-  // Estados para filtro y selección masiva
+  // Estado para filtro de pendientes
   const [soloPendientes, setSoloPendientes] = useState(false);
-  const [selectedActivos, setSelectedActivos] = useState<number[]>([]);
-  const [aprobandoMasivo, setAprobandoMasivo] = useState(false);
   const [dropdownPos, setDropdownPos] = useState<{ top: number, right: number } | null>(null);
 
   useEffect(() => {
@@ -325,6 +304,7 @@ export default function Activos() {
 
   // Autocomplete search states for grupos
   const [grupoSearch, setGrupoSearch] = useState('');
+  const [showGruposDropdown, setShowGruposDropdown] = useState(false);
 
   // Autocomplete search states for ingresos
   const [ingresoSearch, setIngresoSearch] = useState('');
@@ -397,13 +377,16 @@ export default function Activos() {
 
 
   // ==================== HANDLERS ====================
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleSelectGrupo = (g: any) => {
-    setForm({ ...form, codGrupo: g.codGrupo.toString(), codMarca: '', codModelo: '' });
+    const val = g.codGrupo.toString();
+    setForm((prev: any) => {
+      const nextCode = !editId && prev.nroIngreso && val ? autoGenerateCode(prev.nroIngreso, val) : prev.codActivo;
+      return { ...prev, codGrupo: val, codActivo: nextCode, codMarca: '', codModelo: '' };
+    });
     setGrupoSelDes(g.desGrupo || '');
     const unified = getGroupUnifiedCode(g);
-    setGrupoSearch(`[${unified}] ${g.desGrupo}`);
-
+    setGrupoSearch(`[${unified}] ${getGroupSpecificPath(g)}`);
+    setShowGruposDropdown(false);
   };
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -413,14 +396,33 @@ export default function Activos() {
 
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const filteredGrupos = cats?.todosGrupos?.filter((g: any) => {
-    const fullCode = getGroupFullCode(g).toLowerCase();
-    const unifiedCode = getGroupUnifiedCode(g).toLowerCase();
-    const text = g.desGrupo.toLowerCase();
-    const query = grupoSearch.toLowerCase();
-    return text.includes(query) || fullCode.includes(query) || unifiedCode.includes(query);
-  }) || [];
+  const filteredGrupos = React.useMemo(() => {
+    const query = grupoSearch.trim().toLowerCase();
+    const list: Array<{ g: any; rootName: string; unified: string; specificPath: string }> = [];
+    groupedLeaves.forEach(({ rootName, items }: any) => {
+      items.forEach((g: any) => {
+        const fullCode = getGroupFullCode(g).toLowerCase();
+        const unified = getGroupUnifiedCode(g);
+        const specificPath = getGroupSpecificPath(g);
+        if (
+          !query ||
+          specificPath.toLowerCase().includes(query) ||
+          (g.desGrupo || '').toLowerCase().includes(query) ||
+          rootName.toLowerCase().includes(query) ||
+          fullCode.includes(query) ||
+          unified.toLowerCase().includes(query)
+        ) {
+          list.push({ g, rootName, unified, specificPath });
+        }
+      });
+    });
+    return list.sort((a, b) => {
+      const aDigit = /^\d/.test(a.unified);
+      const bDigit = /^\d/.test(b.unified);
+      if (aDigit !== bDigit) return aDigit ? -1 : 1;
+      return a.unified.localeCompare(b.unified, undefined, { numeric: true });
+    });
+  }, [groupedLeaves, grupoSearch]);
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const filteredIngresos = cats?.todosIngresos?.filter((i: any) => {
@@ -622,6 +624,7 @@ export default function Activos() {
     setShowModal(true);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleAprobar = async (nroActivo: any) => {
     if (!window.confirm('¿Está seguro de que desea APROBAR este activo? Esta acción bloqueará campos contables y no podrá deshacerse.')) {
       return;
@@ -635,49 +638,6 @@ export default function Activos() {
     } catch (e: any) {
       setError('Error al aprobar activo: ' + e.message);
     }
-  };
-
-  const handleAprobarMasivo = async () => {
-    if (selectedActivos.length === 0) return;
-    if (!window.confirm(`¿Está seguro de que desea APROBAR los ${selectedActivos.length} activos seleccionados?`)) return;
-
-    setAprobandoMasivo(true);
-    setMensaje('');
-    setError('');
-    let successCount = 0;
-    
-    try {
-      await Promise.all(
-        selectedActivos.map(async (id) => {
-          await aprobarActivo({ variables: { nroActivo: parseInt(String(id)) } });
-          successCount++;
-        })
-      );
-      setMensaje(`Se aprobaron ${successCount} activos con éxito.`);
-      setSelectedActivos([]); // Limpiar selección
-      refetch();
-    } catch (e: any) {
-      setError(`Error al aprobar algunos activos. Se aprobaron ${successCount} correctamente.`);
-      refetch();
-    } finally {
-      setAprobandoMasivo(false);
-    }
-  };
-
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      const allIds = activosPaginados.filter((a: any) => a.aB !== 'B').map((a: any) => a.nroActivo);
-      setSelectedActivos(allIds);
-    } else {
-      setSelectedActivos([]);
-    }
-  };
-
-  const handleSelectRow = (nroActivo: number, esBaja?: boolean) => {
-    if (esBaja) return;
-    setSelectedActivos(prev => 
-      prev.includes(nroActivo) ? prev.filter(id => id !== nroActivo) : [...prev, nroActivo]
-    );
   };
 
   const handleSubmitIndividual = async () => {
@@ -790,26 +750,6 @@ export default function Activos() {
       show: true,
     },
     {
-      label: `Espec. Masivas (${selectedActivos.length})`,
-      icon: '',
-      onClick: () => {
-        const assetsToSpec = activosPaginados.filter((a: any) => selectedActivos.includes(a.nroActivo));
-        const groups = new Set(assetsToSpec.map((a: any) => a.codGrupo?.codGrupo));
-        if (groups.size > 1) {
-          alert('Para aplicar especificaciones en masa, todos los activos seleccionados deben pertenecer al mismo Grupo.');
-          return;
-        }
-        setShowMassSpecsModal(true);
-      },
-      show: selectedActivos.length > 0 && puedeEditar,
-    },
-    {
-      label: aprobandoMasivo ? 'Aprobando...' : `Aprobar (${selectedActivos.length})`,
-      icon: '',
-      onClick: handleAprobarMasivo,
-      show: selectedActivos.length > 0 && puedeEditar,
-    },
-    {
       label: 'Actualizar',
       icon: '↻',
       onClick: () => refetch(),
@@ -867,14 +807,6 @@ export default function Activos() {
         <table>
           <thead>
             <tr>
-              <th style={{ width: '40px', textAlign: 'center' }}>
-                <input 
-                  type="checkbox" 
-                  checked={activosPaginados.length > 0 && selectedActivos.length === activosPaginados.length}
-                  onChange={handleSelectAll}
-                  className="form-checkbox h-4 w-4 text-blue-600 rounded bg-slate-800 border-slate-600 cursor-pointer"
-                />
-              </th>
               <th>Código</th>
               <th>Descripción</th>
               <th>Grupo</th>
@@ -891,7 +823,6 @@ export default function Activos() {
             {loading ? (
               Array.from({ length: ITEMS_POR_PAGINA }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse border-b border-slate-700/30">
-                  <td><div className="h-4 bg-slate-700 rounded w-4 mx-auto"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-44"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-28"></div></td>
@@ -907,29 +838,20 @@ export default function Activos() {
             ) : (
               <>
                 {activosPaginados.length === 0 && (
-                  <tr><td colSpan={11} className="table-empty">No hay activos registrados</td></tr>
+                  <tr><td colSpan={10} className="table-empty">No hay activos registrados</td></tr>
                 )}
                 {activosPaginados.map((a: any) => {
                   const esBaja = a.aB === 'B';
                   return (
                   <tr
                     key={a.nroActivo}
-                    className={`border-b border-slate-700 hover:bg-slate-700/30 transition ${selectedActivos.includes(a.nroActivo) ? 'bg-slate-700/20' : ''}`}
+                    className="border-b border-slate-700 hover:bg-slate-700/30 transition"
                     style={esBaja ? {
                       backgroundColor: 'rgba(127, 29, 29, 0.18)',
                       borderLeft: '3px solid #ef4444',
                       opacity: 0.82
                     } : undefined}
                   >
-                    <td style={{ textAlign: 'center' }}>
-                      <input 
-                        type="checkbox" 
-                        checked={selectedActivos.includes(a.nroActivo)}
-                        onChange={() => handleSelectRow(a.nroActivo, esBaja)}
-                        disabled={esBaja}
-                        className="form-checkbox h-4 w-4 text-blue-600 rounded bg-slate-800 border-slate-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
-                      />
-                    </td>
                     <td><strong style={{ fontFamily: 'monospace', color: 'var(--primary)' }}>{a.codActivo}</strong></td>
                     <td className="max-w-[200px] truncate" title={a.descripcion}>
                       {a.descripcion}
@@ -1020,32 +942,6 @@ export default function Activos() {
                             Editar
                           </button>
                         )}
-                        {puedeEditar && !esBaja && a.estadoRegistro !== 'APROBADO' && (
-                          <button
-                            style={{
-                              background: 'none', border: 'none', padding: '8px 16px',
-                              textAlign: 'left', fontSize: '0.85rem', color: '#16a34a', cursor: 'pointer'
-                            }}
-                            onClick={() => { setOpenDropdownId(null); handleAprobar(a.nroActivo); }}
-                            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                          >
-                            Aprobar
-                          </button>
-                        )}
-                        {!esBaja && (
-                          <button
-                            style={{
-                              background: 'none', border: 'none', padding: '8px 16px',
-                              textAlign: 'left', fontSize: '0.85rem', color: '#2563eb', cursor: 'pointer'
-                            }}
-                            onClick={() => { setOpenDropdownId(null); setSelectedActivoSpecs(a); setShowSpecsModal(true); }}
-                            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                          >
-                            Especificaciones
-                          </button>
-                        )}
                         <button
                           style={{
                             background: 'none', border: 'none', padding: '8px 16px',
@@ -1079,19 +975,6 @@ export default function Activos() {
                         >
                           Generar Etiqueta
                         </button>
-                        {!esBaja && (
-                          <button
-                            style={{
-                              background: 'none', border: 'none', padding: '8px 16px',
-                              textAlign: 'left', fontSize: '0.85rem', color: '#0d9488', cursor: 'pointer'
-                            }}
-                            onClick={() => { setOpenDropdownId(null); setSelectedActivoVehiculo(a); setShowVehiculoModal(true); }}
-                            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                          >
-                            Datos Vehículo
-                          </button>
-                        )}
                       </div>
                     )}
                   </div>
@@ -1126,7 +1009,7 @@ export default function Activos() {
 
       {/* Modal */}
 {showModal && (
-  <div className="modal-overlay" onClick={cerrarModal}>
+  <div className="modal-overlay">
     <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
       
       {/* Header */}
@@ -1211,11 +1094,30 @@ export default function Activos() {
                 disabled={editId !== null}
               >
                 <option value="">Seleccione el Ingreso...</option>
-                {cats?.todosIngresos?.map((i: any) => (
-                  <option key={`ing-${i.nroIngreso}`} value={String(i.nroIngreso)}>
-                    #{i.nroIngreso} - {i.glosa || 'Sin glosa'}
-                  </option>
-                ))}
+                {(() => {
+                  const usados = new Set(
+                    (cats?.todosActivos || [])
+                      .map((a: any) => a.nroIngreso?.nroIngreso)
+                      .filter((n: any) => n !== undefined && n !== null)
+                      .map((n: any) => String(n))
+                  );
+                  const lista = [...(cats?.todosIngresos || [])]
+                    .filter((i: any) => {
+                      if (editId !== null) return String(i.nroIngreso) === String(form.nroIngreso);
+                      if (i.estado === 'B') return false;
+                      return !usados.has(String(i.nroIngreso));
+                    })
+                    .sort((a: any, b: any) => Number(a.nroIngreso) - Number(b.nroIngreso));
+
+                  if (lista.length === 0 && editId === null) {
+                    return <option value="" disabled>No hay ingresos pendientes por registrar</option>;
+                  }
+                  return lista.map((i: any) => (
+                    <option key={`ing-${i.nroIngreso}`} value={String(i.nroIngreso)}>
+                      #{i.nroIngreso} - {i.glosa || 'Sin glosa'}
+                    </option>
+                  ));
+                })()}
               </select>
             </div>
           </div>
@@ -1258,64 +1160,40 @@ export default function Activos() {
           <div className="form-grid">
             <div className="form-group">
               <label>Grupo *</label>
-<input
-  type="text"
-  placeholder="Buscar grupo por nombre o código..."
-  value={grupoSearch}
-  onChange={e => setGrupoSearch(e.target.value)}
-  disabled={editId !== null && form.estadoRegistro === 'APROBADO'}
-  style={{ marginBottom: '8px', width: '100%' }}
-/>
-              <select
-                name="codGrupo"
-                style={modalError && !form.codGrupo ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}
-                value={form.codGrupo}
-                onChange={e => {
-                  const val = e.target.value;
-                  const selectedGrp = cats?.todosGrupos?.find((g: any) => String(g.codGrupo) === val);
-                  setGrupoSelDes(selectedGrp?.desGrupo || '');
-                  setForm((prev: any) => {
-                    const nextCode = prev.nroIngreso && val ? autoGenerateCode(prev.nroIngreso, val) : '';
-                    return { ...prev, codGrupo: val, codActivo: nextCode };
-                  });
-                }}
-                disabled={editId !== null && form.estadoRegistro === 'APROBADO'}
-              >
-                <option value="">Seleccione el Bien Específico...</option>
-                {form.codGrupo && !groupedLeaves.some((grp: any) => grp.items.some((it: any) => String(it.codGrupo) === String(form.codGrupo))) && (
-                  <option value={String(form.codGrupo)}>
-                    (Selección actual) {cats?.todosGrupos?.find((g: any) => String(g.codGrupo) === String(form.codGrupo))?.desGrupo || form.codGrupo}
-                  </option>
+              <div className="autocomplete-container">
+                <input
+                  type="text"
+                  value={grupoSearch}
+                  style={modalError && !form.codGrupo ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}
+                  onChange={e => {
+                    setGrupoSearch(e.target.value);
+                    setGrupoSelDes('');
+                    setForm((prev: any) => ({ ...prev, codGrupo: '', codActivo: editId ? prev.codActivo : '' }));
+                    setShowGruposDropdown(true);
+                  }}
+                  onFocus={() => setShowGruposDropdown(true)}
+                  onBlur={() => setTimeout(() => setShowGruposDropdown(false), 200)}
+                  placeholder="Buscar grupo por código o nombre..."
+                  disabled={editId !== null && form.estadoRegistro === 'APROBADO'}
+                />
+                {showGruposDropdown && !(editId !== null && form.estadoRegistro === 'APROBADO') && (
+                  <ul className="autocomplete-dropdown">
+                    {filteredGrupos.map(({ g, rootName, unified, specificPath }) => (
+                      <li
+                        key={`grp-${g.codGrupo}`}
+                        className="autocomplete-item"
+                        onClick={() => handleSelectGrupo(g)}
+                      >
+                        <div style={{ fontWeight: 600 }}>[{unified}] {specificPath}</div>
+                        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>📁 {rootName}</div>
+                      </li>
+                    ))}
+                    {filteredGrupos.length === 0 && (
+                      <li className="autocomplete-no-results">No se encontraron grupos</li>
+                    )}
+                  </ul>
                 )}
-                {groupedLeaves
-  .map(({ rootName, items }: any) => ({
-    rootName,
-    items: items.filter((g: any) => {
-      const query = grupoSearch.trim().toLowerCase();
-      return (
-        String(g.codGrupo) === String(form.codGrupo) ||
-        getGroupUnifiedCode(g).toLowerCase().includes(query) ||
-        getGroupFullCode(g).toLowerCase().includes(query) ||
-        getGroupSpecificPath(g).toLowerCase().includes(query) ||
-        rootName.toLowerCase().includes(query)
-      );
-    })
-  }))
-  .filter((grp: any) => grp.items.length > 0)
-  .map(({ rootName, items }: any) => (
-                  <optgroup key={`optgrp-${rootName}`} label={`📁 ${rootName}`}>
-                    {items.map((g: any) => {
-                      const unified = getGroupUnifiedCode(g);
-                      const specificPath = getGroupSpecificPath(g);
-                      return (
-                        <option key={`grp-${g.codGrupo}`} value={String(g.codGrupo)}>
-                          [{unified}] {specificPath}
-                        </option>
-                      );
-                    })}
-                  </optgroup>
-                ))}
-              </select>
+              </div>
             </div>
             <div className="form-group">
               <label>Estado *</label>
@@ -1408,34 +1286,33 @@ export default function Activos() {
             <input type="text" name="nroConvenio" value={form.nroConvenio} onChange={handleChange} placeholder="Ej: Conv. MEFP-2026" />
           </div>
 
+          <div className="section-bar" style={{ margin: '1rem 0 0.5rem' }}>Marca, Modelo y Datos Técnicos</div>
+          <div className="form-grid">
+            <div className="form-group">
+              <label>Marca</label>
+              <select name="codMarca" value={form.codMarca} onChange={handleChange}>
+                <option value="">Seleccionar...</option>
+                {cats?.todasMarcas?.map((m: any) => (
+                  <option key={m.codMarca} value={m.codMarca}>{m.desMarca}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label>Modelo</label>
+              <select name="codModelo" value={form.codModelo} onChange={handleChange}>
+                <option value="">Seleccionar...</option>
+                {modelosFiltrados.map((m: any) => (
+                  <option key={m.codModelo} value={m.codModelo}>{m.desModelo}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           {!esSimple && (
-            <>
-              <div className="section-bar" style={{ margin: '1rem 0 0.5rem' }}>Datos Técnicos (Equipo Detallado)</div>
-              <div className="form-grid">
-                <div className="form-group">
-                  <label>Nro. Serie</label>
-                  <input name="nroSerie" value={form.nroSerie} onChange={handleChange} placeholder="Número de serie" />
-                </div>
-                <div className="form-group">
-                  <label>Marca</label>
-                  <select name="codMarca" value={form.codMarca} onChange={handleChange} disabled={editId !== null && form.estadoRegistro === 'APROBADO'}>
-                    <option value="">Seleccionar...</option>
-                    {cats?.todasMarcas?.map((m: any) => (
-                      <option key={m.codMarca} value={m.codMarca}>{m.desMarca}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="form-group form-group-full">
-                <label>Modelo</label>
-                <select name="codModelo" value={form.codModelo} onChange={handleChange} disabled={editId !== null && form.estadoRegistro === 'APROBADO'}>
-                  <option value="">Seleccionar...</option>
-                  {modelosFiltrados.map((m: any) => (
-                    <option key={m.codModelo} value={m.codModelo}>{m.desModelo}</option>
-                  ))}
-                </select>
-              </div>
-            </>
+            <div className="form-group form-group-full">
+              <label>Nro. Serie</label>
+              <input name="nroSerie" value={form.nroSerie} onChange={handleChange} placeholder="Número de serie" />
+            </div>
           )}
 
           {editId === null && (
@@ -1492,12 +1369,6 @@ export default function Activos() {
             setShowSpecsModal(false);
             setSelectedActivoSpecs(null);
           }}
-        />
-      )}
-      {showMassSpecsModal && selectedActivos.length > 0 && (
-        <SpecsModal
-          activos={activosPaginados.filter((a: any) => selectedActivos.includes(a.nroActivo))}
-          onClose={() => setShowMassSpecsModal(false)}
         />
       )}
       {showVehiculoModal && selectedActivoVehiculo && (
@@ -1665,7 +1536,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal" onClick={e => e.stopPropagation()} style={{ width: '620px' }}>
         <div className="modal-title">
           <span>⚙️ ESPECIFICACIONES TÉCNICAS {activos.length > 1 ? '(MASIVO)' : ''}</span>
@@ -1745,7 +1616,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
         </div>
       </div>
       {showNewOptionModal && (
-        <div className="modal-overlay" onClick={() => setShowNewOptionModal(null)} style={{ zIndex: 10000, background: 'rgba(0,0,0,0.6)' }}>
+        <div className="modal-overlay" style={{ zIndex: 10000, background: 'rgba(0,0,0,0.6)' }}>
           <div className="modal" onClick={e => e.stopPropagation()} style={{ width: '400px' }}>
             <div className="modal-title">
               <span>Crear Nueva Opción</span>
@@ -1994,7 +1865,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-title">
           <span>🚗 FICHA TÉCNICA DE VEHÍCULO</span>
@@ -2431,7 +2302,6 @@ function LabelModal({ activo, onClose }: { activo: any; onClose: () => void }) {
         justifyContent: 'center',
         zIndex: 1000
       }}
-      onClick={onClose}
     >
       <style>{`
         @page {

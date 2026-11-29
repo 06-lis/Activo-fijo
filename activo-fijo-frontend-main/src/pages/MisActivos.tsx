@@ -94,9 +94,10 @@ export default function MisActivos() {
               </tr>
             )}
             {activos.map((a: any) => {
-              // Obtener la última asignación vigente
+              // Obtener la última asignación vigente (estado === 'A')
               const asigList = a.inDetAsigSet || [];
-              const asig = (asigList.length > 0 ? asigList[asigList.length - 1]?.codAsig : null) || {};
+              const detVigente = [...asigList].reverse().find((d: any) => d.codAsig?.estado === 'A') || asigList[asigList.length - 1];
+              const asig = detVigente?.codAsig || {};
               const oficina = asig.codOfic || {};
               const oficinaHierarchy = [oficina.codPadre?.codPadre?.desDpto, oficina.codPadre?.desDpto, oficina.desDpto].filter(Boolean);
               const oficinaPath = oficinaHierarchy.length > 0 ? oficinaHierarchy.join(' > ') : (oficina.desDpto || 'Sin oficina');

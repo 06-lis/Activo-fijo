@@ -242,7 +242,7 @@ export default function Oficinas() {
       </div>
 
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Nueva Oficina / Unidad</h2>
             <div className="form-grid">

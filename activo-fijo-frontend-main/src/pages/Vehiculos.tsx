@@ -2,6 +2,7 @@ import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
+import { UagrmCrest, FICHA_CSS } from '../components/activos/FichaTecnicaModal';
 
 
 // ==================== QUERIES & MUTATIONS ====================
@@ -632,17 +633,14 @@ export default function Vehiculos() {
                   <th style={{ width: '60px' }}>Imagen</th>
                   <th style={{ width: '120px' }}>Código Activo</th>
                   <th>Descripción del Activo</th>
-                  <th style={{ width: '100px' }}>Placa</th>
-                  <th style={{ width: '100px' }}>Tipo</th>
+                  <th style={{ width: '95px' }}>Placa</th>
+                  <th style={{ width: '95px' }}>Tipo</th>
                   <th style={{ width: '120px' }}>Marca / Modelo</th>
-                  <th style={{ width: '120px' }}>Año / Color</th>
-                  <th style={{ width: '150px' }}>Chasis / Motor</th>
-                  <th style={{ width: '110px' }}>RUAT</th>
+                  <th style={{ width: '110px' }}>Año / Color</th>
+                  <th style={{ width: '100px' }}>RUAT</th>
                   <th style={{ width: '130px' }}>Chofer Asignado</th>
-                  <th style={{ width: '115px' }}>Inspección ITV</th>
-                  <th style={{ width: '100px' }}>SIPAP</th>
-                  <th style={{ width: '120px' }}>Estado SOAT</th>
-                  <th style={{ width: '160px', textAlign: 'center' }}>Acciones</th>
+                  <th style={{ width: '115px' }}>Estado SOAT</th>
+                  <th style={{ width: '150px', textAlign: 'center' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -656,8 +654,9 @@ export default function Vehiculos() {
                       <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
                       <td><div className="h-4 bg-slate-700 rounded w-24"></div></td>
                       <td><div className="h-4 bg-slate-700 rounded w-20"></div></td>
-                      <td><div className="h-6 bg-slate-700 rounded w-28"></div></td>
                       <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
+                      <td><div className="h-4 bg-slate-700 rounded w-24"></div></td>
+                      <td><div className="h-4 bg-slate-700 rounded w-20"></div></td>
                       <td><div className="h-6 bg-slate-700 rounded w-28 mx-auto"></div></td>
                     </tr>
                   ))
@@ -690,10 +689,6 @@ export default function Vehiculos() {
                     <td style={{ textTransform: 'uppercase', fontSize: '0.75rem' }}>{v.tipo || '-'}</td>
                     <td>{v.marca || '-'} / {v.modelo || '-'}</td>
                     <td>{v.anio || '-'} / {v.color || '-'}</td>
-                    <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
-                      C: {v.chasis || '-'}<br />
-                      M: {v.motor || '-'}
-                    </td>
                     <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{v.ruat || '-'}</td>
                     <td style={{ fontSize: '0.8rem' }}>
                       {v.nombreChofer ? (
@@ -724,14 +719,6 @@ export default function Vehiculos() {
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.75rem' }}>Sin chofer</span>
                       )}
-                    </td>
-                    <td>
-                      <span className={`badge ${v.itvEstado === 'VIGENTE' ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.7rem', padding: '2px 6px' }}>
-                        ITV {v.itvGestion || 'Pendiente'}: {v.itvEstado || 'Vigente'}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: '0.8rem', fontFamily: 'monospace', fontWeight: 600 }}>
-                      {v.codigoSipap || '-'}
                     </td>
                     <td>{getSoatBadge(v.fechaVencimientoSoat)}</td>
                     <td style={{ textAlign: 'center' }}>
@@ -791,7 +778,7 @@ export default function Vehiculos() {
 
       {/* DETAIL MODAL (FICHA TÉCNICA VIEW) */}
       {selectedVehiculo && (
-        <div className="modal-overlay" onClick={() => setSelectedVehiculo(null)}>
+        <div className="modal-overlay">
           <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               <span>Ficha Técnica Vehicular</span>
@@ -823,7 +810,7 @@ export default function Vehiculos() {
 
       {/* EDIT / CREATE MODAL */}
       {(editingVehiculo || isCreating) && (
-        <div className="modal-overlay" onClick={() => { setEditingVehiculo(null); setIsCreating(false); }}>
+        <div className="modal-overlay">
           <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               <span>{isCreating ? 'Registrar Ficha Técnica de Vehículo' : 'Editar Ficha Técnica de Vehículo'}</span>
@@ -1246,311 +1233,319 @@ export default function Vehiculos() {
 // ==================== PRINTABLE SHEET COMPONENT ====================
 function PrintableSheet({ vehicle }: { vehicle: any }) {
   const v = vehicle;
+  const soatVigente = v.fechaVencimientoSoat && new Date(v.fechaVencimientoSoat) >= new Date();
   return (
-    <div style={{ background: 'white', padding: '25px', color: 'black', fontFamily: '"Arial", sans-serif', maxWidth: '780px', margin: '0 auto', fontSize: '11px', lineHeight: '1.3' }}>
-
-      {/* Institution Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #0f172a', paddingBottom: '10px', marginBottom: '15px' }}>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+    <div className="ft-sheet" style={{ maxWidth: '790px', margin: '0 auto' }}>
+      <style>{FICHA_CSS}</style>
+      {/* Membrete institucional */}
+      <header className="ft-header">
+        <div className="ft-head-left">
+          <UagrmCrest />
           <div>
-            <h1 style={{ margin: 0, fontSize: '13px', fontWeight: 'bold', letterSpacing: '0.5px' }}>UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO</h1>
-            <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: '#4a5568' }}>Dirección Universitaria de Activos Fijos</p>
+            <div className="ft-uni">UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO</div>
+            <div className="ft-dir">Dirección Universitaria de Activos Fijos</div>
+            <div className="ft-system">Sistema de Administración de Bienes y Activos Fijos · VSIAF 2.0</div>
+            <div className="ft-loc">Santa Cruz de la Sierra — Bolivia</div>
           </div>
         </div>
-        <div style={{ textAlign: 'right' }}>
-          <span style={{ display: 'inline-block', border: '1.5px solid #1a3c6e', padding: '4px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold', color: '#1a3c6e' }}>
-            FICHA TÉCNICA VEHICULAR
-          </span>
+        <div style={{ textAlign: 'right', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: '4px', background: '#f8fafc' }}>
+          <div style={{ fontSize: '9px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Placa de Control</div>
+          <div style={{ fontFamily: 'monospace', fontSize: '15px', fontWeight: 800, color: '#0f294a', letterSpacing: '0.5px' }}>
+            {v.placa ? v.placa.toUpperCase() : 'SIN PLACA'}
+          </div>
+          <div style={{ fontFamily: 'monospace', fontSize: '10px', color: '#475569', marginTop: '2px' }}>
+            {v.nroActivo?.codActivo || '-'}
+          </div>
         </div>
+      </header>
+
+      <div className="ft-title-band">
+        <span>FICHA TÉCNICA VEHICULAR</span>
+        <span>REGISTRO DE FLOTA · {v.tipo ? String(v.tipo).toUpperCase() : 'VEHÍCULO'}</span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: '15px', marginBottom: '15px' }}>
-        {/* Left Side: General Asset & Vehicle Identifiers */}
-        <div>
-          <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10px', fontWeight: 'bold', margin: '0 0 8px 0', textTransform: 'uppercase' }}>1. Identificación del Activo Fijo</h2>
-          <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '12px' }}>
+      {/* 1. Identificación y Registro Fotográfico */}
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>1. Identificación del Activo y Registro Fotográfico</span>
+          <span className="ft-muted" style={{ fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>
+            {v.estadoMecanico || 'OPERATIVO'}
+          </span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 245px', gap: '12px', alignItems: 'start' }}>
+          <table className="ft-table" style={{ marginBottom: 0 }}>
+            <colgroup>
+              <col style={{ width: '32%' }} />
+              <col style={{ width: '68%' }} />
+            </colgroup>
             <tbody>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold', width: '110px' }}>Código Activo:</td>
-                <td style={{ padding: '3px 0', fontFamily: 'monospace', fontWeight: 'bold', fontSize: '12px' }}>{v.nroActivo?.codActivo}</td>
+                <td className="ft-label">Código Activo</td>
+                <td className="ft-mono">{v.nroActivo?.codActivo || '-'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Descripción:</td>
-                <td style={{ padding: '3px 0' }}>{v.nroActivo?.descripcion}</td>
+                <td className="ft-label">Descripción</td>
+                <td>{v.nroActivo?.descripcion || 'Sin descripción'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Nro. Serie Activo:</td>
-                <td style={{ padding: '3px 0' }}>{v.nroActivo?.nroSerie || 'S/N'}</td>
+                <td className="ft-label">Nro. Serie Activo</td>
+                <td className="ft-mono">{v.nroActivo?.nroSerie || 'S/N'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Monto Adq. / Fecha:</td>
-                <td style={{ padding: '3px 0' }}>
+                <td className="ft-label">Monto Adq. / Fecha</td>
+                <td>
                   {v.nroActivo?.monto ? `Bs. ${parseFloat(v.nroActivo.monto).toLocaleString('es-BO', { minimumFractionDigits: 2 })}` : 'S/M'}
                   {v.nroActivo?.fecAdqui ? ` — ${v.nroActivo.fecAdqui}` : ''}
                 </td>
               </tr>
-            </tbody>
-          </table>
-
-          <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10px', fontWeight: 'bold', margin: '0 0 8px 0', textTransform: 'uppercase' }}>2. Especificaciones Principales del Vehículo</h2>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <tbody>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold', width: '110px' }}>Placa de Control:</td>
-                <td style={{ padding: '3px 0', fontWeight: 'bold', textTransform: 'uppercase', fontSize: '12px', color: '#1e3a8a' }}>{v.placa || 'SIN PLACA'}</td>
+                <td className="ft-label">Placa de Control</td>
+                <td className="ft-mono" style={{ fontWeight: 800, color: '#0f294a' }}>
+                  {v.placa ? v.placa.toUpperCase() : 'SIN PLACA'}
+                </td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Tipo:</td>
-                <td style={{ padding: '3px 0' }}>{v.tipo || 'No especificado'}</td>
+                <td className="ft-label">Tipo de Vehículo</td>
+                <td>{v.tipo || 'No especificado'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Marca / Modelo:</td>
-                <td style={{ padding: '3px 0' }}>{v.marca || 'S/M'} / {v.modelo || 'S/Mod'}</td>
+                <td className="ft-label">Marca / Modelo</td>
+                <td>{v.marca || 'S/M'} / {v.modelo || 'S/Mod'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Año / Color:</td>
-                <td style={{ padding: '3px 0' }}>{v.anio || 'S/A'} / {v.color || 'S/C'}</td>
+                <td className="ft-label">Año / Color</td>
+                <td>{v.anio || 'S/A'} / {v.color || 'S/C'}</td>
               </tr>
               <tr>
-                <td style={{ padding: '3px 0', fontWeight: 'bold' }}>Gestión SOAT:</td>
-                <td style={{ padding: '3px 0' }}>{v.fechaVencimientoSoat ? v.fechaVencimientoSoat.substring(0,4) : 'S/D'}</td>
+                <td className="ft-label">Gestión SOAT</td>
+                <td>{v.fechaVencimientoSoat ? v.fechaVencimientoSoat.substring(0, 4) : 'S/D'}</td>
               </tr>
             </tbody>
           </table>
-        </div>
 
-                {/* Right Side: Images */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ width: '100%', height: '140px', border: '1.5px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', marginBottom: '5px' }}>
-              {v.imagen ? (
-                        <img
-                          src={getMediaUrl(v.imagen)}
-                          alt="Vehículo"
-                          style={{ width: '40px', height: '30px', objectFit: 'cover', border: '1px solid var(--border-light)' }}
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                <div style={{ color: '#94a3b8', fontSize: '10px', fontWeight: 'bold' }}>SIN FOTO</div>
-              )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', overflow: 'hidden', background: '#f8fafc' }}>
+              <div style={{ width: '100%', height: '145px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: '#f1f5f9' }}>
+                {v.imagen ? (
+                  <img
+                    src={getMediaUrl(v.imagen)}
+                    alt="Vehículo"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <span style={{ color: '#94a3b8', fontSize: '10px', fontWeight: 700 }}>SIN FOTOGRAFÍA</span>
+                )}
+              </div>
+              <div style={{ padding: '4px 6px', fontSize: '9px', fontWeight: 700, color: '#475569', textAlign: 'center', borderTop: '1px solid #e2e8f0', textTransform: 'uppercase' }}>
+                Fotografía del Vehículo
+              </div>
             </div>
-            <span style={{ fontSize: '9px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>FOTOGRAFÍA VEHÍCULO</span>
-          </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ width: '110px', height: '120px', border: '1.5px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', marginBottom: '5px' }}>
-              {v.fotoConductor ? (
-                <img
-                  src={getMediaUrl(v.fotoConductor)}
-                  alt="Conductor"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    img.style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div style={{ color: '#94a3b8', fontSize: '10px', fontWeight: 'bold', textAlign: 'center' }}>SIN FOTO<br/>ENCARGADO</div>
-              )}
+            <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', overflow: 'hidden', background: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px', padding: '6px' }}>
+              <div style={{ width: '64px', height: '74px', flexShrink: 0, border: '1px solid #cbd5e1', borderRadius: '3px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9' }}>
+                {v.fotoConductor ? (
+                  <img
+                    src={getMediaUrl(v.fotoConductor)}
+                    alt="Conductor"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <span style={{ color: '#94a3b8', fontSize: '8px', fontWeight: 700, textAlign: 'center' }}>SIN<br />FOTO</span>
+                )}
+              </div>
+              <div style={{ fontSize: '9.5px', lineHeight: 1.3 }}>
+                <div style={{ fontWeight: 700, color: '#475569', textTransform: 'uppercase', fontSize: '8.5px' }}>Conductor Encargado</div>
+                <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
+                  {v.nombreChofer || (v.choferAsignado ? `${v.choferAsignado.nombre} ${v.choferAsignado.apellido}` : 'Sin asignar')}
+                </div>
+                {v.licenciaConducir && (
+                  <div style={{ color: '#475569', fontFamily: 'monospace', fontSize: '9px', marginTop: '2px' }}>
+                    Lic: {v.licenciaConducir}
+                  </div>
+                )}
+              </div>
             </div>
-            <span style={{ fontSize: '9px', color: '#64748b', fontWeight: 'bold', textTransform: 'uppercase' }}>FOTO ENCARGADO</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Mechanical specifications */}
-      <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10px', fontWeight: 'bold', margin: '0 0 8px 0', textTransform: 'uppercase' }}>3. Datos Mecánicos e Identificadores</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '15px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {/* 2. Datos Mecánicos e Identificadores */}
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>2. Datos Mecánicos e Identificadores</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '32%' }} />
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '32%' }} />
+          </colgroup>
           <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '110px' }}>Número de Motor:</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.motor || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Número de Chasis:</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.chasis || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Cilindrada (cc):</td>
-              <td style={{ padding: '4px 0' }}>{v.cilindrada ? `${v.cilindrada} cc` : '-'}</td>
+            <tr>
+              <td className="ft-label">Número de Motor</td>
+              <td className="ft-mono">{v.motor || '-'}</td>
+              <td className="ft-label">Nro. RUAT</td>
+              <td className="ft-mono">{v.ruat || '-'}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>País Industria:</td>
-              <td style={{ padding: '4px 0' }}>{v.industria || '-'}</td>
+              <td className="ft-label">Número de Chasis</td>
+              <td className="ft-mono">{v.chasis || '-'}</td>
+              <td className="ft-label">C. Propietario (CRP)</td>
+              <td className="ft-mono">{v.carnetProp || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Cilindrada (cc)</td>
+              <td>{v.cilindrada ? `${v.cilindrada} cc` : '-'}</td>
+              <td className="ft-label">Nro. Póliza Import.</td>
+              <td>{v.poliza || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">País Industria</td>
+              <td>{v.industria || '-'}</td>
+              <td className="ft-label">Nro. Factura Compra</td>
+              <td>{v.factura || '-'}</td>
             </tr>
           </tbody>
         </table>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '110px' }}>Nro. RUAT:</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.ruat || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>C. Propietario (CRP):</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.carnetProp || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Nro. Póliza Import:</td>
-              <td style={{ padding: '4px 0' }}>{v.poliza || '-'}</td>
-            </tr>
-            <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Nro. Factura Compra:</td>
-              <td style={{ padding: '4px 0' }}>{v.factura || '-'}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      </section>
 
-      {/* Resolutions and legal files */}
-      <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10px', fontWeight: 'bold', margin: '0 0 8px 0', textTransform: 'uppercase' }}>4. Respaldos Legales y Resoluciones Administrativas</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '35px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {/* 3. Respaldos Legales */}
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>3. Respaldos Legales y Resoluciones Administrativas</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
           <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '130px' }}>Resolución Ministerial:</td>
-              <td style={{ padding: '4px 0' }}>{v.resMin || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Resolución Administrativa:</td>
-              <td style={{ padding: '4px 0' }}>{v.resAdm || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Informe Técnico:</td>
-              <td style={{ padding: '4px 0' }}>{v.infTec || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Ley del Estado:</td>
-              <td style={{ padding: '4px 0' }}>{v.leyEstado || '-'}</td>
+            <tr>
+              <td className="ft-label">Resolución Ministerial</td>
+              <td>{v.resMin || '-'}</td>
+              <td className="ft-label">Doc. Transferencia</td>
+              <td>{v.docTransf || '-'}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Decreto Supremo (D.S.):</td>
-              <td style={{ padding: '4px 0' }}>{v.ds || '-'}</td>
+              <td className="ft-label">Resolución Admin.</td>
+              <td>{v.resAdm || '-'}</td>
+              <td className="ft-label">Minuta Compra Venta</td>
+              <td>{v.minuta || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Informe Técnico</td>
+              <td>{v.infTec || '-'}</td>
+              <td className="ft-label">Doc. Compra Venta</td>
+              <td>{v.docCompVen || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Ley del Estado</td>
+              <td>{v.leyEstado || '-'}</td>
+              <td className="ft-label">Acta Compra Venta</td>
+              <td>{v.actaCoVe || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Decreto Supremo (D.S.)</td>
+              <td colSpan={3}>{v.ds || '-'}</td>
             </tr>
           </tbody>
         </table>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '130px' }}>Doc. Transferencia:</td>
-              <td style={{ padding: '4px 0' }}>{v.docTransf || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Minuta Compra Venta:</td>
-              <td style={{ padding: '4px 0' }}>{v.minuta || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Doc. Compra Venta:</td>
-              <td style={{ padding: '4px 0' }}>{v.docCompVen || '-'}</td>
-            </tr>
-            <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Acta Compra Venta:</td>
-              <td style={{ padding: '4px 0' }}>{v.actaCoVe || '-'}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      </section>
 
-      {/* 5. Control Operativo y Conductor Asignado (Normativa UAGRM) */}
-      <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10px', fontWeight: 'bold', margin: '0 0 8px 0', textTransform: 'uppercase' }}>
-        5. Control Operativo UAGRM y Conductor Asignado (RR 150/2005 y Circular 010/2025)
-      </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '25px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      {/* 4. Control Operativo UAGRM */}
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>4. Control Operativo UAGRM y Conductor Asignado (RR 150/2005 y Circular 010/2025)</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '32%' }} />
+            <col style={{ width: '18%' }} />
+            <col style={{ width: '32%' }} />
+          </colgroup>
           <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '130px' }}>Conductor Oficial:</td>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', color: '#1a3c6e' }}>
+            <tr>
+              <td className="ft-label">Conductor Oficial</td>
+              <td style={{ fontWeight: 700, color: '#0f294a' }}>
                 {v.nombreChofer || (v.choferAsignado ? `${v.choferAsignado.nombre} ${v.choferAsignado.apellido}` : 'Sin conductor asignado')}
               </td>
+              <td className="ft-label">Código SIPAP</td>
+              <td className="ft-mono">{v.codigoSipap || '-'}</td>
             </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Licencia de Conducir:</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.licenciaConducir || '-'}</td>
+            <tr>
+              <td className="ft-label">Licencia de Conducir</td>
+              <td className="ft-mono">{v.licenciaConducir || '-'}</td>
+              <td className="ft-label">Seguro SOAT N°</td>
+              <td>{v.soatNro ? `${v.soatNro} (${v.soatAseguradora || 'Aseguradora'})` : '-'}</td>
             </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Teléfono Conductor:</td>
-              <td style={{ padding: '4px 0' }}>{v.telefonoChofer || '-'}</td>
+            <tr>
+              <td className="ft-label">Teléfono Conductor</td>
+              <td>{v.telefonoChofer || '-'}</td>
+              <td className="ft-label">Vigencia SOAT</td>
+              <td style={{ fontWeight: 700, color: soatVigente ? '#166534' : '#991b1b' }}>
+                {v.fechaVencimientoSoat ? `${v.fechaVencimientoSoat} (${soatVigente ? 'VIGENTE' : 'VENCIDO'})` : '-'}
+              </td>
             </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Kilometraje Actual:</td>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>
+            <tr>
+              <td className="ft-label">Kilometraje Actual</td>
+              <td style={{ fontWeight: 700 }}>
                 {v.kilometrajeActual != null ? `${Number(v.kilometrajeActual).toLocaleString('es-BO')} km` : '-'}
               </td>
+              <td className="ft-label">ITV (Policía)</td>
+              <td>{v.itvGestion ? `Gestión ${v.itvGestion} - ${v.itvEstado || 'VIGENTE'}` : '-'}</td>
             </tr>
             <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Estado Mecánico:</td>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', color: v.estadoMecanico === 'OPERATIVO' ? '#166534' : '#991b1b' }}>
+              <td className="ft-label">Estado Mecánico</td>
+              <td style={{ fontWeight: 700, color: v.estadoMecanico === 'OPERATIVO' ? '#166534' : '#991b1b' }}>
                 {v.estadoMecanico || 'OPERATIVO'}
               </td>
+              <td className="ft-label">Certificado ITV</td>
+              <td className="ft-mono">{v.itvCertificado || '-'}</td>
             </tr>
           </tbody>
         </table>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', width: '130px' }}>Código SIPAP (Estado):</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.codigoSipap || '-'}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Seguro SOAT N°:</td>
-              <td style={{ padding: '4px 0' }}>
-                {v.soatNro ? `${v.soatNro} (${v.soatAseguradora || 'Aseguradora'})` : '-'}
-              </td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Vigencia SOAT:</td>
-              <td style={{ padding: '4px 0', fontWeight: 'bold', color: v.fechaVencimientoSoat && new Date(v.fechaVencimientoSoat) >= new Date() ? '#166534' : '#991b1b' }}>
-                {v.fechaVencimientoSoat ? `${v.fechaVencimientoSoat} (${new Date(v.fechaVencimientoSoat) >= new Date() ? 'VIGENTE' : 'VENCIDO'})` : '-'}
-              </td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>ITV (Policía):</td>
-              <td style={{ padding: '4px 0' }}>
-                {v.itvGestion ? `Gestión ${v.itvGestion} - ${v.itvEstado || 'VIGENTE'}` : '-'}
-              </td>
-            </tr>
-            <tr>
-              <td style={{ padding: '4px 0', fontWeight: 'bold' }}>Certificado ITV:</td>
-              <td style={{ padding: '4px 0', fontFamily: 'monospace' }}>{v.itvCertificado || '-'}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      </section>
 
-      {/* Signature blocks */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '30px', marginTop: '45px', textAlign: 'center' }}>
+      {/* Firmas */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '24px', marginTop: '36px', textAlign: 'center' }}>
         <div>
-          <div style={{ borderTop: '1px solid #4a5568', width: '170px', margin: '0 auto 5px auto' }}></div>
-          <p style={{ margin: 0, fontWeight: 'bold', fontSize: '9px' }}>CONDUCTOR / CHOFER</p>
-          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#4a5568', fontWeight: 600 }}>
+          <div style={{ borderTop: '1px solid #475569', width: '170px', margin: '0 auto 5px auto' }}></div>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: '9px' }}>CONDUCTOR / CHOFER</p>
+          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#475569', fontWeight: 600 }}>
             {v.nombreChofer || (v.choferAsignado ? `${v.choferAsignado.nombre} ${v.choferAsignado.apellido}` : 'Custodio Operativo')}
           </p>
-          <p style={{ margin: '1px 0 0 0', fontSize: '7.5px', color: '#718096' }}>
+          <p style={{ margin: '1px 0 0 0', fontSize: '7.5px', color: '#64748b' }}>
             {v.licenciaConducir ? `Lic: ${v.licenciaConducir}` : 'Receptor del Vehículo'}
           </p>
         </div>
         <div>
-          <div style={{ borderTop: '1px solid #4a5568', width: '170px', margin: '0 auto 5px auto' }}></div>
-          <p style={{ margin: 0, fontWeight: 'bold', fontSize: '9px' }}>JEFE DE TRANSPORTES Y TALLERES</p>
-          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#718096' }}>Dpto. de Transporte UAGRM</p>
+          <div style={{ borderTop: '1px solid #475569', width: '170px', margin: '0 auto 5px auto' }}></div>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: '9px' }}>JEFE DE TRANSPORTES Y TALLERES</p>
+          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#64748b' }}>Dpto. de Transporte UAGRM</p>
         </div>
         <div>
-          <div style={{ borderTop: '1px solid #4a5568', width: '170px', margin: '0 auto 5px auto' }}></div>
-          <p style={{ margin: 0, fontWeight: 'bold', fontSize: '9px' }}>DIRECTOR ADM. FINANCIERO</p>
-          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#718096' }}>Autoridad Universitaria UAGRM</p>
+          <div style={{ borderTop: '1px solid #475569', width: '170px', margin: '0 auto 5px auto' }}></div>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: '9px' }}>DIRECTOR ADM. FINANCIERO</p>
+          <p style={{ margin: '2px 0 0 0', fontSize: '8px', color: '#64748b' }}>Autoridad Universitaria UAGRM</p>
         </div>
       </div>
 
-      {/* Print Footer Metadata */}
-      <div style={{ borderTop: '1px solid #e2e8f0', marginTop: '40px', paddingTop: '5px', display: 'flex', justifyContent: 'space-between', fontSize: '8px', color: '#718096' }}>
+      {/* Pie de página */}
+      <div style={{ borderTop: '1px solid #e2e8f0', marginTop: '28px', paddingTop: '6px', display: 'flex', justifyContent: 'space-between', fontSize: '8px', color: '#64748b' }}>
         <span>Fecha de Impresión: {new Date().toLocaleString('es-BO')}</span>
-        <span>Sistema de Gestión de Activos Fijos UAGRM v2.0</span>
+        <span>Sistema de Administración de Bienes y Activos Fijos · VSIAF 2.0 — UAGRM</span>
       </div>
-
     </div>
   );
 }

@@ -1,74 +1,162 @@
 import PageLayout from '../components/ui/PageLayout';
-import React, { useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
-import { VALIDAR_SOLVENCIA } from '../graphql/queries';
+import React, { useState, useMemo } from 'react';
+import { useQuery, useMutation, gql } from '@apollo/client';
+import { VALIDAR_SOLVENCIA, GET_ASIGNACIONES_PAGINADAS } from '../graphql/queries';
 import { REGISTRAR_DEVOLUCION } from '../graphql/mutations';
 import { showToast } from '../utils/toast';
 
-/**
- * Gestión de Devoluciones — Personal de Activo Fijo.
- * Busca un funcionario, lista sus activos asignados (vigentes), permite
- * seleccionar los que se devuelven y registra quién recibe los bienes.
- */
+const GET_DATOS_DEVOLUCION = gql`
+  query GetDatosDevolucion {
+    todosEmpleados {
+      idEmpleado
+      nombre
+      apellido
+      numeroDocumento
+      cargo
+    }
+    todosResponsables {
+      codResp
+      codEmp {
+        idEmpleado
+      }
+    }
+    todasDevoluciones {
+      nroDevolucion
+      codAsig {
+        codAsig
+      }
+      nroActivo {
+        nroActivo
+        codActivo
+        descripcion
+      }
+      idEmpleadoRecibe {
+        idEmpleado
+        nombre
+        apellido
+      }
+      fechaDevolucion
+      observaciones
+      estado
+    }
+  }
+`;
+
+interface Empleado {
+  idEmpleado: number;
+  nombre: string;
+  apellido: string;
+  numeroDocumento: string;
+  cargo: string;
+}
+
+interface ActivoAsignado {
+  nroActivo: number;
+  codActivo: string;
+  descripcion: string;
+  monto: number;
+  codAsig: number;
+  fechaAsig: string;
+}
+
 export default function Devoluciones() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [empleadoSel, setEmpleadoSel] = useState<any>(null);
+  const [empleadoSel, setEmpleadoSel] = useState<Empleado | null>(null);
   const [activosSeleccionados, setActivosSeleccionados] = useState<Set<number>>(new Set());
-  const [idEmpleadoRecibe, setIdEmpleadoRecibe] = useState('');
+  const [idEmpleadoRecibe, setIdEmpleadoRecibe] = useState<string>('');
   const [fechaDevolucion, setFechaDevolucion] = useState(new Date().toISOString().split('T')[0]);
   const [observaciones, setObservaciones] = useState('');
+  const [guardando, setGuardando] = useState(false);
 
-  const { data, loading, refetch } = useQuery(VALIDAR_SOLVENCIA, {
-    variables: { idEmpleado: empleadoSel ? empleadoSel.idEmpleado : 0 },
+  const { data: baseData, loading: loadingBase, refetch: refetchBase } = useQuery(GET_DATOS_DEVOLUCION, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const { data: asigData, loading: loadingAsig, refetch: refetchAsig } = useQuery(GET_ASIGNACIONES_PAGINADAS, {
+    variables: { limit: 1000, offset: 0, estado: 'A' },
+    fetchPolicy: 'network-only',
+  });
+
+  const { refetch: refetchSolvencia } = useQuery(VALIDAR_SOLVENCIA, {
+    variables: { idEmpleado: empleadoSel ? Number(empleadoSel.idEmpleado) : 0 },
     skip: !empleadoSel,
     fetchPolicy: 'network-only',
   });
 
-  const [registrarDevolucion] = useMutation(REGISTRAR_DEVOLUCION, {
-    refetchQueries: [{ query: VALIDAR_SOLVENCIA }],
-  });
+  const [registrarDevolucion] = useMutation(REGISTRAR_DEVOLUCION);
 
-  const solvencia = data?.validarSolvencia || '';
-  const esSolvente = solvencia === 'OK';
-  const activosPendientesMsg = solvencia.startsWith('PENDIENTE:') ? solvencia.replace('PENDIENTE:', '') : '';
+  const empleados: Empleado[] = baseData?.todosEmpleados || [];
+  const responsables = baseData?.todosResponsables || [];
+  const asignacionesActivas = asigData?.todasAsignacionesPaginadas?.results || [];
+  const historialDevoluciones = baseData?.todasDevoluciones || [];
 
-  const handleRegistrar = async () => {
-    if (!empleadoSel) {
-      alert('Selecciona un funcionario.');
-      return;
-    }
-    if (activosSeleccionados.size === 0) {
-      alert('Selecciona al menos un activo a devolver.');
-      return;
-    }
-    if (!idEmpleadoRecibe) {
-      alert('Indica el ID del empleado que recibe los bienes.');
-      return;
-    }
+  // Filtrado predictivo de empleados
+  const empleadosFiltrados = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return [];
+    return empleados.filter(e => {
+      const nombreCompleto = `${e.nombre} ${e.apellido}`.toLowerCase();
+      const ci = (e.numeroDocumento || '').toLowerCase();
+      const cargo = (e.cargo || '').toLowerCase();
+      return nombreCompleto.includes(term) || ci.includes(term) || cargo.includes(term);
+    }).slice(0, 8);
+  }, [searchTerm, empleados]);
 
-    try {
-      // Registrar cada activo seleccionado como devolución
-      for (const nroActivo of activosSeleccionados) {
-        // Necesitamos el cod_asig del activo. Lo obtenemos de la consulta MIS_ACTIVOS
-        // Pero como no la tenemos aquí, usamos el nro_activo directamente
-        await registrarDevolucion({
-          variables: {
-            codAsig: 0, // Se resolverá en el backend si es necesario; aquí usamos 0 como placeholder
-            nroActivo: nroActivo,
-            idEmpleadoRecibe: parseInt(idEmpleadoRecibe, 10),
-            fechaDevolucion: fechaDevolucion || undefined,
-            observaciones: observaciones || undefined,
-          },
-        });
+  // Activos asignados actualmente al empleado seleccionado
+  const activosDelEmpleado = useMemo(() => {
+    if (!empleadoSel) return [];
+
+    // Encontrar todos los codResp asociados al empleado seleccionado
+    const codResps = new Set(
+      responsables
+        .filter((r: any) => String(r.codEmp?.idEmpleado) === String(empleadoSel.idEmpleado))
+        .map((r: any) => String(r.codResp))
+    );
+
+    const activosList: ActivoAsignado[] = [];
+    const vistos = new Set<number>();
+
+    for (const asig of asignacionesActivas) {
+      const esDelEmpleado =
+        (asig.empleadoResponsable && String(asig.empleadoResponsable.idEmpleado) === String(empleadoSel.idEmpleado)) ||
+        (asig.codResp != null && codResps.has(String(asig.codResp)));
+
+      if (esDelEmpleado && asig.inDetAsigSet) {
+        for (const det of asig.inDetAsigSet) {
+          const act = det.nroActivo;
+          if (act && !vistos.has(act.nroActivo)) {
+            vistos.add(act.nroActivo);
+            activosList.push({
+              nroActivo: act.nroActivo,
+              codActivo: act.codActivo,
+              descripcion: act.descripcion,
+              monto: act.monto || 0,
+              codAsig: asig.codAsig,
+              fechaAsig: asig.fechaAsig,
+            });
+          }
+        }
       }
-      showToast('✅ Devolución registrada correctamente');
-      setActivosSeleccionados(new Set());
-      setIdEmpleadoRecibe('');
-      setObservaciones('');
-      refetch();
-    } catch (err: any) {
-      alert('Error al registrar la devolución: ' + err.message);
     }
+
+    return activosList;
+  }, [empleadoSel, responsables, asignacionesActivas]);
+
+  const handleSelectEmpleado = (emp: Empleado) => {
+    setEmpleadoSel(emp);
+    setSearchTerm(`${emp.nombre} ${emp.apellido}`);
+    setActivosSeleccionados(new Set());
+    if (!idEmpleadoRecibe && empleados.length > 0) {
+      // Preseleccionar como receptor al primer empleado que no sea el mismo
+      const otro = empleados.find(e => e.idEmpleado !== emp.idEmpleado) || empleados[0];
+      setIdEmpleadoRecibe(String(otro.idEmpleado));
+    }
+  };
+
+  const handleLimpiarEmpleado = () => {
+    setEmpleadoSel(null);
+    setSearchTerm('');
+    setActivosSeleccionados(new Set());
   };
 
   const toggleActivo = (nroActivo: number) => {
@@ -80,153 +168,444 @@ export default function Devoluciones() {
     });
   };
 
-  if (loading) {
-    return (
-      <PageLayout title="Devoluciones" subtitle="Cargando...">
-        <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>Cargando…</div>
-      </PageLayout>
-    );
-  }
+  const toggleTodos = () => {
+    if (activosSeleccionados.size === activosDelEmpleado.length) {
+      setActivosSeleccionados(new Set());
+    } else {
+      setActivosSeleccionados(new Set(activosDelEmpleado.map(a => a.nroActivo)));
+    }
+  };
+
+  const handleRegistrar = async () => {
+    if (!empleadoSel) {
+      alert('Seleccione un funcionario.');
+      return;
+    }
+    if (activosSeleccionados.size === 0) {
+      alert('Seleccione al menos un activo para registrar su devolución.');
+      return;
+    }
+    if (!idEmpleadoRecibe) {
+      alert('Seleccione el funcionario de Activo Fijo que recibe los bienes.');
+      return;
+    }
+
+    setGuardando(true);
+    try {
+      const activosARegistrar = activosDelEmpleado.filter(a => activosSeleccionados.has(a.nroActivo));
+
+      for (const item of activosARegistrar) {
+        await registrarDevolucion({
+          variables: {
+            codAsig: Number(item.codAsig),
+            nroActivo: Number(item.nroActivo),
+            idEmpleadoRecibe: Number(idEmpleadoRecibe),
+            fechaDevolucion: fechaDevolucion || null,
+            observaciones: observaciones || undefined,
+          },
+        });
+      }
+
+      showToast(`Devolución registrada correctamente (${activosARegistrar.length} activo/s devuelto/s).`);
+      setActivosSeleccionados(new Set());
+      setObservaciones('');
+      await Promise.all([refetchBase(), refetchAsig(), refetchSolvencia()]);
+    } catch (err: any) {
+      alert('Error al registrar la devolución: ' + err.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   return (
     <PageLayout
       title="Devolución de Activos"
-      subtitle="Registro de devolución y liberación de custodia"
+      subtitle="Recepción de bienes y descargo de responsabilidad"
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
+        {
+          label: 'Actualizar',
+          icon: '↺',
+          onClick: () => {
+            refetchBase();
+            refetchAsig();
+            if (empleadoSel) refetchSolvencia();
+          },
+        },
       ]}
     >
-      {/* Paso 1: Buscar funcionario */}
-      <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem' }}>
-        <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', marginBottom: '0.75rem', borderBottom: '2px solid #0d2347', display: 'inline-block' }}>
-          1. Buscar Funcionario
+      {/* Paso 1: Búsqueda predictiva de Funcionario */}
+      <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1.25rem', marginBottom: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', margin: '0 0 0.75rem 0', fontWeight: 700 }}>
+          1. Buscar Funcionario Responsable
         </h3>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Nombre, apellido o CI del funcionario..."
-            style={{ padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px', flex: 1, minWidth: '250px' }}
-          />
-          <button
-            onClick={() => {
-              // Búsqueda simplificada: en una versión completa se usaría un autocomplete
-              // Aquí se asume que el usuario conoce el id_empleado
-              const id = parseInt(searchTerm, 10);
-              if (id) {
-                // Intentar cargar como id_empleado directo
-                // El backend validará
-                setEmpleadoSel({ idEmpleado: id });
-              }
-            }}
-            style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', background: '#1a3c6e', color: '#fff', fontWeight: 600, cursor: 'pointer' }}
-          >
-            Buscar
-          </button>
-        </div>
-        {empleadoSel && (
-          <div style={{ marginTop: '10px', padding: '10px', background: '#e2e8f0', borderRadius: '6px', fontSize: '0.85rem' }}>
-            <strong>Funcionario ID:</strong> {empleadoSel.idEmpleado}&nbsp;&nbsp;
-            <strong>Estado de solvencia:</strong> {esSolvente ? '✅ Solvente (sin activos pendientes)' : '❌ Tiene activos pendientes'}
-            {!esSolvente && (
-              <div style={{ marginTop: '4px', color: '#92400e', fontSize: '0.8rem' }}>
-                Activos pendientes: {activosPendientesMsg}
-              </div>
+        <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 10px 0' }}>
+          Escriba el nombre, apellido o número de carnet (C.I.) del funcionario que devuelve los activos.
+        </p>
+
+        <div style={{ position: 'relative', maxWidth: '600px' }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              placeholder="Ej: Hugo, Guzman, 6745774..."
+              style={{
+                flex: 1,
+                padding: '9px 12px',
+                border: '1px solid #cbd5e1',
+                borderRadius: '6px',
+                fontSize: '0.88rem',
+                outline: 'none',
+              }}
+            />
+            {empleadoSel && (
+              <button
+                onClick={handleLimpiarEmpleado}
+                style={{
+                  padding: '9px 16px',
+                  background: '#f1f5f9',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '6px',
+                  color: '#475569',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Limpiar
+              </button>
             )}
+          </div>
+
+          {/* Menú flotante de resultados predictivos */}
+          {!empleadoSel && empleadosFiltrados.length > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '100%',
+                left: 0,
+                right: 0,
+                marginTop: '4px',
+                background: '#ffffff',
+                border: '1px solid #cbd5e1',
+                borderRadius: '6px',
+                boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                zIndex: 50,
+                maxHeight: '260px',
+                overflowY: 'auto',
+              }}
+            >
+              {empleadosFiltrados.map(emp => (
+                <div
+                  key={emp.idEmpleado}
+                  onClick={() => handleSelectEmpleado(emp)}
+                  style={{
+                    padding: '10px 14px',
+                    borderBottom: '1px solid #f1f5f9',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: '0.84rem',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#f8fafc')}
+                  onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#ffffff')}
+                >
+                  <div>
+                    <span style={{ fontWeight: 700, color: '#1a3c6e' }}>
+                      {emp.nombre} {emp.apellido}
+                    </span>
+                    <span style={{ color: '#64748b', marginLeft: '10px', fontSize: '0.78rem' }}>
+                      C.I.: {emp.numeroDocumento || 'S/N'}
+                    </span>
+                  </div>
+                  <span style={{ color: '#475569', fontSize: '0.76rem', background: '#e2e8f0', padding: '2px 8px', borderRadius: '4px' }}>
+                    {emp.cargo || 'Funcionario'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Tarjeta de funcionario seleccionado */}
+        {empleadoSel && (
+          <div
+            style={{
+              marginTop: '1rem',
+              padding: '1rem',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '6px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1a3c6e' }}>
+                {empleadoSel.nombre} {empleadoSel.apellido}
+              </div>
+              <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '3px' }}>
+                C.I.: <strong>{empleadoSel.numeroDocumento || 'No registrado'}</strong> | Cargo:{' '}
+                <strong>{empleadoSel.cargo || 'Funcionario'}</strong>
+              </div>
+            </div>
+            <div>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '4px 12px',
+                  borderRadius: '20px',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  background: activosDelEmpleado.length === 0 ? '#dcfce7' : '#fef3c7',
+                  color: activosDelEmpleado.length === 0 ? '#15803d' : '#b45309',
+                  border: `1px solid ${activosDelEmpleado.length === 0 ? '#86efac' : '#fde68a'}`,
+                }}
+              >
+                {activosDelEmpleado.length === 0
+                  ? 'Solvente (0 activos asignados)'
+                  : `${activosDelEmpleado.length} activo(s) bajo su custodia`}
+              </span>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Paso 2: Listar activos asignados (simulado - en versión completa se consulta por empleado) */}
+      {/* Paso 2: Lista de Activos Asignados */}
       {empleadoSel && (
-        <>
-          <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem' }}>
-            <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', marginBottom: '0.75rem', borderBottom: '2px solid #0d2347', display: 'inline-block' }}>
+        <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1.25rem', marginBottom: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '8px' }}>
+            <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', margin: 0, fontWeight: 700 }}>
               2. Seleccionar Activos a Devolver
             </h3>
-            <p style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '10px' }}>
-              Selecciona los activos que el funcionario devolverá. En una implementación completa,
-              esta lista se consulta del backend filtrando por las asignaciones activas del empleado.
-            </p>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {activosDelEmpleado.length > 0 && (
               <button
-                onClick={() => toggleActivo(1)}
-                style={{ padding: '6px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', background: activosSeleccionados.has(1) ? '#1a3c6e' : '#fff', color: activosSeleccionados.has(1) ? '#fff' : '#475569', fontWeight: 600, cursor: 'pointer' }}
+                onClick={toggleTodos}
+                style={{
+                  padding: '5px 12px',
+                  fontSize: '0.76rem',
+                  background: '#f1f5f9',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '4px',
+                  color: '#334155',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
               >
-                {activosSeleccionados.has(1) ? '✓' : '+'} ACT-001
+                {activosSeleccionados.size === activosDelEmpleado.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
               </button>
-              <button
-                onClick={() => toggleActivo(2)}
-                style={{ padding: '6px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', background: activosSeleccionados.has(2) ? '#1a3c6e' : '#fff', color: activosSeleccionados.has(2) ? '#fff' : '#475569', fontWeight: 600, cursor: 'pointer' }}
-              >
-                {activosSeleccionados.has(2) ? '✓' : '+'} ACT-002
-              </button>
-              <button
-                onClick={() => toggleActivo(3)}
-                style={{ padding: '6px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', background: activosSeleccionados.has(3) ? '#1a3c6e' : '#fff', color: activosSeleccionados.has(3) ? '#fff' : '#475569', fontWeight: 600, cursor: 'pointer' }}
-              >
-                {activosSeleccionados.has(3) ? '✓' : '+'} ACT-003
-              </button>
-            </div>
-            <p style={{ marginTop: '10px', fontSize: '0.75rem', color: '#64748b' }}>
-              Seleccionados: {activosSeleccionados.size} activo(s)
-            </p>
+            )}
           </div>
 
-          {/* Paso 3: Datos de recepción y registro */}
-          <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem' }}>
-            <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', marginBottom: '0.75rem', borderBottom: '2px solid #0d2347', display: 'inline-block' }}>
-              3. Registrar Recepción
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>ID empleado que recibe *</label>
-                <input
-                  type="number"
-                  value={idEmpleadoRecibe}
-                  onChange={e => setIdEmpleadoRecibe(e.target.value)}
-                  placeholder="ID del receptor"
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#f8fafc' }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Fecha de devolución</label>
-                <input
-                  type="date"
-                  value={fechaDevolucion}
-                  onChange={e => setFechaDevolucion(e.target.value)}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#f8fafc' }}
-                />
-              </div>
-              <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>Observaciones</label>
-                <textarea
-                  value={observaciones}
-                  onChange={e => setObservaciones(e.target.value)}
-                  rows={2}
-                  placeholder="Observaciones de la devolución..."
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#f8fafc' }}
-                />
-              </div>
+          {loadingAsig ? (
+            <div style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>Cargando activos asignados...</div>
+          ) : activosDelEmpleado.length === 0 ? (
+            <div style={{ padding: '1.5rem', textAlign: 'center', background: '#f8fafc', borderRadius: '6px', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: '0.85rem' }}>
+              El funcionario no registra activos asignados vigentes. Cumple las condiciones para solicitar el <strong>Certificado de Liberación</strong>.
             </div>
-            <div style={{ marginTop: '1rem' }}>
-              <button
-                onClick={handleRegistrar}
-                disabled={!esSolvente || activosSeleccionados.size === 0 || !idEmpleadoRecibe}
-                style={{ padding: '10px 20px', border: 'none', borderRadius: '6px', background: (!esSolvente || activosSeleccionados.size === 0 || !idEmpleadoRecibe) ? '#94a3b8' : '#1a3c6e', color: '#fff', fontWeight: 700, cursor: (!esSolvente || activosSeleccionados.size === 0 || !idEmpleadoRecibe) ? 'not-allowed' : 'pointer' }}
-              >
-                Registrar Devolución
-              </button>
+          ) : (
+            <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1', textAlign: 'left', color: '#475569' }}>
+                    <th style={{ padding: '8px 12px', width: '40px', textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={activosSeleccionados.size === activosDelEmpleado.length && activosDelEmpleado.length > 0}
+                        onChange={toggleTodos}
+                      />
+                    </th>
+                    <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Código Activo</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Descripción</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>N° Asignación</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Fecha Asig.</th>
+                    <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', textAlign: 'right' }}>Valor (Bs.)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activosDelEmpleado.map(item => {
+                    const seleccionado = activosSeleccionados.has(item.nroActivo);
+                    return (
+                      <tr
+                        key={item.nroActivo}
+                        onClick={() => toggleActivo(item.nroActivo)}
+                        style={{
+                          borderBottom: '1px solid #e2e8f0',
+                          backgroundColor: seleccionado ? '#eff6ff' : '#ffffff',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <td style={{ padding: '8px 12px', textAlign: 'center' }} onClick={e => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={seleccionado}
+                            onChange={() => toggleActivo(item.nroActivo)}
+                          />
+                        </td>
+                        <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
+                          {item.codActivo}
+                        </td>
+                        <td style={{ padding: '8px 12px', color: '#1e293b' }}>
+                          {item.descripcion}
+                        </td>
+                        <td style={{ padding: '8px 12px', color: '#64748b' }}>
+                          ASIG-{item.codAsig}
+                        </td>
+                        <td style={{ padding: '8px 12px', color: '#64748b' }}>
+                          {item.fechaAsig || '-'}
+                        </td>
+                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600, color: '#0f172a' }}>
+                          Bs. {Number(item.monto).toLocaleString('es-BO', { minimumFractionDigits: 2 })}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          </div>
-        </>
+          )}
+
+          {activosDelEmpleado.length > 0 && (
+            <div style={{ marginTop: '10px', fontSize: '0.8rem', color: '#475569' }}>
+              Seleccionados: <strong>{activosSeleccionados.size}</strong> de {activosDelEmpleado.length} activo(s).
+            </div>
+          )}
+        </div>
       )}
 
-      <p style={{ marginTop: '1rem', fontSize: '0.8rem', color: '#64748b' }}>
-        Una vez registrada la devolución, el funcionario quedará sin activos pendientes y podrá
-        solicitar el Certificado de Liberación de Responsabilidad.
-      </p>
+      {/* Paso 3: Registrar Recepción */}
+      {empleadoSel && activosDelEmpleado.length > 0 && (
+        <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1.25rem', marginBottom: '1.5rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', margin: '0 0 1rem 0', fontWeight: 700 }}>
+            3. Datos de Recepción de Bienes
+          </h3>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
+                Funcionario que recibe los bienes *
+              </label>
+              <select
+                value={idEmpleadoRecibe}
+                onChange={e => setIdEmpleadoRecibe(e.target.value)}
+                style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.85rem', background: '#f8fafc' }}
+              >
+                <option value="">-- Seleccionar receptor --</option>
+                {empleados.map(emp => (
+                  <option key={emp.idEmpleado} value={emp.idEmpleado}>
+                    {emp.nombre} {emp.apellido} ({emp.cargo || 'Funcionario'})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
+                Fecha de devolución *
+              </label>
+              <input
+                type="date"
+                value={fechaDevolucion}
+                onChange={e => setFechaDevolucion(e.target.value)}
+                style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.85rem', background: '#f8fafc' }}
+              />
+            </div>
+
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
+                Observaciones / Estado físico de los bienes
+              </label>
+              <textarea
+                value={observaciones}
+                onChange={e => setObservaciones(e.target.value)}
+                rows={2}
+                placeholder="Detalle el estado general en el que se reciben los activos (ej. buen estado, completo con accesorios)..."
+                style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.85rem', background: '#f8fafc' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginTop: '1.25rem' }}>
+            <button
+              onClick={handleRegistrar}
+              disabled={guardando || activosSeleccionados.size === 0 || !idEmpleadoRecibe}
+              style={{
+                padding: '10px 24px',
+                border: 'none',
+                borderRadius: '6px',
+                background: guardando || activosSeleccionados.size === 0 || !idEmpleadoRecibe ? '#94a3b8' : '#1a3c6e',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '0.86rem',
+                cursor: guardando || activosSeleccionados.size === 0 || !idEmpleadoRecibe ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {guardando ? 'Registrando devolución...' : `Registrar Devolución (${activosSeleccionados.size})`}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Historial de Devoluciones */}
+      <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+        <h3 style={{ fontSize: '0.85rem', color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '.4px', margin: '0 0 0.75rem 0', fontWeight: 700 }}>
+          Historial de Devoluciones Registradas
+        </h3>
+
+        {loadingBase ? (
+          <div style={{ padding: '1rem', textAlign: 'center', color: '#64748b' }}>Cargando registros...</div>
+        ) : historialDevoluciones.length === 0 ? (
+          <div style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b', fontSize: '0.82rem' }}>
+            Aún no se han registrado devoluciones de activos en el sistema.
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+              <thead>
+                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1', textAlign: 'left', color: '#475569' }}>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>N° Dev.</th>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Activo</th>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Recibido Por</th>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Fecha</th>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Observaciones</th>
+                  <th style={{ padding: '8px 12px', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase' }}>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {historialDevoluciones.map((dev: any) => (
+                  <tr key={dev.nroDevolucion} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                    <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
+                      DEV-{dev.nroDevolucion}
+                    </td>
+                    <td style={{ padding: '8px 12px' }}>
+                      <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{dev.nroActivo?.codActivo}</span>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{dev.nroActivo?.descripcion}</div>
+                    </td>
+                    <td style={{ padding: '8px 12px', color: '#334155' }}>
+                      {dev.idEmpleadoRecibe ? `${dev.idEmpleadoRecibe.nombre} ${dev.idEmpleadoRecibe.apellido}` : '-'}
+                    </td>
+                    <td style={{ padding: '8px 12px', color: '#64748b' }}>
+                      {dev.fechaDevolucion || '-'}
+                    </td>
+                    <td style={{ padding: '8px 12px', color: '#475569', fontSize: '0.8rem' }}>
+                      {dev.observaciones || 'Sin observaciones'}
+                    </td>
+                    <td style={{ padding: '8px 12px' }}>
+                      <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: 700, background: '#dcfce7', color: '#15803d' }}>
+                        Devuelto
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </PageLayout>
   );
 }

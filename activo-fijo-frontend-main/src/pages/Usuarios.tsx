@@ -43,6 +43,14 @@ const GET_USUARIOS_DATA = gql`
       idRol
       nombre
       descripcion
+      permisos {
+        id
+        estado
+        idPermiso {
+          idPermiso
+          nombre
+        }
+      }
     }
     todosPermisos {
       idPermiso
@@ -134,6 +142,7 @@ export default function Usuarios() {
     salario: '',
     correo: '',
     contrasena: '',
+    rolId: '',
     hacerResponsable: false,
     codEstprog: '',
     procedencia: '',
@@ -220,10 +229,15 @@ export default function Usuarios() {
 
   // Submit new employee + user creation
   const handleRegistrar = async () => {
-    const { nombre, apellido, numeroDocumento, tipoDocumento, fechaIngreso, salario, correo, contrasena, hacerResponsable, codEstprog, procedencia, cargo } = formUsr;
+    const { nombre, apellido, numeroDocumento, tipoDocumento, fechaIngreso, salario, correo, contrasena, rolId, hacerResponsable, codEstprog, procedencia, cargo } = formUsr;
     
     if (!nombre || !apellido || !numeroDocumento || !tipoDocumento || !fechaIngreso || !salario || !correo || !contrasena) {
       alert('Por favor complete todos los campos obligatorios (*).');
+      return;
+    }
+
+    if (contrasena.length < 4) {
+      alert('La contraseña debe tener al menos 4 caracteres.');
       return;
     }
 
@@ -251,6 +265,29 @@ export default function Usuarios() {
 
       const nuevoUsrObj = res.data?.registrarEmpleadoUsuario?.usuario;
       const nuevoEmpId = nuevoUsrObj?.idEmpleado?.idEmpleado;
+      const nuevoUsrId = nuevoUsrObj?.idUsuario;
+
+      // Si se seleccionó un Rol inicial, asignar sus permisos activos al nuevo usuario
+      if (rolId && nuevoUsrId) {
+        const rolObj = data?.todosRoles?.find((r: any) => String(r.idRol) === String(rolId));
+        if (rolObj && rolObj.permisos) {
+          const promises = rolObj.permisos
+            .filter((p: any) => p.estado && p.idPermiso?.idPermiso)
+            .map((p: any) => 
+              asignarRolPermisoUsuario({
+                variables: {
+                  idUsuario: parseInt(String(nuevoUsrId)),
+                  idRol: parseInt(String(rolId)),
+                  idPermiso: parseInt(String(p.idPermiso.idPermiso)),
+                  estado: true
+                }
+              })
+            );
+          if (promises.length > 0) {
+            await Promise.all(promises);
+          }
+        }
+      }
 
       // Si se activó "Hacer Responsable", crear el responsable inmediatamente
       if (hacerResponsable && nuevoEmpId) {
@@ -274,13 +311,14 @@ export default function Usuarios() {
         salario: '',
         correo: '',
         contrasena: '',
+        rolId: '',
         hacerResponsable: false,
         codEstprog: '',
         procedencia: '',
         cargo: ''
       });
       refetch();
-      alert('✅ Empleado y usuario registrados exitosamente.');
+      alert('Empleado y usuario registrados exitosamente.');
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -1186,7 +1224,7 @@ export default function Usuarios() {
 
       {/* ==================== MODAL: NUEVO EMPLEADO Y USUARIO ==================== */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ width: '650px', maxWidth: '95vw' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Registrar Nuevo Empleado y Cuenta</h2>
             
@@ -1277,10 +1315,10 @@ export default function Usuarios() {
               </div>
 
               <div className="form-group">
-                <label>Cargo / Rol en la Institución *</label>
+                <label>Cargo Institucional *</label>
                 <input
                   type="text"
-                  placeholder="Ej. Docente, Decano, Administrador"
+                  placeholder="Ej. Docente, Decano, Auxiliar de Almacén"
                   value={formUsr.cargo}
                   onChange={e => setFormUsr({ ...formUsr, cargo: e.target.value })}
                 />
@@ -1299,9 +1337,23 @@ export default function Usuarios() {
               </div>
 
               <div className="form-group">
+                <label>Rol en el Sistema</label>
+                <select
+                  value={formUsr.rolId}
+                  onChange={e => setFormUsr({ ...formUsr, rolId: e.target.value })}
+                  style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                >
+                  <option value="">-- Seleccionar Rol --</option>
+                  {data?.todosRoles?.map((r: any) => (
+                    <option key={r.idRol} value={r.idRol}>{r.nombre}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
                 <label>Contraseña *</label>
                 <input
-                  type="password"
+                  type="text"
                   placeholder="Escriba contraseña temporal"
                   value={formUsr.contrasena}
                   onChange={e => setFormUsr({ ...formUsr, contrasena: e.target.value })}
@@ -1356,7 +1408,7 @@ export default function Usuarios() {
 
       {/* ==================== MODAL: ASIGNAR RESPONSABLE POST-CREACIÓN ==================== */}
       {showRespModal && empleadoParaResponsable && (
-        <div className="modal-overlay" onClick={() => setShowRespModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Asignar como Responsable</h2>
             <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1rem' }}>

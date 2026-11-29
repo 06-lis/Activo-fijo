@@ -511,7 +511,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
 
       {/* ==================== MODAL: ABM ATRIBUTO ==================== */}
       {showAtribModal && (
-        <div className="modal-overlay" onClick={() => setShowAtribModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editAtribObj ? 'Editar Atributo' : 'Nuevo Atributo'}</h2>
             <div className="form-group">
@@ -533,7 +533,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
 
       {/* ==================== MODAL: ABM OPCIÓN (DETALLE) ==================== */}
       {showOptionModal && (
-        <div className="modal-overlay" onClick={() => setShowOptionModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editOptionObj ? 'Editar Opción' : 'Nueva Opción de Valor'}</h2>
             <div className="form-grid">

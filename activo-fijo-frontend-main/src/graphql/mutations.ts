@@ -428,11 +428,12 @@ export const DESACTIVAR_2FA = gql`
 
 // ==================== INCIDENCIAS (MIS ACTIVOS) ====================
 export const REPORTAR_INCIDENCIA = gql`
-  mutation ReportarIncidencia($nroActivo: Int!, $descripcion: String!, $evidenciaFoto: String) {
+  mutation ReportarIncidencia($nroActivo: Int!, $descripcion: String!, $evidenciaFoto: String, $idEmpleado: Int) {
     reportarIncidencia(
       nroActivo: $nroActivo,
       descripcion: $descripcion,
-      evidenciaFoto: $evidenciaFoto
+      evidenciaFoto: $evidenciaFoto,
+      idEmpleado: $idEmpleado
     ) {
       incidencia {
         nroIncidencia
@@ -471,7 +472,7 @@ export const REGISTRAR_DEVOLUCION = gql`
     $codAsig: Int!,
     $nroActivo: Int!,
     $idEmpleadoRecibe: Int!,
-    $fechaDevolucion: Date,
+    $fechaDevolucion: String,
     $observaciones: String
   ) {
     registrarDevolucion(

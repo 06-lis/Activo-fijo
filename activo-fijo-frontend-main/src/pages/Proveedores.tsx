@@ -362,7 +362,7 @@ export default function Proveedores() {
 
       {/* ==================== MODAL: PROVEEDOR ==================== */}
       {showProvModal && (
-        <div className="modal-overlay" onClick={() => setShowProvModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editandoProv ? 'Editar Proveedor' : 'Nuevo Proveedor'}</h2>
             <div className="form-grid">
@@ -428,7 +428,7 @@ export default function Proveedores() {
 
       {/* ==================== MODAL: CONTACTO ==================== */}
       {showContModal && (
-        <div className="modal-overlay" onClick={() => setShowContModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editandoCont ? 'Editar Persona de Contacto' : 'Nueva Persona de Contacto'}</h2>
             <div className="form-grid">

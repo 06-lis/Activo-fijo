@@ -66,7 +66,7 @@ const buildQrUrl = (codActivo: string): string => {
   return getAssetQrUrl(codActivo);
 };
 
-const FICHA_CSS = `
+export const FICHA_CSS = `
   @page { size: A4 portrait; margin: 0; }
 
   .ft-sheet {
@@ -292,7 +292,7 @@ const FICHA_CSS = `
   }
 `;
 
-const UagrmCrest: React.FC = () => (
+export const UagrmCrest: React.FC = () => (
   <svg className="ft-crest" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
     <circle cx="32" cy="32" r="30.5" fill="#0d2347" stroke="#b8860b" strokeWidth="2" />
     <circle cx="32" cy="32" r="26.5" fill="none" stroke="#ffffff" strokeWidth="1" />
@@ -641,27 +641,6 @@ function FichaTecnicaSheet({ ficha }: { ficha: any }) {
         </table>
       </section>
 
-      {/* Firmas */}
-      <div className="ft-sign-place">
-        Santa Cruz de la Sierra, ____ de ____________________ de ________
-      </div>
-      <section className="ft-signatures">
-        <div className="ft-signature">
-          <div className="ft-sign-line" />
-          <div className="ft-sign-name">Encargado de Activos Fijos</div>
-          <div className="ft-sign-role">Dirección Universitaria de Activos Fijos</div>
-          <div className="ft-sign-role">Universidad Autónoma Gabriel René Moreno</div>
-        </div>
-        <div className="ft-signature">
-          <div className="ft-sign-line" />
-          <div className="ft-sign-name">{personName(currentEmp) || 'Custodio del Activo'}</div>
-          <div className="ft-sign-role">Custodio / Responsable del Bien</div>
-          <div className="ft-sign-role">
-            {currentEmp?.numeroDocumento ? `C.I. ${currentEmp.numeroDocumento}` : 'Documento de identidad'}
-          </div>
-        </div>
-      </section>
-
       <footer className="ft-footer">
         <span>Documento generado por el Sistema de Activos Fijos — UAGRM</span>
         <span>Impreso: {new Date().toLocaleString('es-BO')}</span>
@@ -741,7 +720,7 @@ export default function FichaTecnicaModal({ activo, onClose }: FichaTecnicaModal
   }, [data]);
 
   return (
-    <div className="modal-overlay ficha-modal-overlay" onClick={onClose}>
+    <div className="modal-overlay ficha-modal-overlay">
       <style>{FICHA_CSS}</style>
 
       <div

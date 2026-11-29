@@ -421,7 +421,7 @@ export default function Bajas() {
       )}
 
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: '750px', width: '90%' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Registrar Baja Formal de Activo</h2>
             
@@ -701,7 +701,7 @@ export default function Bajas() {
       )}
 
       {showMotivoModal && (
-        <div className="modal-overlay" onClick={() => setShowMotivoModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: '500px', width: '90%' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">
               {editingMotivo !== null ? 'Editar Motivo de Baja' : 'Nuevo Motivo de Baja'}

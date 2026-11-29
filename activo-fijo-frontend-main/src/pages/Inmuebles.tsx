@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
 import { useAuth } from '../context/AuthContext';
+import { UagrmCrest, FICHA_CSS } from '../components/activos/FichaTecnicaModal';
 
 const GET_INMUEBLES = gql`
   query GetInmuebles($search: String) {
@@ -10,6 +11,8 @@ const GET_INMUEBLES = gql`
         nroActivo
         codActivo
         descripcion
+        monto
+        fecAdqui
       }
       uv
       manzana
@@ -53,13 +56,6 @@ const VACIO = {
   codCatastral: '', tipologiaConstructiva: '', patologias: '',
 };
 
-const estiloInput: React.CSSProperties = {
-  width: '100%', padding: '0.5rem 0.75rem', border: '1px solid #cbd5e1', borderRadius: '8px',
-};
-const estiloTh: React.CSSProperties = {
-  padding: '0.5rem', background: '#1a3c6e', color: '#ffffff', textAlign: 'left',
-};
-
 export default function Inmuebles() {
   const { user } = useAuth();
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_activo');
@@ -68,7 +64,24 @@ export default function Inmuebles() {
   const [form, setForm] = useState<any>(null);
   const [editando, setEditando] = useState(false);
   const [filtroActivo, setFiltroActivo] = useState('');
+  const [showActivoDropdown, setShowActivoDropdown] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [selectedInmueble, setSelectedInmueble] = useState<any>(null);
+  const [printTarget, setPrintTarget] = useState<any>(null);
+
+  const handlePrint = (i: any) => {
+    setPrintTarget(i);
+  };
+
+  useEffect(() => {
+    if (printTarget) {
+      const timer = setTimeout(() => {
+        window.print();
+        setPrintTarget(null);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [printTarget]);
 
   const { data, loading, error, refetch } = useQuery(GET_INMUEBLES, {
     variables: { search: busqueda.trim() || null },
@@ -77,16 +90,20 @@ export default function Inmuebles() {
   const { data: dataActivos } = useQuery(GET_ACTIVOS_SELECT);
   const [guardarInmueble] = useMutation(GUARDAR_INMUEBLE);
 
-  const inmuebles: any[] = data?.todosInmuebles || [];
+  const inmuebles: any[] = useMemo(() => data?.todosInmuebles || [], [data]);
 
   const activosFiltrados = useMemo(() => {
     const texto = filtroActivo.trim().toLowerCase();
     const lista: any[] = dataActivos?.todosActivos || [];
-    if (!texto) return lista;
-    return lista.filter((a: any) =>
+    const registrados = new Set(inmuebles.map((i: any) => String(i.nroActivo?.nroActivo)));
+    const disponibles = editando
+      ? lista
+      : lista.filter((a: any) => !registrados.has(String(a.nroActivo)));
+    if (!texto) return disponibles;
+    return disponibles.filter((a: any) =>
       `${a.codActivo} ${a.descripcion}`.toLowerCase().includes(texto)
     );
-  }, [dataActivos, filtroActivo]);
+  }, [dataActivos, inmuebles, editando, filtroActivo]);
 
   const cambiar = (campo: string, valor: string) =>
     setForm((prev: any) => ({ ...prev, [campo]: valor }));
@@ -94,11 +111,14 @@ export default function Inmuebles() {
   const abrirNueva = () => {
     setEditando(false);
     setFiltroActivo('');
+    setShowActivoDropdown(false);
     setForm({ ...VACIO });
   };
 
   const abrirEditar = (i: any) => {
     setEditando(true);
+    setFiltroActivo(`${i.nroActivo?.codActivo || ''} — ${i.nroActivo?.descripcion || ''}`);
+    setShowActivoDropdown(false);
     setForm({
       nroActivo: String(i.nroActivo?.nroActivo ?? ''),
       uv: i.uv || '',
@@ -140,18 +160,6 @@ export default function Inmuebles() {
 
   if (error) return <div className="error">Error: {error.message}</div>;
 
-  const campo = (etiqueta: string, nombre: string, ancho = '1 1 12rem') => (
-    <div style={{ flex: ancho }}>
-      <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>{etiqueta}</label>
-      <input
-        type="text"
-        value={form?.[nombre] || ''}
-        onChange={e => cambiar(nombre, e.target.value)}
-        style={estiloInput}
-      />
-    </div>
-  );
-
   return (
     <PageLayout
       title="Ficha de Inmuebles e Inspección Técnica (I.T.E.)"
@@ -159,85 +167,18 @@ export default function Inmuebles() {
         ...(puedeEditar ? [{ label: 'Nueva ficha', icon: '+', onClick: abrirNueva }] : []),
         { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
-    >
-      <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 shadow-sm">
+      toolbar={
         <input
           type="text"
+          className="search-input"
           value={busqueda}
           onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por código, descripción, UV, manzana, lote o código catastral..."
-          style={estiloInput}
+          style={{ maxWidth: '420px' }}
         />
-      </div>
-
-      {form && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 mb-6 shadow-sm">
-          <div style={{ fontWeight: 700, color: '#1a3c6e', marginBottom: '1rem' }}>
-            {editando ? 'Editar ficha de inmueble' : 'Nueva ficha de inmueble'}
-          </div>
-
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>Activo (inmueble)</label>
-            {!editando && (
-              <input
-                type="text"
-                value={filtroActivo}
-                onChange={e => setFiltroActivo(e.target.value)}
-                placeholder="Filtrar activos por código o descripción..."
-                style={{ ...estiloInput, marginBottom: '0.5rem' }}
-              />
-            )}
-            <select
-              value={form.nroActivo}
-              onChange={e => cambiar('nroActivo', e.target.value)}
-              disabled={editando}
-              style={estiloInput}
-            >
-              <option value="">-- Seleccione un activo --</option>
-              {activosFiltrados.map((a: any) => (
-                <option key={a.nroActivo} value={String(a.nroActivo)}>
-                  {a.codActivo} — {a.descripcion}
-                </option>
-              ))}
-              {editando && !activosFiltrados.some((a: any) => String(a.nroActivo) === form.nroActivo) && (
-                <option value={form.nroActivo}>Activo #{form.nroActivo}</option>
-              )}
-            </select>
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-            {campo('UV (Unidad Vecinal)', 'uv', '1 1 8rem')}
-            {campo('Manzana', 'manzana', '1 1 8rem')}
-            {campo('Lote', 'lote', '1 1 8rem')}
-            {campo('Código catastral', 'codCatastral', '1 1 14rem')}
-          </div>
-          <div style={{ marginBottom: '1rem' }}>
-            {campo('Tipología constructiva', 'tipologiaConstructiva', '1 1 100%')}
-          </div>
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ fontSize: '0.8rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>
-              Patologías detectadas (inspección técnica)
-            </label>
-            <textarea
-              value={form.patologias}
-              onChange={e => cambiar('patologias', e.target.value)}
-              rows={4}
-              style={estiloInput}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <button className="btn btn-primary px-6" onClick={guardar} disabled={guardando}>
-              {guardando ? 'Guardando...' : 'Guardar ficha'}
-            </button>
-            <button className="btn px-6" onClick={() => setForm(null)} disabled={guardando}>
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm" style={{ overflowX: 'auto' }}>
+      }
+    >
+      <div className="table-container" style={{ overflowX: 'auto' }}>
         {loading && !data ? (
           <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>Cargando fichas...</div>
         ) : inmuebles.length === 0 ? (
@@ -245,42 +186,353 @@ export default function Inmuebles() {
             No hay fichas de inmuebles registradas.
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+          <table>
             <thead>
               <tr>
-                <th style={estiloTh}>Código</th>
-                <th style={estiloTh}>Descripción</th>
-                <th style={estiloTh}>UV</th>
-                <th style={estiloTh}>Manzana</th>
-                <th style={estiloTh}>Lote</th>
-                <th style={estiloTh}>Cód. catastral</th>
-                <th style={estiloTh}>Tipología</th>
-                <th style={estiloTh}>Patologías</th>
-                {puedeEditar && <th style={estiloTh}></th>}
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>UV</th>
+                <th>Manzana</th>
+                <th>Lote</th>
+                <th>Cód. Catastral</th>
+                <th>Tipología</th>
+                <th>Patologías</th>
+                <th style={{ width: '160px', textAlign: 'center' }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
               {inmuebles.map((i: any) => (
-                <tr key={i.nroActivo?.nroActivo} style={{ borderTop: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>{i.nroActivo?.codActivo}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.nroActivo?.descripcion}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.uv || '-'}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.manzana || '-'}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.lote || '-'}</td>
-                  <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>{i.codCatastral || '-'}</td>
-                  <td style={{ padding: '0.5rem' }}>{i.tipologiaConstructiva || '-'}</td>
-                  <td style={{ padding: '0.5rem', maxWidth: '18rem' }}>{i.patologias || '-'}</td>
-                  {puedeEditar && (
-                    <td style={{ padding: '0.5rem' }}>
-                      <button className="btn" onClick={() => abrirEditar(i)}>Editar</button>
-                    </td>
-                  )}
+                <tr key={i.nroActivo?.nroActivo}>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--navy)' }}>{i.nroActivo?.codActivo}</td>
+                  <td>{i.nroActivo?.descripcion}</td>
+                  <td>{i.uv || '-'}</td>
+                  <td>{i.manzana || '-'}</td>
+                  <td>{i.lote || '-'}</td>
+                  <td style={{ fontFamily: 'monospace' }}>{i.codCatastral || '-'}</td>
+                  <td>{i.tipologiaConstructiva || '-'}</td>
+                  <td style={{ maxWidth: '18rem' }}>{i.patologias || '-'}</td>
+                  <td style={{ textAlign: 'center' }}>
+                    <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        style={{ padding: '3px 6px', fontSize: '0.75rem' }}
+                        onClick={() => setSelectedInmueble(i)}
+                        title="Ver Ficha Técnica de Inmueble"
+                      >
+                        Ver
+                      </button>
+                      {puedeEditar && (
+                        <button
+                          className="btn btn-warning btn-sm"
+                          style={{ padding: '3px 6px', fontSize: '0.75rem' }}
+                          onClick={() => abrirEditar(i)}
+                          title="Editar Ficha"
+                        >
+                          Editar
+                        </button>
+                      )}
+                      <button
+                        className="btn btn-primary btn-sm"
+                        style={{ padding: '3px 6px', fontSize: '0.75rem' }}
+                        onClick={() => handlePrint(i)}
+                        title="Imprimir Ficha"
+                      >
+                        Imp.
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+
+      {/* MODAL FLOTANTE PARA CREAR / EDITAR FICHA DE INMUEBLE */}
+      {form && (
+        <div className="modal-overlay">
+          <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
+            <div className="modal-title">
+              <span>{editando ? 'Editar Ficha de Inmueble' : 'Nueva Ficha de Inmueble'}</span>
+              <button className="modal-close" onClick={() => setForm(null)} disabled={guardando}>✕</button>
+            </div>
+
+            <div className="modal-body" style={{ maxHeight: '72vh', overflowY: 'auto' }}>
+              <div className="section-bar" style={{ marginBottom: '0.75rem' }}>1. Activo Inmueble</div>
+              <div className="form-group form-group-full">
+                <label>Activo (Inmueble) *</label>
+                {editando ? (
+                  <input
+                    type="text"
+                    value={filtroActivo}
+                    disabled
+                  />
+                ) : (
+                  <div className="autocomplete-container">
+                    <input
+                      type="text"
+                      value={filtroActivo}
+                      onChange={e => {
+                        setFiltroActivo(e.target.value);
+                        cambiar('nroActivo', '');
+                        setShowActivoDropdown(true);
+                      }}
+                      onFocus={() => setShowActivoDropdown(true)}
+                      onBlur={() => setTimeout(() => setShowActivoDropdown(false), 200)}
+                      placeholder="Buscar activo por código o descripción..."
+                    />
+                    {showActivoDropdown && (
+                      <ul className="autocomplete-dropdown">
+                        {activosFiltrados.slice(0, 30).map((a: any) => (
+                          <li
+                            key={a.nroActivo}
+                            className="autocomplete-item"
+                            onClick={() => {
+                              cambiar('nroActivo', String(a.nroActivo));
+                              setFiltroActivo(`${a.codActivo} — ${a.descripcion}`);
+                              setShowActivoDropdown(false);
+                            }}
+                          >
+                            <strong>{a.codActivo}</strong> — {a.descripcion}
+                          </li>
+                        ))}
+                        {activosFiltrados.length === 0 && (
+                          <li className="autocomplete-no-results">No se encontraron activos disponibles</li>
+                        )}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="section-bar" style={{ margin: '1rem 0 0.75rem' }}>2. Datos Catastrales</div>
+              <div className="form-grid">
+                <div className="form-group">
+                  <label>UV (Unidad Vecinal)</label>
+                  <input type="text" value={form.uv || ''} onChange={e => cambiar('uv', e.target.value)} placeholder="Ej: 24" />
+                </div>
+                <div className="form-group">
+                  <label>Manzana</label>
+                  <input type="text" value={form.manzana || ''} onChange={e => cambiar('manzana', e.target.value)} placeholder="Ej: 08" />
+                </div>
+                <div className="form-group">
+                  <label>Lote</label>
+                  <input type="text" value={form.lote || ''} onChange={e => cambiar('lote', e.target.value)} placeholder="Ej: 02" />
+                </div>
+                <div className="form-group">
+                  <label>Código Catastral</label>
+                  <input type="text" value={form.codCatastral || ''} onChange={e => cambiar('codCatastral', e.target.value)} placeholder="Ej: 07-024-008-002" />
+                </div>
+              </div>
+
+              <div className="section-bar" style={{ margin: '1rem 0 0.75rem' }}>3. Inspección Técnica (I.T.E.)</div>
+              <div className="form-group form-group-full">
+                <label>Tipología Constructiva</label>
+                <input
+                  type="text"
+                  value={form.tipologiaConstructiva || ''}
+                  onChange={e => cambiar('tipologiaConstructiva', e.target.value)}
+                  placeholder="Ej: Estructura metálica reticulada, hormigón armado..."
+                />
+              </div>
+              <div className="form-group form-group-full">
+                <label>Patologías Detectadas (Inspección Técnica)</label>
+                <textarea
+                  value={form.patologias || ''}
+                  onChange={e => cambiar('patologias', e.target.value)}
+                  rows={4}
+                  placeholder="Describa fisuras, filtraciones, oxidación u observaciones de la inspección..."
+                />
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button className="btn btn-secondary" onClick={() => setForm(null)} disabled={guardando}>
+                Cancelar
+              </button>
+              <button className="btn btn-primary" onClick={guardar} disabled={guardando}>
+                {guardando ? 'Guardando...' : 'Guardar Ficha'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL VER FICHA TÉCNICA DE INMUEBLE */}
+      {selectedInmueble && (
+        <div className="modal-overlay">
+          <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
+            <div className="modal-title">
+              <span>Ficha Técnica de Inmueble (I.T.E.)</span>
+              <button className="modal-close" onClick={() => setSelectedInmueble(null)}>✕</button>
+            </div>
+
+            <div className="modal-body" style={{ maxHeight: '72vh', overflowY: 'auto' }}>
+              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '1rem', overflowY: 'auto' }}>
+                <PrintableInmuebleSheet inmueble={selectedInmueble} />
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button className="btn btn-primary" onClick={() => handlePrint(selectedInmueble)}>
+                Imprimir Ficha
+              </button>
+              <button className="btn btn-secondary" onClick={() => setSelectedInmueble(null)}>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CONTENEDOR OCULTO PARA IMPRESIÓN */}
+      {printTarget && (
+        <div className="print-container">
+          <PrintableInmuebleSheet inmueble={printTarget} />
+        </div>
+      )}
     </PageLayout>
+  );
+}
+
+function PrintableInmuebleSheet({ inmueble }: { inmueble: any }) {
+  const i = inmueble;
+  return (
+    <div className="ft-sheet" style={{ maxWidth: '790px', margin: '0 auto' }}>
+      <style>{FICHA_CSS}</style>
+      <header className="ft-header">
+        <div className="ft-head-left">
+          <UagrmCrest />
+          <div>
+            <div className="ft-uni">UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO</div>
+            <div className="ft-dir">Dirección Universitaria de Activos Fijos</div>
+            <div className="ft-system">Sistema de Administración de Bienes y Activos Fijos · VSIAF 2.0</div>
+            <div className="ft-loc">Santa Cruz de la Sierra — Bolivia</div>
+          </div>
+        </div>
+        <div style={{ textAlign: 'right', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: '4px', background: '#f8fafc' }}>
+          <div style={{ fontSize: '9px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Código Catastral</div>
+          <div style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 800, color: '#0f294a', letterSpacing: '0.4px' }}>
+            {i.codCatastral || 'SIN CÓDIGO'}
+          </div>
+          <div style={{ fontFamily: 'monospace', fontSize: '10px', color: '#475569', marginTop: '2px' }}>
+            {i.nroActivo?.codActivo || '-'}
+          </div>
+        </div>
+      </header>
+
+      <div className="ft-title-band">
+        <span>FICHA TÉCNICA DE INMUEBLE E INSPECCIÓN (I.T.E.)</span>
+        <span>BIEN INMUEBLE · N° REG. {i.nroActivo?.nroActivo || '-'}</span>
+      </div>
+
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>1. Datos de Identificación del Activo</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td className="ft-label">Código de Activo</td>
+              <td className="ft-mono">{i.nroActivo?.codActivo || '-'}</td>
+              <td className="ft-label">N° de Registro</td>
+              <td>{i.nroActivo?.nroActivo || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Descripción</td>
+              <td colSpan={3}>{i.nroActivo?.descripcion || 'Sin descripción'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Valor de Adquisición</td>
+              <td>
+                {i.nroActivo?.monto ? `Bs. ${parseFloat(i.nroActivo.monto).toLocaleString('es-BO', { minimumFractionDigits: 2 })}` : 'S/M'}
+              </td>
+              <td className="ft-label">Fecha de Adquisición</td>
+              <td>{i.nroActivo?.fecAdqui || '-'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>2. Datos Catastrales y Ubicación Urbana</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+            <col style={{ width: '20%' }} />
+            <col style={{ width: '30%' }} />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td className="ft-label">UV (Unidad Vecinal)</td>
+              <td>{i.uv || '-'}</td>
+              <td className="ft-label">Manzana</td>
+              <td>{i.manzana || '-'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Lote</td>
+              <td>{i.lote || '-'}</td>
+              <td className="ft-label">Código Catastral</td>
+              <td className="ft-mono">{i.codCatastral || '-'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section className="ft-section">
+        <div className="ft-section-title">
+          <span>3. Inspección Técnica de Edificaciones (I.T.E.)</span>
+        </div>
+        <table className="ft-table">
+          <colgroup>
+            <col style={{ width: '24%' }} />
+            <col style={{ width: '76%' }} />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td className="ft-label">Tipología Constructiva</td>
+              <td>{i.tipologiaConstructiva || 'No registrada'}</td>
+            </tr>
+            <tr>
+              <td className="ft-label">Patologías Detectadas</td>
+              <td style={{ whiteSpace: 'pre-wrap' }}>{i.patologias || 'Sin patologías registradas'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div className="ft-sign-place">
+        Santa Cruz de la Sierra, ____ de ____________________ de ________
+      </div>
+      <section className="ft-signatures">
+        <div className="ft-signature">
+          <div className="ft-sign-line" />
+          <div className="ft-sign-name">Inspector Técnico (I.T.E.)</div>
+          <div className="ft-sign-role">Infraestructura / Activos Fijos</div>
+          <div className="ft-sign-role">UAGRM</div>
+        </div>
+        <div className="ft-signature">
+          <div className="ft-sign-line" />
+          <div className="ft-sign-name">Encargado de Activos Fijos</div>
+          <div className="ft-sign-role">Dirección Universitaria de Activos Fijos</div>
+          <div className="ft-sign-role">Universidad Autónoma Gabriel René Moreno</div>
+        </div>
+      </section>
+
+      <footer className="ft-footer">
+        <span>Documento generado por el Sistema de Activos Fijos — UAGRM</span>
+        <span>Impreso: {new Date().toLocaleString('es-BO')}</span>
+        <span>VSIAF 2.0</span>
+      </footer>
+    </div>
   );
 }

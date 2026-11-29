@@ -554,11 +554,7 @@ class Query(graphene.ObjectType):
             asigs = in_asignado.objects.filter(cod_resp__in=resp_ids, estado='A').values_list('cod_asig', flat=True)
             nros = set(in_det_asig.objects.filter(cod_asig_id__in=asigs).values_list('nro_activo_id', flat=True))
             
-            # Incluir también si fue asignado como empleado de destino en el ingreso
-            nros_ingreso = set(in_activo.objects.filter(nro_ingreso__cod_emp_dest=id_empleado, a_b='A').values_list('nro_activo', flat=True))
-            todos_nros = nros.union(nros_ingreso)
-            
-            return in_activo.objects.filter(nro_activo__in=todos_nros, a_b='A').distinct().select_related(
+            return in_activo.objects.filter(nro_activo__in=nros, a_b='A').distinct().select_related(
                 'cod_grupo', 'cod_marca', 'cod_modelo', 'cod_cond', 'cod_estado', 'nro_ingreso'
             )
         except Exception:
@@ -595,10 +591,11 @@ class Query(graphene.ObjectType):
 
     def resolve_validar_solvencia(root, info, id_empleado):
         """Devuelve 'OK' si el empleado no tiene activos pendientes, o lista los activos pendientes."""
-        responsable = in_responsable.objects.filter(cod_emp_id=id_empleado, a_b='A').first()
-        if not responsable:
-            return 'SIN_RESPONSABLE'
-        asigs = in_asignado.objects.filter(cod_resp=responsable.cod_resp, estado='A').values_list('cod_asig', flat=True)
+        responsables = in_responsable.objects.filter(cod_emp_id=id_empleado, a_b='A')
+        if not responsables.exists():
+            return 'OK'
+        cod_resps = list(responsables.values_list('cod_resp', flat=True))
+        asigs = in_asignado.objects.filter(cod_resp_id__in=cod_resps, estado='A').values_list('cod_asig', flat=True)
         nros = in_det_asig.objects.filter(cod_asig_id__in=asigs).values_list('nro_activo_id', flat=True)
         activos_pendientes = in_activo.objects.filter(nro_activo__in=nros, a_b='A')
         if activos_pendientes.exists():

@@ -2019,7 +2019,7 @@ export default function Reportes() {
 
       {/* MODAL PARA VER EL GRÁFICO AMPLIADO */}
       {maximizedChart && (
-        <div className="chart-modal-overlay" onClick={() => setMaximizedChart(null)}>
+        <div className="chart-modal-overlay">
           <div className="chart-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="chart-modal-header">
               <h3>{getChartTitle(maximizedChart)}</h3>

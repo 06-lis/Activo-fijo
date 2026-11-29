@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, gql } from '@apollo/client';
+import { useQuery, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
+import Login from './Login';
 
 const GET_ACTIVO_CONSULTA = gql`
   query GetActivoConsulta($codActivo: String!) {
@@ -85,21 +86,6 @@ const GET_ACTIVO_CONSULTA = gql`
     }
   }
 `;
-
-const ACTUALIZAR_CONDICION = gql`
-  mutation ActualizarCondicion($nroActivo: Int!, $codCond: Int!) {
-    editarActivo(nroActivo: $nroActivo, codCond: $codCond) {
-      activo {
-        nroActivo
-        codCond {
-          codCond
-          desCond
-        }
-      }
-    }
-  }
-`;
-
 
 interface SedeUbicacion {
   municipio: string;
@@ -433,30 +419,31 @@ const detectarSedeUbicacion = (ubicacionStr: string): SedeUbicacion => {
 export default function ConsultaActivo() {
   const { codActivo } = useParams<{ codActivo: string }>();
   const navigate = useNavigate();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, login, logout } = useAuth();
 
-  const [nuevaCondicion, setNuevaCondicion] = useState<number | null>(null);
-  const [mensajeAudit, setMensajeAudit] = useState<string | null>(null);
   const [mostrarMapa, setMostrarMapa] = useState<boolean>(false);
   const [mostrarHistorialCustodia, setMostrarHistorialCustodia] = useState<boolean>(false);
 
   const { data, loading, error, refetch } = useQuery(GET_ACTIVO_CONSULTA, {
     variables: { codActivo: codActivo || '' },
-    skip: !codActivo,
+    skip: !codActivo || !isAuthenticated,
     fetchPolicy: 'network-only'
   });
 
-  const [actualizarCond, { loading: guardandoCond }] = useMutation(ACTUALIZAR_CONDICION);
-
   const activo = data?.activoPorCodigo;
-  const condiciones = data?.todasCondiciones || [];
 
-  const esAuditorOAdmin = isAuthenticated && (
-    user?.esAdmin ||
-    user?.permisos.includes('ver_auditoria') ||
-    user?.permisos.includes('editar_activo') ||
-    user?.permisos.includes('crear_activo')
-  );
+  // Todo usuario autenticado del sistema visualiza la ficha completa unificada
+  const esAuditorOAdmin = isAuthenticated;
+
+  if (!isAuthenticated) {
+    return (
+      <Login
+        onLoginSuccess={(token, email) => {
+          login(token, email, [], email === 'admin@activo.com');
+        }}
+      />
+    );
+  }
 
   const historialAsignaciones = [...(activo?.inDetAsigSet || [])].sort((a: any, b: any) => {
     const fA = a.codAsig?.fechaAsig ? new Date(a.codAsig.fechaAsig).getTime() : 0;
@@ -467,12 +454,11 @@ export default function ConsultaActivo() {
     return idB - idA;
   });
 
-  // La asignación activa es la primera del historial ordenado (la más reciente)
-  const asignacionActiva = historialAsignaciones.find((a: any) => a.codAsig?.estado === 'A') || historialAsignaciones[0];
-  const oficina = asignacionActiva?.codAsig?.codOfic;
-  const responsable = asignacionActiva?.codAsig?.empleadoResponsable;
+  // La asignación activa es únicamente aquella cuyo estado sea 'A' (Vigente)
+  const asignacionActiva = historialAsignaciones.find((a: any) => a.codAsig?.estado === 'A') || null;
+  const oficina = asignacionActiva?.codAsig?.codOfic || null;
+  const responsable = asignacionActiva?.codAsig?.empleadoResponsable || null;
   const vehiculo = activo?.vehiculo;
-  const tieneHistorialPrevio = historialAsignaciones.length > 1;
 
   const buildUbicacion = () => {
     if (!oficina) return 'No asignado actualmente (En almacén/custodia general)';
@@ -486,24 +472,7 @@ export default function ConsultaActivo() {
   const ubicacionTexto = buildUbicacion();
   const sedeInfo = detectarSedeUbicacion(ubicacionTexto);
 
-  const handleAuditarConfirmar = async () => {
-    if (!activo) return;
-    try {
-      if (nuevaCondicion && nuevaCondicion !== activo.codCond?.codCond) {
-        await actualizarCond({
-          variables: {
-            nroActivo: parseInt(activo.nroActivo),
-            codCond: nuevaCondicion
-          }
-        });
-      }
-      setMensajeAudit('Activo verificado y registrado en auditoría correctamente.');
-      refetch();
-      setTimeout(() => setMensajeAudit(null), 4000);
-    } catch (e: any) {
-      alert('Error al registrar verificación: ' + e.message);
-    }
-  };
+
 
   if (loading) {
     return (
@@ -518,8 +487,12 @@ export default function ConsultaActivo() {
   if (error) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', fontFamily: 'sans-serif', padding: '20px', textAlign: 'center' }}>
-        <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#fee2e2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc2626', marginBottom: '16px', fontSize: '24px' }}>
-          ⚠️
+        <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#fee2e2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc2626', marginBottom: '16px' }}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
         </div>
         <h2 style={{ color: '#0f172a', margin: '0 0 8px 0', fontSize: '1.25rem' }}>Error de Conexión</h2>
         <p style={{ color: '#64748b', maxWidth: '340px', margin: '0 0 24px 0', fontSize: '0.9rem' }}>
@@ -581,53 +554,34 @@ export default function ConsultaActivo() {
         {/* Banner de Modo */}
         <div style={{
           padding: '8px 16px',
-          background: esAuditorOAdmin ? '#ecfdf5' : '#eff6ff',
-          borderBottom: `1px solid ${esAuditorOAdmin ? '#a7f3d0' : '#bfdbfe'}`,
+          background: '#ecfdf5',
+          borderBottom: '1px solid #a7f3d0',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <span style={{ fontSize: '11px', fontWeight: 700, color: esAuditorOAdmin ? '#065f46' : '#1e40af', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '11px', fontWeight: 700, color: '#065f46', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{
               display: 'inline-block',
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              background: esAuditorOAdmin ? '#10b981' : '#2563eb'
+              background: '#10b981'
             }}></span>
-            {esAuditorOAdmin ? 'MODO AUDITORÍA ACTIVO' : 'CONSULTA PÚBLICA INSTITUCIONAL'}
+            SESIÓN VERIFICADA · FICHA COMPLETA
           </span>
-          {!isAuthenticated ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontSize: '11px', color: '#1e293b', fontWeight: 600 }}>
+              {user?.email}
+            </span>
             <button
-              onClick={() => {
-                sessionStorage.setItem('returnUrl', `/consulta/${codActivo}`);
-                navigate('/login', { replace: true });
-              }}
-              style={{ background: '#1a3c6e', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              onClick={logout}
+              title="Cerrar sesión"
+              style={{ background: '#ef4444', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
             >
-              Soy Auditor (Iniciar Sesión)
+              Salir
             </button>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '11px', color: '#1e293b', fontWeight: 600 }}>
-                {user?.email}
-              </span>
-              <button
-                onClick={() => navigate('/dashboard')}
-                title="Ir al panel principal"
-                style={{ background: '#0284c7', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
-              >
-                Panel ➔
-              </button>
-              <button
-                onClick={logout}
-                title="Cerrar sesión y ver como público"
-                style={{ background: '#ef4444', color: 'white', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
-              >
-                Salir
-              </button>
-            </div>
-          )}
+          </div>
         </div>
 
         {/* Tarjeta de Identificación Principal */}
@@ -702,8 +656,8 @@ export default function ConsultaActivo() {
               boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#1e293b', fontWeight: 700, fontSize: '11.5px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <span>📍</span> Ubicación Asignada
+                <span style={{ color: '#1e293b', fontWeight: 700, fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                  Ubicación Asignada
                 </span>
                 <span style={{
                   background: sedeInfo.esProvincia ? '#fef3c7' : '#e0f2fe',
@@ -712,12 +666,11 @@ export default function ConsultaActivo() {
                   fontSize: '10.5px',
                   fontWeight: 700,
                   padding: '2px 8px',
-                  borderRadius: '12px',
+                  borderRadius: '4px',
                   display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px'
+                  alignItems: 'center'
                 }}>
-                  {sedeInfo.esProvincia ? '🏛️ Sede Provincial' : '🏛️ Campus Central'} • {sedeInfo.municipio}
+                  {sedeInfo.esProvincia ? 'Sede Provincial' : 'Campus Central'} · {sedeInfo.municipio}
                 </span>
               </div>
 
@@ -760,18 +713,17 @@ export default function ConsultaActivo() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '6px',
-                    background: '#0284c7',
+                    background: '#1a3c6e',
                     color: '#ffffff',
                     padding: '8px 10px',
                     borderRadius: '6px',
                     textDecoration: 'none',
                     fontWeight: 700,
                     fontSize: '11.5px',
-                    boxShadow: '0 2px 4px rgba(2,132,199,0.25)',
                     textAlign: 'center'
                   }}
                 >
-                  🧭 ¿Cómo llegar? (GPS)
+                  Cómo llegar (GPS)
                 </a>
 
                 <button
@@ -792,7 +744,7 @@ export default function ConsultaActivo() {
                     fontSize: '11.5px'
                   }}
                 >
-                  {mostrarMapa ? 'Ocultar Mapa' : '🗺️ Ver Mapa'}
+                  {mostrarMapa ? 'Ocultar Mapa' : 'Ver Mapa'}
                 </button>
               </div>
 
@@ -808,14 +760,14 @@ export default function ConsultaActivo() {
                     src={`https://www.openstreetmap.org/export/embed.html?bbox=${sedeInfo.lng - 0.007}%2C${sedeInfo.lat - 0.005}%2C${sedeInfo.lng + 0.007}%2C${sedeInfo.lat + 0.005}&layer=mapnik&marker=${sedeInfo.lat}%2C${sedeInfo.lng}`}
                   />
                   <div style={{ background: '#f1f5f9', padding: '6px 10px', fontSize: '10px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>📍 Coords: {sedeInfo.lat}, {sedeInfo.lng}</span>
+                    <span>Coordenadas: {sedeInfo.lat}, {sedeInfo.lng}</span>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${sedeInfo.lat},${sedeInfo.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: '#0284c7', fontWeight: 700, textDecoration: 'none' }}
                     >
-                      Abrir en Google Maps ↗
+                      Abrir en Google Maps
                     </a>
                   </div>
                 </div>
@@ -838,39 +790,30 @@ export default function ConsultaActivo() {
                     Custodio / Responsable Actual:
                   </span>
                   <span style={{ color: '#0f172a', fontWeight: 800, fontSize: '13px', display: 'block', marginTop: '2px' }}>
-                    {responsable ? `${responsable.nombre} ${responsable.apellido}` : 'Sin custodio individual'}
+                    {responsable ? `${responsable.nombre} ${responsable.apellido}` : 'Sin custodio asignado'}
                   </span>
-                  {responsable?.cargo && (
+                  {responsable?.cargo ? (
                     <span style={{ color: '#0284c7', fontSize: '11px', fontWeight: 600, display: 'block' }}>
                       {responsable.cargo}
                     </span>
+                  ) : (
+                    <span style={{ color: '#64748b', fontSize: '11px', fontWeight: 500, display: 'block' }}>
+                      En almacén / custodia general
+                    </span>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                   <span style={{
-                    background: '#dcfce7',
-                    color: '#166534',
-                    border: '1px solid #bbf7d0',
+                    background: asignacionActiva ? '#dcfce7' : '#f1f5f9',
+                    color: asignacionActiva ? '#166534' : '#475569',
+                    border: `1px solid ${asignacionActiva ? '#bbf7d0' : '#cbd5e1'}`,
                     fontSize: '10px',
                     fontWeight: 700,
                     padding: '3px 8px',
-                    borderRadius: '12px'
+                    borderRadius: '4px'
                   }}>
-                    🟢 Vigente
+                    {asignacionActiva ? 'Vigente' : 'Sin asignación vigente'}
                   </span>
-                  {tieneHistorialPrevio && (
-                    <span style={{
-                      background: '#fef3c7',
-                      color: '#92400e',
-                      border: '1px solid #fde68a',
-                      fontSize: '9px',
-                      fontWeight: 700,
-                      padding: '2px 6px',
-                      borderRadius: '8px'
-                    }}>
-                      🔄 Bien Reasignado
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -890,14 +833,12 @@ export default function ConsultaActivo() {
                       padding: '2px 0',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '4px',
                       textDecoration: 'underline'
                     }}
                   >
-                    <span>📜</span>
                     {mostrarHistorialCustodia
                       ? 'Ocultar historial de custodios'
-                      : `Ver historial de custodios (${historialAsignaciones.length} registro${historialAsignaciones.length > 1 ? 's' : ''}${tieneHistorialPrevio ? ' · Ver custodio anterior' : ''})`}
+                      : `Ver historial de custodios (${historialAsignaciones.length})`}
                   </button>
 
                   {mostrarHistorialCustodia && (
@@ -905,45 +846,45 @@ export default function ConsultaActivo() {
                       {historialAsignaciones.map((det: any, idx: number) => {
                         const asig = det.codAsig;
                         const emp = asig?.empleadoResponsable;
-                        const esActual = idx === 0;
+                        const esActual = asig?.estado === 'A';
+                        const esDevuelto = asig?.estado === 'C';
                         const ofi = asig?.codOfic;
                         return (
                           <div
                             key={idx}
                             style={{
-                              background: esActual ? '#f0fdf4' : '#fffbeb',
-                              border: `1px solid ${esActual ? '#86efac' : '#fde68a'}`,
+                              background: esActual ? '#f8fafc' : '#ffffff',
+                              border: `1px solid ${esActual ? '#cbd5e1' : '#e2e8f0'}`,
+                              borderLeft: `3px solid ${esActual ? '#166534' : esDevuelto ? '#2563eb' : '#94a3b8'}`,
                               borderRadius: '6px',
                               padding: '8px 10px',
                               fontSize: '11px'
                             }}
                           >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                              <strong style={{ color: esActual ? '#166534' : '#92400e' }}>
-                                {esActual ? '🟢 Custodio Actual:' : '⚪ Custodio Anterior:'} {emp ? `${emp.nombre} ${emp.apellido}` : 'Responsable general'}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                              <strong style={{ color: '#0f172a', fontSize: '11.5px' }}>
+                                {emp ? `${emp.nombre} ${emp.apellido}` : 'Responsable general'}
                               </strong>
                               <span style={{
                                 fontSize: '9.5px',
                                 fontWeight: 700,
-                                padding: '1px 6px',
+                                padding: '2px 6px',
                                 borderRadius: '4px',
-                                background: esActual ? '#bbf7d0' : '#fef3c7',
-                                color: esActual ? '#14532d' : '#b45309'
+                                background: esActual ? '#dcfce7' : esDevuelto ? '#dbeafe' : '#f1f5f9',
+                                color: esActual ? '#166534' : esDevuelto ? '#1e40af' : '#475569'
                               }}>
-                                {esActual ? 'Vigente' : 'Histórico'}
+                                {esActual ? 'Vigente' : esDevuelto ? 'Devuelto / Cerrada' : 'Anulada'}
                               </span>
                             </div>
-                            <div style={{ color: '#475569', fontSize: '10.5px' }}>
-                              <span><strong>Cargo:</strong> {emp?.cargo || 'No registrado'}</span>
-                              {asig?.tipoAsig?.des && (
-                                <span style={{ marginLeft: '6px', color: '#64748b' }}>• {asig.tipoAsig.des}</span>
+                            <div style={{ color: '#475569', fontSize: '10.5px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                              {emp?.cargo && (
+                                <div><strong>Cargo:</strong> {emp.cargo}</div>
                               )}
-                            </div>
-                            <div style={{ color: '#64748b', fontSize: '10px', marginTop: '3px' }}>
-                              <span><strong>Ubicación:</strong> {ofi?.desDpto || 'Sin oficina'}</span> • <span><strong>Fecha Asig.:</strong> {asig?.fechaAsig || 'S/F'}</span>
-                              {asig?.fechaFin && (
-                                <span style={{ marginLeft: '4px', color: '#b45309' }}>• <strong>Hasta:</strong> {asig.fechaFin}</span>
-                              )}
+                              <div><strong>Ubicación:</strong> {ofi?.desDpto || 'Sin oficina'}</div>
+                              <div>
+                                <strong>Fecha:</strong> {asig?.fechaAsig || 'S/F'}
+                                {asig?.fechaFin ? ` — Hasta: ${asig.fechaFin}` : ''}
+                              </div>
                             </div>
                           </div>
                         );
@@ -1012,14 +953,14 @@ export default function ConsultaActivo() {
               </div>
             )}
 
-            {/* SECCIÓN EXCLUSIVA MODO AUDITOR / ADMINISTRADOR */}
+            {/* SECCIÓN INFORMATIVA DE VALOR Y VIDA ÚTIL */}
             {esAuditorOAdmin && (
-              <div style={{ marginTop: '12px', background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: '10px', padding: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', color: '#166534', fontWeight: 800, fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
-                  PANEL DE CONTROL DE AUDITORÍA
+              <div style={{ marginTop: '12px', background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', color: '#1e293b', fontWeight: 800, fontSize: '11px', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+                  INFORMACIÓN FINANCIERA Y CONTABLE
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '11px', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '11px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: '#4b5563' }}>Valor de Adquisición:</span>
                     <span style={{ fontWeight: 700, color: '#0f172a' }}>
@@ -1037,51 +978,6 @@ export default function ConsultaActivo() {
                     </span>
                   </div>
                 </div>
-
-                {/* Actualizar Condición en Campo */}
-                <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '4px', textTransform: 'uppercase' }}>
-                    Verificar Estado Físico:
-                  </label>
-                  <select
-                    value={nuevaCondicion !== null ? nuevaCondicion : (activo.codCond?.codCond || '')}
-                    onChange={(e) => setNuevaCondicion(parseInt(e.target.value))}
-                    style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', background: 'white', fontWeight: 600 }}
-                  >
-                    {condiciones.map((c: any) => (
-                      <option key={c.codCond} value={c.codCond}>{c.desCond}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {mensajeAudit && (
-                  <div style={{ background: '#bbf7d0', color: '#166534', padding: '8px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, textAlign: 'center', marginBottom: '10px' }}>
-                    {mensajeAudit}
-                  </div>
-                )}
-
-                <button
-                  onClick={handleAuditarConfirmar}
-                  disabled={guardandoCond}
-                  style={{
-                    width: '100%',
-                    background: '#16a34a',
-                    color: 'white',
-                    border: 'none',
-                    padding: '10px',
-                    borderRadius: '8px',
-                    fontWeight: 700,
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(22, 163, 74, 0.3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  {guardandoCond ? 'Registrando...' : 'Confirmar Verificación de Auditoría'}
-                </button>
               </div>
             )}
 

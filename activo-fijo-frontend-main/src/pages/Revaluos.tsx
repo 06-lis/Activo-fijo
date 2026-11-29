@@ -584,7 +584,7 @@ export default function Revaluos() {
 
       {/* ==================== MODAL: NUEVA RESOLUCIÓN REVALÚO ==================== */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Nuevo Revalúo / Resolución</h2>
             
@@ -662,7 +662,7 @@ export default function Revaluos() {
 
       {/* ==================== MODAL: AGREGAR ACTIVO Y MODIFICAR VIDA ÚTIL ==================== */}
       {showDetModal && revaluoSeleccionado && (
-        <div className="modal-overlay" onClick={() => setShowDetModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Revalúo #{revaluoSeleccionado.codReval} — Revalorizar Activo</h2>
             

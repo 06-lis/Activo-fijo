@@ -3393,2915 +3393,3499 @@
   }
 },
 {
-  "model": "activo.in_det_grp",
-  "pk": 1,
-  "fields": {
-    "cod_grupo": 1,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 2,
-  "fields": {
-    "cod_grupo": 2,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 3,
-  "fields": {
-    "cod_grupo": 3,
-    "vida_util_mes": 0,
-    "vida_util_ano": 15,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 4,
-  "fields": {
-    "cod_grupo": 4,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 5,
-  "fields": {
-    "cod_grupo": 26,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 6,
-  "fields": {
-    "cod_grupo": 18,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 7,
-  "fields": {
-    "cod_grupo": 21,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 8,
-  "fields": {
-    "cod_grupo": 29,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 9,
-  "fields": {
-    "cod_grupo": 20,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 10,
-  "fields": {
-    "cod_grupo": 28,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 11,
-  "fields": {
-    "cod_grupo": 19,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 12,
-  "fields": {
-    "cod_grupo": 27,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 13,
-  "fields": {
-    "cod_grupo": 5,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 14,
-  "fields": {
-    "cod_grupo": 6,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 15,
-  "fields": {
-    "cod_grupo": 7,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 16,
-  "fields": {
-    "cod_grupo": 8,
-    "vida_util_mes": 0,
-    "vida_util_ano": 5,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 17,
-  "fields": {
-    "cod_grupo": 9,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 18,
-  "fields": {
-    "cod_grupo": 10,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 19,
-  "fields": {
-    "cod_grupo": 11,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 20,
-  "fields": {
-    "cod_grupo": 12,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 21,
-  "fields": {
-    "cod_grupo": 13,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 22,
-  "fields": {
-    "cod_grupo": 14,
-    "vida_util_mes": 0,
-    "vida_util_ano": 40,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 23,
-  "fields": {
-    "cod_grupo": 15,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 24,
-  "fields": {
-    "cod_grupo": 16,
-    "vida_util_mes": 0,
-    "vida_util_ano": 20,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 25,
-  "fields": {
-    "cod_grupo": 17,
-    "vida_util_mes": 0,
-    "vida_util_ano": 5,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 26,
-  "fields": {
-    "cod_grupo": 22,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 27,
-  "fields": {
-    "cod_grupo": 30,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 28,
-  "fields": {
-    "cod_grupo": 24,
-    "vida_util_mes": 0,
-    "vida_util_ano": 10,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 29,
-  "fields": {
-    "cod_grupo": 23,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 30,
-  "fields": {
-    "cod_grupo": 32,
-    "vida_util_mes": 0,
-    "vida_util_ano": 5,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 31,
-  "fields": {
-    "cod_grupo": 25,
-    "vida_util_mes": 0,
-    "vida_util_ano": 5,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 32,
-  "fields": {
-    "cod_grupo": 31,
-    "vida_util_mes": 0,
-    "vida_util_ano": 8,
-    "cuenta_cont": 0,
-    "cuenta_presup": 0
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 33,
-  "fields": {
-    "cod_grupo": 33,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 34,
-  "fields": {
-    "cod_grupo": 34,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 35,
-  "fields": {
-    "cod_grupo": 35,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 36,
-  "fields": {
-    "cod_grupo": 36,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 37,
-  "fields": {
-    "cod_grupo": 37,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 38,
-  "fields": {
-    "cod_grupo": 38,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 39,
-  "fields": {
-    "cod_grupo": 39,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 40,
-  "fields": {
-    "cod_grupo": 40,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 41,
-  "fields": {
-    "cod_grupo": 41,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 42,
-  "fields": {
-    "cod_grupo": 42,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 43,
-  "fields": {
-    "cod_grupo": 43,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 44,
-  "fields": {
-    "cod_grupo": 44,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 45,
-  "fields": {
-    "cod_grupo": 45,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 46,
-  "fields": {
-    "cod_grupo": 46,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 47,
-  "fields": {
-    "cod_grupo": 47,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 48,
-  "fields": {
-    "cod_grupo": 48,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 49,
-  "fields": {
-    "cod_grupo": 49,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 50,
-  "fields": {
-    "cod_grupo": 50,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 51,
-  "fields": {
-    "cod_grupo": 51,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 52,
-  "fields": {
-    "cod_grupo": 52,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 53,
-  "fields": {
-    "cod_grupo": 53,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 54,
-  "fields": {
-    "cod_grupo": 54,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 55,
-  "fields": {
-    "cod_grupo": 55,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 56,
-  "fields": {
-    "cod_grupo": 56,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 57,
-  "fields": {
-    "cod_grupo": 57,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 58,
-  "fields": {
-    "cod_grupo": 58,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 59,
-  "fields": {
-    "cod_grupo": 59,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 60,
-  "fields": {
-    "cod_grupo": 60,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 61,
-  "fields": {
-    "cod_grupo": 61,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 62,
-  "fields": {
-    "cod_grupo": 62,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 63,
-  "fields": {
-    "cod_grupo": 63,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 64,
-  "fields": {
-    "cod_grupo": 64,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 65,
-  "fields": {
-    "cod_grupo": 65,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 66,
-  "fields": {
-    "cod_grupo": 66,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 67,
-  "fields": {
-    "cod_grupo": 67,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 68,
-  "fields": {
-    "cod_grupo": 68,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 69,
-  "fields": {
-    "cod_grupo": 69,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 70,
-  "fields": {
-    "cod_grupo": 70,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 71,
-  "fields": {
-    "cod_grupo": 71,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41100
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 72,
-  "fields": {
-    "cod_grupo": 72,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 73,
-  "fields": {
-    "cod_grupo": 73,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41300
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 74,
-  "fields": {
-    "cod_grupo": 74,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 41300
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 75,
-  "fields": {
-    "cod_grupo": 75,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 76,
-  "fields": {
-    "cod_grupo": 76,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 77,
-  "fields": {
-    "cod_grupo": 77,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 78,
-  "fields": {
-    "cod_grupo": 78,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 79,
-  "fields": {
-    "cod_grupo": 79,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 80,
-  "fields": {
-    "cod_grupo": 80,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 81,
-  "fields": {
-    "cod_grupo": 81,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 82,
-  "fields": {
-    "cod_grupo": 82,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 83,
-  "fields": {
-    "cod_grupo": 83,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 84,
-  "fields": {
-    "cod_grupo": 84,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 85,
-  "fields": {
-    "cod_grupo": 85,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 86,
-  "fields": {
-    "cod_grupo": 86,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 87,
-  "fields": {
-    "cod_grupo": 87,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 88,
-  "fields": {
-    "cod_grupo": 88,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 89,
-  "fields": {
-    "cod_grupo": 89,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 90,
-  "fields": {
-    "cod_grupo": 90,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 91,
-  "fields": {
-    "cod_grupo": 91,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 92,
-  "fields": {
-    "cod_grupo": 92,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 93,
-  "fields": {
-    "cod_grupo": 93,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 94,
-  "fields": {
-    "cod_grupo": 94,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 95,
-  "fields": {
-    "cod_grupo": 95,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 96,
-  "fields": {
-    "cod_grupo": 96,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 97,
-  "fields": {
-    "cod_grupo": 97,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 98,
-  "fields": {
-    "cod_grupo": 98,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 99,
-  "fields": {
-    "cod_grupo": 99,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 100,
-  "fields": {
-    "cod_grupo": 100,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 101,
-  "fields": {
-    "cod_grupo": 101,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 102,
-  "fields": {
-    "cod_grupo": 102,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 103,
-  "fields": {
-    "cod_grupo": 103,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 104,
-  "fields": {
-    "cod_grupo": 104,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 105,
-  "fields": {
-    "cod_grupo": 105,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 106,
-  "fields": {
-    "cod_grupo": 106,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 107,
-  "fields": {
-    "cod_grupo": 107,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 108,
-  "fields": {
-    "cod_grupo": 108,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 109,
-  "fields": {
-    "cod_grupo": 109,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 110,
-  "fields": {
-    "cod_grupo": 110,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 111,
-  "fields": {
-    "cod_grupo": 111,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 112,
-  "fields": {
-    "cod_grupo": 112,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 113,
-  "fields": {
-    "cod_grupo": 113,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 114,
-  "fields": {
-    "cod_grupo": 114,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 115,
-  "fields": {
-    "cod_grupo": 115,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 116,
-  "fields": {
-    "cod_grupo": 116,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 117,
-  "fields": {
-    "cod_grupo": 117,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 118,
-  "fields": {
-    "cod_grupo": 118,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 119,
-  "fields": {
-    "cod_grupo": 119,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 120,
-  "fields": {
-    "cod_grupo": 120,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 121,
-  "fields": {
-    "cod_grupo": 121,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 122,
-  "fields": {
-    "cod_grupo": 122,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 123,
-  "fields": {
-    "cod_grupo": 123,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 124,
-  "fields": {
-    "cod_grupo": 124,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 125,
-  "fields": {
-    "cod_grupo": 125,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 126,
-  "fields": {
-    "cod_grupo": 126,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 127,
-  "fields": {
-    "cod_grupo": 127,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 128,
-  "fields": {
-    "cod_grupo": 128,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 129,
-  "fields": {
-    "cod_grupo": 129,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 130,
-  "fields": {
-    "cod_grupo": 130,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 131,
-  "fields": {
-    "cod_grupo": 131,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 132,
-  "fields": {
-    "cod_grupo": 132,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 133,
-  "fields": {
-    "cod_grupo": 133,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 134,
-  "fields": {
-    "cod_grupo": 134,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 135,
-  "fields": {
-    "cod_grupo": 135,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 136,
-  "fields": {
-    "cod_grupo": 136,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 137,
-  "fields": {
-    "cod_grupo": 137,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 138,
-  "fields": {
-    "cod_grupo": 138,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 139,
-  "fields": {
-    "cod_grupo": 139,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 140,
-  "fields": {
-    "cod_grupo": 140,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 141,
-  "fields": {
-    "cod_grupo": 141,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 142,
-  "fields": {
-    "cod_grupo": 142,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 143,
-  "fields": {
-    "cod_grupo": 143,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 144,
-  "fields": {
-    "cod_grupo": 144,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 145,
-  "fields": {
-    "cod_grupo": 145,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 146,
-  "fields": {
-    "cod_grupo": 146,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 147,
-  "fields": {
-    "cod_grupo": 147,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 148,
-  "fields": {
-    "cod_grupo": 148,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 149,
-  "fields": {
-    "cod_grupo": 149,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43110
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 150,
-  "fields": {
-    "cod_grupo": 150,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 151,
-  "fields": {
-    "cod_grupo": 151,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 152,
-  "fields": {
-    "cod_grupo": 152,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 153,
-  "fields": {
-    "cod_grupo": 153,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 154,
-  "fields": {
-    "cod_grupo": 154,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 155,
-  "fields": {
-    "cod_grupo": 155,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 156,
-  "fields": {
-    "cod_grupo": 156,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 157,
-  "fields": {
-    "cod_grupo": 157,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 158,
-  "fields": {
-    "cod_grupo": 158,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 159,
-  "fields": {
-    "cod_grupo": 159,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 160,
-  "fields": {
-    "cod_grupo": 160,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 161,
-  "fields": {
-    "cod_grupo": 161,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 162,
-  "fields": {
-    "cod_grupo": 162,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 163,
-  "fields": {
-    "cod_grupo": 163,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 164,
-  "fields": {
-    "cod_grupo": 164,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 165,
-  "fields": {
-    "cod_grupo": 165,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 166,
-  "fields": {
-    "cod_grupo": 166,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 167,
-  "fields": {
-    "cod_grupo": 167,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 168,
-  "fields": {
-    "cod_grupo": 168,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 169,
-  "fields": {
-    "cod_grupo": 169,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43120
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 170,
-  "fields": {
-    "cod_grupo": 170,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 171,
-  "fields": {
-    "cod_grupo": 171,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 172,
-  "fields": {
-    "cod_grupo": 172,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 173,
-  "fields": {
-    "cod_grupo": 173,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 174,
-  "fields": {
-    "cod_grupo": 174,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 175,
-  "fields": {
-    "cod_grupo": 175,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 176,
-  "fields": {
-    "cod_grupo": 176,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 177,
-  "fields": {
-    "cod_grupo": 177,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 178,
-  "fields": {
-    "cod_grupo": 178,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 179,
-  "fields": {
-    "cod_grupo": 179,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 180,
-  "fields": {
-    "cod_grupo": 180,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 181,
-  "fields": {
-    "cod_grupo": 181,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 182,
-  "fields": {
-    "cod_grupo": 182,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 183,
-  "fields": {
-    "cod_grupo": 183,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 184,
-  "fields": {
-    "cod_grupo": 184,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 185,
-  "fields": {
-    "cod_grupo": 185,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 186,
-  "fields": {
-    "cod_grupo": 186,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 187,
-  "fields": {
-    "cod_grupo": 187,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 188,
-  "fields": {
-    "cod_grupo": 188,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 189,
-  "fields": {
-    "cod_grupo": 189,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 190,
-  "fields": {
-    "cod_grupo": 190,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 191,
-  "fields": {
-    "cod_grupo": 191,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 192,
-  "fields": {
-    "cod_grupo": 192,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 193,
-  "fields": {
-    "cod_grupo": 193,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 194,
-  "fields": {
-    "cod_grupo": 194,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 195,
-  "fields": {
-    "cod_grupo": 195,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 196,
-  "fields": {
-    "cod_grupo": 196,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 197,
-  "fields": {
-    "cod_grupo": 197,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 198,
-  "fields": {
-    "cod_grupo": 198,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 199,
-  "fields": {
-    "cod_grupo": 199,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 200,
-  "fields": {
-    "cod_grupo": 200,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 201,
-  "fields": {
-    "cod_grupo": 201,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 202,
-  "fields": {
-    "cod_grupo": 202,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 203,
-  "fields": {
-    "cod_grupo": 203,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 204,
-  "fields": {
-    "cod_grupo": 204,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 205,
-  "fields": {
-    "cod_grupo": 205,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 206,
-  "fields": {
-    "cod_grupo": 206,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 207,
-  "fields": {
-    "cod_grupo": 207,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 208,
-  "fields": {
-    "cod_grupo": 208,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 209,
-  "fields": {
-    "cod_grupo": 209,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 210,
-  "fields": {
-    "cod_grupo": 210,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 211,
-  "fields": {
-    "cod_grupo": 211,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 212,
-  "fields": {
-    "cod_grupo": 212,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 213,
-  "fields": {
-    "cod_grupo": 213,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 214,
-  "fields": {
-    "cod_grupo": 214,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 215,
-  "fields": {
-    "cod_grupo": 215,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 216,
-  "fields": {
-    "cod_grupo": 216,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 217,
-  "fields": {
-    "cod_grupo": 217,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 218,
-  "fields": {
-    "cod_grupo": 218,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 219,
-  "fields": {
-    "cod_grupo": 219,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 220,
-  "fields": {
-    "cod_grupo": 220,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 221,
-  "fields": {
-    "cod_grupo": 221,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 222,
-  "fields": {
-    "cod_grupo": 222,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 223,
-  "fields": {
-    "cod_grupo": 223,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 224,
-  "fields": {
-    "cod_grupo": 224,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 225,
-  "fields": {
-    "cod_grupo": 225,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 226,
-  "fields": {
-    "cod_grupo": 226,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43200
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 227,
-  "fields": {
-    "cod_grupo": 227,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43310
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 228,
-  "fields": {
-    "cod_grupo": 228,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43310
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 229,
-  "fields": {
-    "cod_grupo": 229,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43310
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 230,
-  "fields": {
-    "cod_grupo": 230,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43310
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 231,
-  "fields": {
-    "cod_grupo": 231,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 232,
-  "fields": {
-    "cod_grupo": 232,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 233,
-  "fields": {
-    "cod_grupo": 233,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 234,
-  "fields": {
-    "cod_grupo": 234,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 235,
-  "fields": {
-    "cod_grupo": 235,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 236,
-  "fields": {
-    "cod_grupo": 236,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 237,
-  "fields": {
-    "cod_grupo": 237,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 238,
-  "fields": {
-    "cod_grupo": 238,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 239,
-  "fields": {
-    "cod_grupo": 239,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 240,
-  "fields": {
-    "cod_grupo": 240,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 241,
-  "fields": {
-    "cod_grupo": 241,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 242,
-  "fields": {
-    "cod_grupo": 242,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 243,
-  "fields": {
-    "cod_grupo": 243,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 244,
-  "fields": {
-    "cod_grupo": 244,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 245,
-  "fields": {
-    "cod_grupo": 245,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 246,
-  "fields": {
-    "cod_grupo": 246,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 247,
-  "fields": {
-    "cod_grupo": 247,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 248,
-  "fields": {
-    "cod_grupo": 248,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 249,
-  "fields": {
-    "cod_grupo": 249,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 250,
-  "fields": {
-    "cod_grupo": 250,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 251,
-  "fields": {
-    "cod_grupo": 251,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 252,
-  "fields": {
-    "cod_grupo": 252,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 253,
-  "fields": {
-    "cod_grupo": 253,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43330
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 254,
-  "fields": {
-    "cod_grupo": 254,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 255,
-  "fields": {
-    "cod_grupo": 255,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 256,
-  "fields": {
-    "cod_grupo": 256,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 257,
-  "fields": {
-    "cod_grupo": 257,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 258,
-  "fields": {
-    "cod_grupo": 258,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 259,
-  "fields": {
-    "cod_grupo": 259,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 260,
-  "fields": {
-    "cod_grupo": 260,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_det_grp",
-  "pk": 261,
-  "fields": {
-    "cod_grupo": 261,
-    "vida_util_mes": 0,
-    "vida_util_ano": 0,
-    "cuenta_cont": 0,
-    "cuenta_presup": 43340
-  }
-},
-{
-  "model": "activo.in_gestion",
-  "pk": 1,
-  "fields": {
-    "gest_ini": 2026,
-    "gest_fin": null,
+  "model": "activo.in_grupo",
+  "pk": 262,
+  "fields": {
+    "cod_hijo": "6-01",
+    "des_grupo": "AMPLIFICADOR DE AUDIO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
     "a_b": "A"
   }
 },
 {
-  "model": "activo.in_gestion",
-  "pk": 2,
+  "model": "activo.in_grupo",
+  "pk": 263,
   "fields": {
-    "gest_ini": 2025,
-    "gest_fin": null,
+    "cod_hijo": "6-02",
+    "des_grupo": "AMPLIFICADOR DE SEÑAL DE TV",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
     "a_b": "A"
   }
 },
 {
-  "model": "activo.in_tipo",
-  "pk": 1,
+  "model": "activo.in_grupo",
+  "pk": 264,
   "fields": {
-    "des_tipo": "Tangible Mueble",
+    "cod_hijo": "6-03",
+    "des_grupo": "ANTENA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
     "a_b": "A"
   }
 },
 {
-  "model": "activo.in_tipo",
-  "pk": 2,
+  "model": "activo.in_grupo",
+  "pk": 265,
   "fields": {
-    "des_tipo": "Tangible Inmueble",
+    "cod_hijo": "6-04",
+    "des_grupo": "APARATO TELEFONICO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
     "a_b": "A"
   }
 },
 {
-  "model": "activo.in_tipo",
-  "pk": 3,
+  "model": "activo.in_grupo",
+  "pk": 266,
   "fields": {
-    "des_tipo": "Intangible",
+    "cod_hijo": "6-05",
+    "des_grupo": "APARATO PARA VIDEO CONFERENCIAS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 267,
+  "fields": {
+    "cod_hijo": "6-06",
+    "des_grupo": "BLOQUEADOR DE LLAMADAS (Dispositivo)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 268,
+  "fields": {
+    "cod_hijo": "6-07",
+    "des_grupo": "BOCINA-MEGAFONO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 269,
+  "fields": {
+    "cod_hijo": "6-08",
+    "des_grupo": "CABLEADO ESTRUCTURADO DE REDES",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 270,
+  "fields": {
+    "cod_hijo": "6-09",
+    "des_grupo": "CENTRAL TELEFONICA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 271,
+  "fields": {
+    "cod_hijo": "6-10",
+    "des_grupo": "CAMARA DE VIGILANCIA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 272,
+  "fields": {
+    "cod_hijo": "6-11",
+    "des_grupo": "CAMARA TRAMPA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 273,
+  "fields": {
+    "cod_hijo": "6-12",
+    "des_grupo": "COLECTOR DE DATOS – LECTOR INFRAROJO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 274,
+  "fields": {
+    "cod_hijo": "6-13",
+    "des_grupo": "CONMUTADOR (Equipo de Red)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 275,
+  "fields": {
+    "cod_hijo": "6-14",
+    "des_grupo": "CONSOLA (Audio, Video)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 276,
+  "fields": {
+    "cod_hijo": "6-15",
+    "des_grupo": "CONVERSOR DE FIBRA OPTICA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 277,
+  "fields": {
+    "cod_hijo": "6-16",
+    "des_grupo": "CONVERSOR DE SEÑAL DE VIDEO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 278,
+  "fields": {
+    "cod_hijo": "6-17",
+    "des_grupo": "CORRECTOR DE BASE DE TIEMPO (Video)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 279,
+  "fields": {
+    "cod_hijo": "6-18",
+    "des_grupo": "DECODIFICADOR SATELITAL",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 280,
+  "fields": {
+    "cod_hijo": "6-19",
+    "des_grupo": "DETECTOR ANTIHURTO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 281,
+  "fields": {
+    "cod_hijo": "6-20",
+    "des_grupo": "DISPOSITIVO DE FIBRA OPTICA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 282,
+  "fields": {
+    "cod_hijo": "6-21",
+    "des_grupo": "DISPOSITIVO DE RADIO DEFINIDO POR SOFTWARE",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 283,
+  "fields": {
+    "cod_hijo": "6-22",
+    "des_grupo": "DISTRIBUIDOR DE VIDEO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 284,
+  "fields": {
+    "cod_hijo": "6-23",
+    "des_grupo": "ECUALIZADOR",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 285,
+  "fields": {
+    "cod_hijo": "6-24",
+    "des_grupo": "ENLACE PTP DE MICROONDAS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 286,
+  "fields": {
+    "cod_hijo": "6-25",
+    "des_grupo": "ENLACE DE TV AUDIO Y VIDEO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 287,
+  "fields": {
+    "cod_hijo": "6-26",
+    "des_grupo": "EQUIPO DE RADIO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 288,
+  "fields": {
+    "cod_hijo": "6-27",
+    "des_grupo": "EQUIPO DE SONIDO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 289,
+  "fields": {
+    "cod_hijo": "6-28",
+    "des_grupo": "EQUIPO DIMMER DE ILUMINACION",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 290,
+  "fields": {
+    "cod_hijo": "6-29",
+    "des_grupo": "EQUIPO PARA INTERCONEXION DE REDES",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 291,
+  "fields": {
+    "cod_hijo": "6-30",
+    "des_grupo": "ACCESS POINT",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 292,
+  "fields": {
+    "cod_hijo": "6-31",
+    "des_grupo": "HUB",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 293,
+  "fields": {
+    "cod_hijo": "6-32",
+    "des_grupo": "PATCH PANEL",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 294,
+  "fields": {
+    "cod_hijo": "6-33",
+    "des_grupo": "PRINT SERVER",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 295,
+  "fields": {
+    "cod_hijo": "6-34",
+    "des_grupo": "ROUTER",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 296,
+  "fields": {
+    "cod_hijo": "6-35",
+    "des_grupo": "SWITCH DE RED",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 297,
+  "fields": {
+    "cod_hijo": "6-36",
+    "des_grupo": "TERMINALES CLIENTE CERO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 298,
+  "fields": {
+    "cod_hijo": "6-37",
+    "des_grupo": "TRANSCEIVER",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 299,
+  "fields": {
+    "cod_hijo": "6-38",
+    "des_grupo": "EQUIPO TRANSMISOR DE RADIO FM-AM",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 300,
+  "fields": {
+    "cod_hijo": "6-39",
+    "des_grupo": "EQUIPO TRANSMISOR DE TV.",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 301,
+  "fields": {
+    "cod_hijo": "6-40",
+    "des_grupo": "FORTINET FORTIGATE FIREWALL",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 302,
+  "fields": {
+    "cod_hijo": "6-41",
+    "des_grupo": "GENERADOR DE EFECTOS ESPECIALES",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 303,
+  "fields": {
+    "cod_hijo": "6-42",
+    "des_grupo": "GPS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 304,
+  "fields": {
+    "cod_hijo": "6-43",
+    "des_grupo": "GRABADORA DE AUDIO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 305,
+  "fields": {
+    "cod_hijo": "6-44",
+    "des_grupo": "GRABADOR DE CANALES (DVR, PVR, NVR)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 306,
+  "fields": {
+    "cod_hijo": "6-45",
+    "des_grupo": "INHIBIDOR DE FRECUENCIA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 307,
+  "fields": {
+    "cod_hijo": "6-46",
+    "des_grupo": "INTERCOMUNICADOR",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 308,
+  "fields": {
+    "cod_hijo": "6-47",
+    "des_grupo": "KIT DE GRABACION DE AUDIO PROFESIONAL",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 309,
+  "fields": {
+    "cod_hijo": "6-48",
+    "des_grupo": "KIT DE ILUMINACION PROFESIONAL",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 310,
+  "fields": {
+    "cod_hijo": "6-49",
+    "des_grupo": "KIT PARA FILMAR",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 311,
+  "fields": {
+    "cod_hijo": "6-50",
+    "des_grupo": "MANGUERA DE SONIDO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 312,
+  "fields": {
+    "cod_hijo": "6-51",
+    "des_grupo": "MAQUINA REVELADOR DE PELICULAS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 313,
+  "fields": {
+    "cod_hijo": "6-52",
+    "des_grupo": "MEDIDOR DE FIBRA PORTATIL - OTDR",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 314,
+  "fields": {
+    "cod_hijo": "6-53",
+    "des_grupo": "MEZCLADOR DE SONIDO – VIDEO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 315,
+  "fields": {
+    "cod_hijo": "6-54",
+    "des_grupo": "MODULADOR DE FRECUENCIA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 316,
+  "fields": {
+    "cod_hijo": "6-55",
+    "des_grupo": "MODULO PARA TELEFONIA IP",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 317,
+  "fields": {
+    "cod_hijo": "6-56",
+    "des_grupo": "PDA-TABLET- IPAD-CELULARES",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 318,
+  "fields": {
+    "cod_hijo": "6-57",
+    "des_grupo": "PODER DE SONIDO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 319,
+  "fields": {
+    "cod_hijo": "6-58",
+    "des_grupo": "RADIO GRABADORA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 320,
+  "fields": {
+    "cod_hijo": "6-59",
+    "des_grupo": "RADIO TELEFONO – HANDY",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 321,
+  "fields": {
+    "cod_hijo": "6-60",
+    "des_grupo": "RECEPTOR TRANSMISOR DE VIDEO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 322,
+  "fields": {
+    "cod_hijo": "6-61",
+    "des_grupo": "RECEPTOR INALAMBRICO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 323,
+  "fields": {
+    "cod_hijo": "6-62",
+    "des_grupo": "REPRODUCTOR DIGITAL DE AUDIO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 324,
+  "fields": {
+    "cod_hijo": "6-63",
+    "des_grupo": "SENSOR DE MOVIMIENTOS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 325,
+  "fields": {
+    "cod_hijo": "6-64",
+    "des_grupo": "SIMULADOR DE FRECUENCIA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 326,
+  "fields": {
+    "cod_hijo": "6-65",
+    "des_grupo": "SISTEMA DE ALARMA CONTRA ROBO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 327,
+  "fields": {
+    "cod_hijo": "6-66",
+    "des_grupo": "SISTEMA DE RED CONMUTADOR MULTICAPA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 328,
+  "fields": {
+    "cod_hijo": "6-67",
+    "des_grupo": "SISTEMAS DOMÓTICOS CENTRALIZADOS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 329,
+  "fields": {
+    "cod_hijo": "6-68",
+    "des_grupo": "TELEFAX",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 330,
+  "fields": {
+    "cod_hijo": "6-69",
+    "des_grupo": "TELEVISOR-MONITOR DE TV",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 331,
+  "fields": {
+    "cod_hijo": "6-70",
+    "des_grupo": "TITULADORA",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 332,
+  "fields": {
+    "cod_hijo": "6-71",
+    "des_grupo": "TORRE DE TRANSMISION",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 333,
+  "fields": {
+    "cod_hijo": "6-72",
+    "des_grupo": "TRANSMISOR – RECEPTOR DE ENLACE MICROONDAS",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 334,
+  "fields": {
+    "cod_hijo": "6-73",
+    "des_grupo": "VIDEOFONO",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 335,
+  "fields": {
+    "cod_hijo": "6-74",
+    "des_grupo": "MONITOR DE TV- PANTALLA LED",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 336,
+  "fields": {
+    "cod_hijo": "6-75",
+    "des_grupo": "TRANSCEIVER(TRANSMISOR Y RECEPTOR DE COMUNICACIÓN)",
+    "cod_padre": 10,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 337,
+  "fields": {
+    "cod_hijo": "7-01",
+    "des_grupo": "AFINADOR DE INSTRUMENTOS",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 338,
+  "fields": {
+    "cod_hijo": "7-02",
+    "des_grupo": "ANDADOR",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 339,
+  "fields": {
+    "cod_hijo": "7-03",
+    "des_grupo": "APARATOS PARA PARQUES INFANTILES",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 340,
+  "fields": {
+    "cod_hijo": "7-04",
+    "des_grupo": "ARENERO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 341,
+  "fields": {
+    "cod_hijo": "7-05",
+    "des_grupo": "BALANCIN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 342,
+  "fields": {
+    "cod_hijo": "7-06",
+    "des_grupo": "CARRUSEL",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 343,
+  "fields": {
+    "cod_hijo": "7-07",
+    "des_grupo": "CASITA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 344,
+  "fields": {
+    "cod_hijo": "7-08",
+    "des_grupo": "COLUMPIO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 345,
+  "fields": {
+    "cod_hijo": "7-09",
+    "des_grupo": "MESA PARA INFANTES",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 346,
+  "fields": {
+    "cod_hijo": "7-10",
+    "des_grupo": "RESBALIN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 347,
+  "fields": {
+    "cod_hijo": "7-11",
+    "des_grupo": "SILLAS PARA INFANTES",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 348,
+  "fields": {
+    "cod_hijo": "7-12",
+    "des_grupo": "TOBOGAN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 349,
+  "fields": {
+    "cod_hijo": "7-13",
+    "des_grupo": "ZONA DE ESCALADA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 350,
+  "fields": {
+    "cod_hijo": "7-14",
+    "des_grupo": "ATRIL PARA GUITARRA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 351,
+  "fields": {
+    "cod_hijo": "7-15",
+    "des_grupo": "CABALLETE DE PINTURA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 352,
+  "fields": {
+    "cod_hijo": "7-16",
+    "des_grupo": "CORREPASILLO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 353,
+  "fields": {
+    "cod_hijo": "7-17",
+    "des_grupo": "EQUIPO MENOR DE GIMNASIA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 354,
+  "fields": {
+    "cod_hijo": "7-18",
+    "des_grupo": "FUTBOLIN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 355,
+  "fields": {
+    "cod_hijo": "7-19",
+    "des_grupo": "INSTRUMENTOS MUSICALES",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 356,
+  "fields": {
+    "cod_hijo": "7-20",
+    "des_grupo": "ACORDEON",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 357,
+  "fields": {
+    "cod_hijo": "7-21",
+    "des_grupo": "ARMONIO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 358,
+  "fields": {
+    "cod_hijo": "7-22",
+    "des_grupo": "ARPA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 359,
+  "fields": {
+    "cod_hijo": "7-23",
+    "des_grupo": "BAJO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 360,
+  "fields": {
+    "cod_hijo": "7-24",
+    "des_grupo": "BANDURIA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 361,
+  "fields": {
+    "cod_hijo": "7-25",
+    "des_grupo": "BATERIA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 362,
+  "fields": {
+    "cod_hijo": "7-26",
+    "des_grupo": "BOMBO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 363,
+  "fields": {
+    "cod_hijo": "7-27",
+    "des_grupo": "BONGOS",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 364,
+  "fields": {
+    "cod_hijo": "7-28",
+    "des_grupo": "CAJA DE PERCUSION",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 365,
+  "fields": {
+    "cod_hijo": "7-29",
+    "des_grupo": "CELLO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 366,
+  "fields": {
+    "cod_hijo": "7-30",
+    "des_grupo": "CHARANGO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 367,
+  "fields": {
+    "cod_hijo": "7-31",
+    "des_grupo": "CLARIN – CLARINETE",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 368,
+  "fields": {
+    "cod_hijo": "7-32",
+    "des_grupo": "CONGA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 369,
+  "fields": {
+    "cod_hijo": "7-33",
+    "des_grupo": "CONTRABAJO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 370,
+  "fields": {
+    "cod_hijo": "7-34",
+    "des_grupo": "CORNETA – CORNETIN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 371,
+  "fields": {
+    "cod_hijo": "7-35",
+    "des_grupo": "CUATRO VENEZOLANO – VIHUELA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 372,
+  "fields": {
+    "cod_hijo": "7-36",
+    "des_grupo": "FLAUTA – FLAUTIN",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 373,
+  "fields": {
+    "cod_hijo": "7-37",
+    "des_grupo": "GUITARRA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 374,
+  "fields": {
+    "cod_hijo": "7-38",
+    "des_grupo": "LAUD",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 375,
+  "fields": {
+    "cod_hijo": "7-39",
+    "des_grupo": "LIRA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 376,
+  "fields": {
+    "cod_hijo": "7-40",
+    "des_grupo": "MANDOLINA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 377,
+  "fields": {
+    "cod_hijo": "7-41",
+    "des_grupo": "ORGANO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 378,
+  "fields": {
+    "cod_hijo": "7-42",
+    "des_grupo": "PIANO - CLAVINOVA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 379,
+  "fields": {
+    "cod_hijo": "7-43",
+    "des_grupo": "PLATILLOS",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 380,
+  "fields": {
+    "cod_hijo": "7-44",
+    "des_grupo": "SAXOFON",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 381,
+  "fields": {
+    "cod_hijo": "7-45",
+    "des_grupo": "TAMBOR",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 382,
+  "fields": {
+    "cod_hijo": "7-46",
+    "des_grupo": "TIMBAL",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 383,
+  "fields": {
+    "cod_hijo": "7-47",
+    "des_grupo": "TROMBON – TROMBA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 384,
+  "fields": {
+    "cod_hijo": "7-48",
+    "des_grupo": "VIOLIN - VIOLA- VIOLONCELO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 385,
+  "fields": {
+    "cod_hijo": "7-49",
+    "des_grupo": "KIT DE ENTRENAMIENTO DIDACTICO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 386,
+  "fields": {
+    "cod_hijo": "7-50",
+    "des_grupo": "MESA DE AJEDREZ",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 387,
+  "fields": {
+    "cod_hijo": "7-51",
+    "des_grupo": "MESA DE PING PONG",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 388,
+  "fields": {
+    "cod_hijo": "7-52",
+    "des_grupo": "MESA PUPITRE UNIPERSONAL - BIPERSONAL",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 389,
+  "fields": {
+    "cod_hijo": "7-53",
+    "des_grupo": "METRONOMO – DIAPASON",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 390,
+  "fields": {
+    "cod_hijo": "7-54",
+    "des_grupo": "MICROFONO CON CABLE",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 391,
+  "fields": {
+    "cod_hijo": "7-55",
+    "des_grupo": "MICROFONO INALAMBRICO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 392,
+  "fields": {
+    "cod_hijo": "7-56",
+    "des_grupo": "MODELO ARTICULADO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 393,
+  "fields": {
+    "cod_hijo": "7-57",
+    "des_grupo": "MOVIL MUSICAL PARA CUNA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 394,
+  "fields": {
+    "cod_hijo": "7-58",
+    "des_grupo": "MUÑECO ANATOMICO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 395,
+  "fields": {
+    "cod_hijo": "7-59",
+    "des_grupo": "PANTALLA PARA PROYECCION",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 396,
+  "fields": {
+    "cod_hijo": "7-60",
+    "des_grupo": "PARLANTE",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 397,
+  "fields": {
+    "cod_hijo": "7-61",
+    "des_grupo": "PIZARRA ACRILICA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 398,
+  "fields": {
+    "cod_hijo": "7-62",
+    "des_grupo": "PIZARRA ELECTRONICA / MULTIMEDIA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 399,
+  "fields": {
+    "cod_hijo": "7-63",
+    "des_grupo": "PIZARRA",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 400,
+  "fields": {
+    "cod_hijo": "7-64",
+    "des_grupo": "PROYECTOR – RETROPROYECTOR",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 401,
+  "fields": {
+    "cod_hijo": "7-65",
+    "des_grupo": "ROTAFOLIO",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 402,
+  "fields": {
+    "cod_hijo": "7-66",
+    "des_grupo": "SILLA PUPITRE",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 403,
+  "fields": {
+    "cod_hijo": "7-67",
+    "des_grupo": "TELON CON TRIPODE PARA PROYECTOR",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 404,
+  "fields": {
+    "cod_hijo": "7-68",
+    "des_grupo": "TELON MURAL PARA PROYECTOR",
+    "cod_padre": 11,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 405,
+  "fields": {
+    "cod_hijo": "8-01",
+    "des_grupo": "ACANALADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 406,
+  "fields": {
+    "cod_hijo": "8-02",
+    "des_grupo": "ACONDICIONADOR DE AIRE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 407,
+  "fields": {
+    "cod_hijo": "8-03",
+    "des_grupo": "ALTERNADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 408,
+  "fields": {
+    "cod_hijo": "8-04",
+    "des_grupo": "ASPIRADORA – LUSTRADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 409,
+  "fields": {
+    "cod_hijo": "8-05",
+    "des_grupo": "BANCO DE PRUEBA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 410,
+  "fields": {
+    "cod_hijo": "8-06",
+    "des_grupo": "BOBINADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 411,
+  "fields": {
+    "cod_hijo": "8-07",
+    "des_grupo": "BOMBA MANUAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 412,
+  "fields": {
+    "cod_hijo": "8-08",
+    "des_grupo": "CALDERO INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 413,
+  "fields": {
+    "cod_hijo": "8-09",
+    "des_grupo": "CALEFON A GAS",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 414,
+  "fields": {
+    "cod_hijo": "8-10",
+    "des_grupo": "CALENTADOR DE AMBIENTE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 415,
+  "fields": {
+    "cod_hijo": "8-11",
+    "des_grupo": "CAMARA DE VIDEO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 416,
+  "fields": {
+    "cod_hijo": "8-12",
+    "des_grupo": "CAMARA FILMADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 417,
+  "fields": {
+    "cod_hijo": "8-13",
+    "des_grupo": "CAMARA FOTOGRAFICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 418,
+  "fields": {
+    "cod_hijo": "8-14",
+    "des_grupo": "CAMARA FRIGORIFICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 419,
+  "fields": {
+    "cod_hijo": "8-15",
+    "des_grupo": "CARGADOR DE BATERIA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 420,
+  "fields": {
+    "cod_hijo": "8-16",
+    "des_grupo": "CARRETILLA BURRO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 421,
+  "fields": {
+    "cod_hijo": "8-17",
+    "des_grupo": "CENTRAL DE AIRE ACONDICIONADO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 422,
+  "fields": {
+    "cod_hijo": "8-18",
+    "des_grupo": "CIZALLA – GUILLOTINA SEMI INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 423,
+  "fields": {
+    "cod_hijo": "8-19",
+    "des_grupo": "CLAVADORA ELECTRICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 424,
+  "fields": {
+    "cod_hijo": "8-20",
+    "des_grupo": "COCINA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 425,
+  "fields": {
+    "cod_hijo": "8-21",
+    "des_grupo": "COMPRESOR DE AIRE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 426,
+  "fields": {
+    "cod_hijo": "8-22",
+    "des_grupo": "CONSERVADORA DE ALIMENTOS",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 427,
+  "fields": {
+    "cod_hijo": "8-23",
+    "des_grupo": "CONTENEDOR DE BASURA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 428,
+  "fields": {
+    "cod_hijo": "8-24",
+    "des_grupo": "DOBLADOR DE TUBOS",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 429,
+  "fields": {
+    "cod_hijo": "8-25",
+    "des_grupo": "ENCUADERNADORA–ANILLADORA–EMPASTADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 430,
+  "fields": {
+    "cod_hijo": "8-26",
+    "des_grupo": "ENGRASADORA INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 431,
+  "fields": {
+    "cod_hijo": "8-27",
+    "des_grupo": "EQUIPO DRONE HELICAM",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 432,
+  "fields": {
+    "cod_hijo": "8-28",
+    "des_grupo": "EQUIPO DE SOLDADURA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 433,
+  "fields": {
+    "cod_hijo": "8-29",
+    "des_grupo": "EQUIPOS DE ILUMINACION",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 434,
+  "fields": {
+    "cod_hijo": "8-30",
+    "des_grupo": "ESCOPLADORA MECANICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 435,
+  "fields": {
+    "cod_hijo": "8-31",
+    "des_grupo": "ESMERILADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 436,
+  "fields": {
+    "cod_hijo": "8-32",
+    "des_grupo": "ESTUFA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 437,
+  "fields": {
+    "cod_hijo": "8-33",
+    "des_grupo": "EXTRACTOR DE AIRE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 438,
+  "fields": {
+    "cod_hijo": "8-34",
+    "des_grupo": "FLASH DIGITAL PROFESIONAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 439,
+  "fields": {
+    "cod_hijo": "8-35",
+    "des_grupo": "FUMIGADOR – PULVERIZADOR ELECTRICO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 440,
+  "fields": {
+    "cod_hijo": "8-36",
+    "des_grupo": "GARLOPA DE BANCO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 441,
+  "fields": {
+    "cod_hijo": "8-37",
+    "des_grupo": "GASOGENO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 442,
+  "fields": {
+    "cod_hijo": "8-38",
+    "des_grupo": "GATA HIDRAULICA SEMI INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 443,
+  "fields": {
+    "cod_hijo": "8-39",
+    "des_grupo": "GENERADOR DE ELECTRICIDAD",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 444,
+  "fields": {
+    "cod_hijo": "8-40",
+    "des_grupo": "HELADERA – REFRIGERADOR – FRIGOBAR - FREEZER",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 445,
+  "fields": {
+    "cod_hijo": "8-41",
+    "des_grupo": "HERRAMIENTAS PARA MECANICA AUTOMOTRIZ",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 446,
+  "fields": {
+    "cod_hijo": "8-42",
+    "des_grupo": "ANALIZADORES DE GASES",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 447,
+  "fields": {
+    "cod_hijo": "8-43",
+    "des_grupo": "EQUIPO PARA RECTIFICADO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 448,
+  "fields": {
+    "cod_hijo": "8-44",
+    "des_grupo": "ESCANER DE DIAGNOSTICO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 449,
+  "fields": {
+    "cod_hijo": "8-45",
+    "des_grupo": "GATO HIDRAULICO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 450,
+  "fields": {
+    "cod_hijo": "8-46",
+    "des_grupo": "KIT DE PRESION DE RADIADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 451,
+  "fields": {
+    "cod_hijo": "8-47",
+    "des_grupo": "KIT PARA LAVADO DE INYECTORES",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 452,
+  "fields": {
+    "cod_hijo": "8-48",
+    "des_grupo": "LAMPARA DIGITAL DE TIEMPO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 453,
+  "fields": {
+    "cod_hijo": "8-49",
+    "des_grupo": "LAMPARA ESTROBOSCOPICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 454,
+  "fields": {
+    "cod_hijo": "8-50",
+    "des_grupo": "ODOMETRO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 455,
+  "fields": {
+    "cod_hijo": "8-51",
+    "des_grupo": "PROBADOR DE BATERIA-ALTERNADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 456,
+  "fields": {
+    "cod_hijo": "8-52",
+    "des_grupo": "PROBADOR DE SENSORES",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 457,
+  "fields": {
+    "cod_hijo": "8-53",
+    "des_grupo": "TESTER DE ANALISIS ELECTRONICO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 458,
+  "fields": {
+    "cod_hijo": "8-54",
+    "des_grupo": "VACUOMETRO-COMPRESOMETRO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 459,
+  "fields": {
+    "cod_hijo": "8-55",
+    "des_grupo": "HIDROLAVADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 460,
+  "fields": {
+    "cod_hijo": "8-56",
+    "des_grupo": "HORNO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 461,
+  "fields": {
+    "cod_hijo": "8-57",
+    "des_grupo": "IMPRENTA (OFFSET)",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 462,
+  "fields": {
+    "cod_hijo": "8-58",
+    "des_grupo": "INCINERADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 463,
+  "fields": {
+    "cod_hijo": "8-59",
+    "des_grupo": "LAVADORA-SECADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 464,
+  "fields": {
+    "cod_hijo": "8-60",
+    "des_grupo": "LENTE PROFESIONAL PARA CAMARA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 465,
+  "fields": {
+    "cod_hijo": "8-61",
+    "des_grupo": "LIJADORA – LIMADORA INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 466,
+  "fields": {
+    "cod_hijo": "8-62",
+    "des_grupo": "MANOMETRO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 467,
+  "fields": {
+    "cod_hijo": "8-63",
+    "des_grupo": "MAQUINA CORTA PASTO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 468,
+  "fields": {
+    "cod_hijo": "8-64",
+    "des_grupo": "MAQUINA DE COSTURAR - PRETINAR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 469,
+  "fields": {
+    "cod_hijo": "8-65",
+    "des_grupo": "MAQUINA DE SOLDAR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 470,
+  "fields": {
+    "cod_hijo": "8-66",
+    "des_grupo": "SOLDADOR DE ACETILENO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 471,
+  "fields": {
+    "cod_hijo": "8-67",
+    "des_grupo": "SOLDADOR DE AIRE CALIENTE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 472,
+  "fields": {
+    "cod_hijo": "8-68",
+    "des_grupo": "SOLDADOR DE ARCO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 473,
+  "fields": {
+    "cod_hijo": "8-69",
+    "des_grupo": "MAQUINARIA GRAFICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 474,
+  "fields": {
+    "cod_hijo": "8-70",
+    "des_grupo": "MAQUINARIA PARA CARPINTERIA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 475,
+  "fields": {
+    "cod_hijo": "8-71",
+    "des_grupo": "AFILADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 476,
+  "fields": {
+    "cod_hijo": "8-72",
+    "des_grupo": "CEPILLADORA PULIDORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 477,
+  "fields": {
+    "cod_hijo": "8-73",
+    "des_grupo": "CORTADORA DE MADERA - FIERRO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 478,
+  "fields": {
+    "cod_hijo": "8-74",
+    "des_grupo": "ESMERIL -AMOLADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 479,
+  "fields": {
+    "cod_hijo": "8-75",
+    "des_grupo": "FRESADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 480,
+  "fields": {
+    "cod_hijo": "8-76",
+    "des_grupo": "LIJADORA ELECTRICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 481,
+  "fields": {
+    "cod_hijo": "8-77",
+    "des_grupo": "MAQUINA TUPI",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 482,
+  "fields": {
+    "cod_hijo": "8-78",
+    "des_grupo": "SIERRA ELECTRICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 483,
+  "fields": {
+    "cod_hijo": "8-79",
+    "des_grupo": "TALADRO ELECTRICO / PISTOLA A CALOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 484,
+  "fields": {
+    "cod_hijo": "8-80",
+    "des_grupo": "MASCARA PARA SOLDAR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 485,
+  "fields": {
+    "cod_hijo": "8-81",
+    "des_grupo": "MEZCLADORA DE CONCRETO-HORMIGON",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 486,
+  "fields": {
+    "cod_hijo": "8-82",
+    "des_grupo": "MOTORES",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 487,
+  "fields": {
+    "cod_hijo": "8-83",
+    "des_grupo": "MOTOBOMBA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 488,
+  "fields": {
+    "cod_hijo": "8-84",
+    "des_grupo": "MOTOSIERRA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 489,
+  "fields": {
+    "cod_hijo": "8-85",
+    "des_grupo": "PANEL DE CONTROL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 490,
+  "fields": {
+    "cod_hijo": "8-86",
+    "des_grupo": "PANEL FOTOVOLTAICO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 491,
+  "fields": {
+    "cod_hijo": "8-87",
+    "des_grupo": "PARCHADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 492,
+  "fields": {
+    "cod_hijo": "8-88",
+    "des_grupo": "PINZA AMPERIMETRICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 493,
+  "fields": {
+    "cod_hijo": "8-89",
+    "des_grupo": "PLACAS DE IMPRESIÓN OFFSET",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 494,
+  "fields": {
+    "cod_hijo": "8-90",
+    "des_grupo": "PLASTIFICADORA SEMI INDUSTRIAL",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 495,
+  "fields": {
+    "cod_hijo": "8-91",
+    "des_grupo": "PLEGADORA ELECTRICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 496,
+  "fields": {
+    "cod_hijo": "8-92",
+    "des_grupo": "PODADORA TELESCOPICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 497,
+  "fields": {
+    "cod_hijo": "8-93",
+    "des_grupo": "PRENSA DE BANCO - MESA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 498,
+  "fields": {
+    "cod_hijo": "8-94",
+    "des_grupo": "PRENSA HIDRAULICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 499,
+  "fields": {
+    "cod_hijo": "8-95",
+    "des_grupo": "PRENSA LITOGRAFICA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 500,
+  "fields": {
+    "cod_hijo": "8-96",
+    "des_grupo": "PULIDORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 501,
+  "fields": {
+    "cod_hijo": "8-97",
+    "des_grupo": "REGULADOR DE ENERGIA SOLAR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 502,
+  "fields": {
+    "cod_hijo": "8-98",
+    "des_grupo": "REMACHADORA DE BALATAS",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 503,
+  "fields": {
+    "cod_hijo": "8-99",
+    "des_grupo": "ROTOMARTILLO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 504,
+  "fields": {
+    "cod_hijo": "8-100",
+    "des_grupo": "SATINADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 505,
+  "fields": {
+    "cod_hijo": "8-101",
+    "des_grupo": "SIERRA INGLETADORA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 506,
+  "fields": {
+    "cod_hijo": "8-102",
+    "des_grupo": "SUJETADOR PARA MOTOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 507,
+  "fields": {
+    "cod_hijo": "8-103",
+    "des_grupo": "TAMIZ",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 508,
+  "fields": {
+    "cod_hijo": "8-104",
+    "des_grupo": "TANQUE CONTENEDOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 509,
+  "fields": {
+    "cod_hijo": "8-105",
+    "des_grupo": "TANQUE DE AGUA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 510,
+  "fields": {
+    "cod_hijo": "8-106",
+    "des_grupo": "TECLE",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 511,
+  "fields": {
+    "cod_hijo": "8-107",
+    "des_grupo": "TORNO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 512,
+  "fields": {
+    "cod_hijo": "8-108",
+    "des_grupo": "TRANSFORMADOR DE POTENCIA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 513,
+  "fields": {
+    "cod_hijo": "8-109",
+    "des_grupo": "TRIPODE PARA CAMARA",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 514,
+  "fields": {
+    "cod_hijo": "8-110",
+    "des_grupo": "VENTILADOR",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 515,
+  "fields": {
+    "cod_hijo": "8-111",
+    "des_grupo": "MAQUINA PROFESIONAL PARA CORTAR PELO EN PERRO Y GATO",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 516,
+  "fields": {
+    "cod_hijo": "8-112",
+    "des_grupo": "CILINDRO DE ARGON (PARA SOLDADURA)",
+    "cod_padre": 12,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 517,
+  "fields": {
+    "cod_hijo": "D-01",
+    "des_grupo": "APLICACIONES INFORMATICAS",
+    "cod_padre": 17,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 518,
+  "fields": {
+    "cod_hijo": "D-02",
+    "des_grupo": "DERECHOS DE PROPIEDAD INTELECTUAL",
+    "cod_padre": 17,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 519,
+  "fields": {
+    "cod_hijo": "D-03",
+    "des_grupo": "LICENCIA",
+    "cod_padre": 17,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 520,
+  "fields": {
+    "cod_hijo": "D-04",
+    "des_grupo": "SOFTWARE",
+    "cod_padre": 17,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 521,
+  "fields": {
+    "cod_hijo": "9-01",
+    "des_grupo": "ESCULTURAS",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 522,
+  "fields": {
+    "cod_hijo": "9-02",
+    "des_grupo": "OBRAS ARQUITECTONICAS",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 523,
+  "fields": {
+    "cod_hijo": "9-03",
+    "des_grupo": "OBRAS LITERARIAS ORIGINALES",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 524,
+  "fields": {
+    "cod_hijo": "9-04",
+    "des_grupo": "OBRAS MUSICALES ORIGINALES",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 525,
+  "fields": {
+    "cod_hijo": "9-05",
+    "des_grupo": "OBRAS CINEMATOGRAFICAS - VIDEOTECAS",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 526,
+  "fields": {
+    "cod_hijo": "9-06",
+    "des_grupo": "PINTURAS – CUADROS (PINACOTECA)",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 527,
+  "fields": {
+    "cod_hijo": "9-07",
+    "des_grupo": "RESTAURACION DE FOSILES",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 528,
+  "fields": {
+    "cod_hijo": "9-08",
+    "des_grupo": "ARMAMENTO PARA VIGILANCIA",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 529,
+  "fields": {
+    "cod_hijo": "9-09",
+    "des_grupo": "CUADROS TALLADOS EN MADERA",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_grupo",
+  "pk": 530,
+  "fields": {
+    "cod_hijo": "9-10",
+    "des_grupo": "OBJETO VALIOSOS DE BIBLIOTECA",
+    "cod_padre": 13,
+    "nivel": 2,
+    "cod_gest": 1,
+    "cod_tipo": null,
     "a_b": "A"
   }
 }

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { GET_ASIGNACIONES_PAGINADAS } from '../graphql/queries';
 import { QRCodeImage, Code39Barcode } from '../utils/barcodes';
 import { getAssetQrUrl } from '../utils/qrConfig';
+import { agruparActivosPorRango } from '../utils/agruparActivos';
 
 const GET_CATS = gql`
   query GetCats {
@@ -162,27 +163,15 @@ const EDITAR_TIPO_ASIG = gql`
 // Helper functions for office codes
 function getOfficeUnifiedCode(ofic: any): string {
   if (!ofic) return '';
-  const parts = [];
-  let current = ofic;
-  while (current) {
-    parts.unshift(current.codDpto);
-    current = current.codPadre;
-  }
-  return parts.join('');
+  return String(ofic.codDpto || '').trim();
 }
 
 function getOfficeFullCode(ofic: any): string {
   if (!ofic) return '';
-  const parts = [];
-  let current = ofic;
-  while (current) {
-    parts.unshift(current.codDpto);
-    current = current.codPadre;
-  }
-  return parts.join('-');
+  return String(ofic.codDpto || '').trim();
 }
 
-const ITEMS_POR_PAGINA = 8;
+const ITEMS_POR_PAGINA = 50;
 
 export default function Asignaciones() {
   const { user } = useAuth();
@@ -275,17 +264,28 @@ const {
   const paginaActualSegura = Math.min(paginaActual, totalPaginas || 1);
   const asignacionesPaginadas = useMemo(() => data?.todasAsignacionesPaginadas?.results || [], [data]);
 
-  const groupedAsignaciones = useMemo(() => {
-    const groups: { [key: string]: any[] } = {};
+  const groupedByPersona = useMemo(() => {
+    const map: Record<string, { key: string; label: string; sortName: string; resp: any; list: any[] }> = {};
     asignacionesPaginadas.forEach((a: any) => {
-      const officeId = a.codOfic?.codOfic ? String(a.codOfic.codOfic) : 'sin-oficina';
-      if (!groups[officeId]) {
-        groups[officeId] = [];
+      const resp = cats?.todosResponsables?.find((r: any) => String(r.codResp) === String(a.codResp)) || a.empleadoResponsable;
+      const key = a.codResp ? String(a.codResp) : 'sin-responsable';
+      if (!map[key]) {
+        const emp = resp?.codEmp || resp;
+        const fullName = emp?.nombre ? `${emp.nombre} ${emp.apellido || ''}`.trim() : `Responsable ID: ${a.codResp}`;
+        const codePrefix = resp?.codEstprog ? `[${resp.codEstprog}] ` : '';
+        const cargoSuffix = emp?.cargo ? ` — ${emp.cargo}` : '';
+        map[key] = {
+          key,
+          label: `${codePrefix}${fullName}${cargoSuffix}`,
+          sortName: fullName.toLowerCase(),
+          resp,
+          list: [],
+        };
       }
-      groups[officeId].push(a);
+      map[key].list.push(a);
     });
-    return groups;
-  }, [asignacionesPaginadas]);
+    return Object.values(map).sort((x, y) => x.sortName.localeCompare(y.sortName));
+  }, [asignacionesPaginadas, cats?.todosResponsables]);
 
   // ==================== AUTOCOMPLETE HANDLERS ====================
   // 1. Office Filter Autocomplete
@@ -304,13 +304,34 @@ const {
     setPaginaActual(1);
   };
 
-  const filteredOficinasFilter = cats?.todasOficinas?.filter((o: any) => {
-    const fullCode = getOfficeFullCode(o).toLowerCase();
-    const unifiedCode = getOfficeUnifiedCode(o).toLowerCase();
-    const text = o.desDpto.toLowerCase();
-    const query = oficinaFilterSearch.toLowerCase();
-    return text.includes(query) || fullCode.includes(query) || unifiedCode.includes(query);
-  }) || [];
+  const filteredOficinasFilter = useMemo(() => {
+    const query = oficinaFilterSearch.trim().toLowerCase();
+    if (!query) return [];
+    const queryNoHyphen = query.replace(/-/g, '');
+
+    const all = cats?.todasOficinas || [];
+
+    const matches = all.filter((o: any) => {
+      const fullCode = getOfficeFullCode(o).toLowerCase();
+      const unifiedCode = fullCode.replace(/-/g, '');
+      const text = (o.desDpto || '').toLowerCase();
+      return (
+        fullCode.includes(query) ||
+        unifiedCode.includes(queryNoHyphen) ||
+        text.includes(query)
+      );
+    });
+
+    return matches.sort((a: any, b: any) => {
+      const codeA = getOfficeFullCode(a).toLowerCase();
+      const codeB = getOfficeFullCode(b).toLowerCase();
+      const aStarts = codeA.startsWith(query) || codeA.replace(/-/g, '').startsWith(queryNoHyphen);
+      const bStarts = codeB.startsWith(query) || codeB.replace(/-/g, '').startsWith(queryNoHyphen);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return codeA.localeCompare(codeB);
+    });
+  }, [cats?.todasOficinas, oficinaFilterSearch]);
 
   // 2. Modal Office Autocomplete
   const handleSelectOficinaModal = (o: any) => {
@@ -320,13 +341,34 @@ const {
     setShowOficinasDropdown(false);
   };
 
-  const filteredOficinasModal = cats?.todasOficinas?.filter((o: any) => {
-    const fullCode = getOfficeFullCode(o).toLowerCase();
-    const unifiedCode = getOfficeUnifiedCode(o).toLowerCase();
-    const text = o.desDpto.toLowerCase();
-    const query = oficinaSearch.toLowerCase();
-    return text.includes(query) || fullCode.includes(query) || unifiedCode.includes(query);
-  }) || [];
+  const filteredOficinasModal = useMemo(() => {
+    const query = oficinaSearch.trim().toLowerCase();
+    if (!query) return [];
+    const queryNoHyphen = query.replace(/-/g, '');
+
+    const all = cats?.todasOficinas?.filter((o: any) => Number(o.nivel) === 3) || [];
+
+    const matches = all.filter((o: any) => {
+      const fullCode = getOfficeFullCode(o).toLowerCase();
+      const unifiedCode = fullCode.replace(/-/g, '');
+      const text = (o.desDpto || '').toLowerCase();
+      return (
+        fullCode.includes(query) ||
+        unifiedCode.includes(queryNoHyphen) ||
+        text.includes(query)
+      );
+    });
+
+    return matches.sort((a: any, b: any) => {
+      const codeA = getOfficeFullCode(a).toLowerCase();
+      const codeB = getOfficeFullCode(b).toLowerCase();
+      const aStarts = codeA.startsWith(query) || codeA.replace(/-/g, '').startsWith(queryNoHyphen);
+      const bStarts = codeB.startsWith(query) || codeB.replace(/-/g, '').startsWith(queryNoHyphen);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return codeA.localeCompare(codeB);
+    });
+  }, [cats?.todasOficinas, oficinaSearch]);
 
   // 3. Modal Responsible Autocomplete
   const handleSelectRespModal = (r: any) => {
@@ -480,6 +522,11 @@ const handleEditarTipoAsig = async () => {
       alert('Por favor complete todos los campos obligatorios (*).');
       return;
     }
+    const oficSel = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOfic));
+    if (!oficSel || Number(oficSel.nivel) !== 3) {
+      alert('La Oficina Destino debe ser obligatoriamente de Nivel 3.');
+      return;
+    }
     if (activosSeleccionados.length === 0) {
       alert('Por favor agregue al menos un activo a la lista.');
       return;
@@ -532,7 +579,7 @@ const handleEditarTipoAsig = async () => {
       setRespSearch('');
       await refetchAsignacionesActivas();
       refetch();
-      alert('Asignación masiva creada correctamente.');
+      alert('Asignación creada correctamente.');
     } catch (e: any) {
       setGuardando(false);
       alert('Error: ' + e.message);
@@ -599,7 +646,7 @@ const handleEditarTipoAsig = async () => {
       title="Asignación de Activos"
       actions={[
         ...(puedeCrear ? [
-          { label: 'Asignación Masiva', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nueva Asignación', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
           { label: 'Tipos de Asignación', icon: '▤', onClick: () => { setTipoAsigEditando(null); setFormTipoAsig({ tipoAsig: '', des: '', abrev: '' }); setShowTiposModal(true); } }
         ] : []),
         { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
@@ -618,7 +665,11 @@ const handleEditarTipoAsig = async () => {
                 if (!e.target.value) setOficinaFilterObj(null);
                 setShowOficinaFilterDropdown(true);
               }}
-              onFocus={() => setShowOficinaFilterDropdown(true)}
+              onFocus={() => {
+                if (oficinaFilterSearch.trim().length > 0) {
+                  setShowOficinaFilterDropdown(true);
+                }
+              }}
               onBlur={() => setTimeout(() => setShowOficinaFilterDropdown(false), 200)}
               className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-sm"
            style={{
@@ -630,9 +681,9 @@ const handleEditarTipoAsig = async () => {
   boxSizing: 'border-box'
 }}
 />
-            {showOficinaFilterDropdown && (
+            {showOficinaFilterDropdown && oficinaFilterSearch.trim().length > 0 && (
               <ul className="autocomplete-dropdown" style={{ background: '#ffffff', borderColor: '#e2e8f0' }}>
-                {filteredOficinasFilter.slice(0, 15).map((o: any) => {
+                {filteredOficinasFilter.slice(0, 20).map((o: any) => {
                   const unified = getOfficeUnifiedCode(o);
                   return (
                     <li
@@ -682,103 +733,106 @@ const handleEditarTipoAsig = async () => {
             No hay asignaciones registradas
           </div>
         ) : (
-          Object.entries(groupedAsignaciones).map(([oficinaId, list]) => {
-            const firstAsig = list[0];
-            const office = firstAsig.codOfic;
+          groupedByPersona.map(({ key, label, list }) => (
+            <div key={key} className="bg-slate-800 rounded-xl border border-slate-700/60 overflow-hidden shadow-2xl transition-all duration-300 hover:shadow-blue-950/20 hover:border-slate-600/80">
 
-            // Build parent path recursively
-            const path: string[] = [];
-            let current = office;
-            while (current) {
-              if (current.desDpto) {
-                path.unshift(current.desDpto);
-              }
-              current = current.codPadre;
-            }
-            const unified = getOfficeUnifiedCode(office);
-
-            return (
-              <div key={oficinaId} className="bg-slate-800 rounded-xl border border-slate-700/60 overflow-hidden shadow-2xl transition-all duration-300 hover:shadow-blue-950/20 hover:border-slate-600/80">
-
-                {/* Encabezado de oficina */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                    padding: '10px 14px',
-                    backgroundColor: '#eaf2fc',
-                    borderBottom: '1px solid #cbd5e1'
-                  }}
-                >
-                  <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-                    <span style={{ fontWeight: 700, color: '#17365d' }}>
-                      Ubicación / Oficina:
-                    </span>{' '}
-                    <span style={{ color: '#1e293b' }}>
-                      {office ? `[${unified || office.codOfic}] ${path.join(' > ')}` : 'Sin Oficina'}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <button
-                      type="button"
-                      onClick={() => handlePrintOficina(`[${unified || office.codOfic}] ${path.join(' > ')}`, list)}
-                      title="Imprimir etiquetas QR y códigos de barras de los activos de esta oficina"
-                      style={{
-                        backgroundColor: '#17365d',
-                        color: '#ffffff',
-                        border: '1px solid #17365d',
-                        borderRadius: '5px',
-                        padding: '6px 10px',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Imprimir etiquetas QR / Barras
-                    </button>
-
-                    <span style={{ fontSize: '12px', color: '#475569', whiteSpace: 'nowrap' }}>
-                      {list.length} {list.length === 1 ? 'asignación' : 'asignaciones'}
-                    </span>
-                  </div>
+              {/* Encabezado por Persona / Custodio */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                  padding: '10px 14px',
+                  backgroundColor: '#eaf2fc',
+                  borderBottom: '1px solid #cbd5e1'
+                }}
+              >
+                <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+                  <span style={{ fontWeight: 700, color: '#17365d' }}>
+                    Responsable / Custodio:
+                  </span>{' '}
+                  <span style={{ color: '#1e293b', fontWeight: 600 }}>
+                    {label}
+                  </span>
                 </div>
 
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => handlePrintOficina(label, list)}
+                    title="Imprimir etiquetas QR y códigos de barras de los activos de este responsable"
+                    style={{
+                      backgroundColor: '#17365d',
+                      color: '#ffffff',
+                      border: '1px solid #17365d',
+                      borderRadius: '5px',
+                      padding: '6px 10px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Imprimir etiquetas QR / Barras
+                  </button>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left">
-                    <thead className="bg-slate-700/50 border-b border-slate-600">
-                      <tr>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-24">Nro</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider">Responsable</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-36">Tipo</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-36">Fecha Asig</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider">Activos Asignados</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-28">Estado</th>
-                        <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-28 text-right">Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {list.map((a: any) => {
-                        const resp = cats?.todosResponsables?.find((r: any) => String(r.codResp) === String(a.codResp));
-                        return (
-                          <tr key={a.codAsig} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
-                            <td className="px-4 py-3 font-mono text-blue-400 text-sm">#{a.codAsig}</td>
-                            <td className="px-4 py-3 text-slate-300 text-sm">
-                              {resp ? `[${resp.codEstprog}] ${resp.codEmp.nombre} ${resp.codEmp.apellido}` : `ID: ${a.codResp}`}
-                            </td>
+                  <span style={{ fontSize: '12px', color: '#475569', whiteSpace: 'nowrap' }}>
+                    {list.length} {list.length === 1 ? 'asignación' : 'asignaciones'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-700/50 border-b border-slate-600">
+                    <tr>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-24">Nro</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider">Oficina / Ubicación</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-36">Tipo</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-36">Fecha Asig</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider">Activos Asignados</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-28">Estado</th>
+                      <th className="px-4 py-3 text-slate-300 text-xs font-semibold uppercase tracking-wider w-28 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.map((a: any) => {
+                      const resp = cats?.todosResponsables?.find((r: any) => String(r.codResp) === String(a.codResp));
+                      const office = a.codOfic;
+                      const path: string[] = [];
+                      let current = office;
+                      while (current) {
+                        if (current.desDpto) path.unshift(current.desDpto);
+                        current = current.codPadre;
+                      }
+                      const unified = getOfficeUnifiedCode(office);
+                      const oficinaLabel = office ? `[${unified || office.codOfic}] ${office.desDpto || path.join(' > ')}` : 'Sin Oficina';
+                      return (
+                        <tr key={a.codAsig} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
+                          <td className="px-4 py-3 font-mono text-blue-400 text-sm">#{a.codAsig}</td>
+                          <td className="px-4 py-3 text-slate-300 text-sm" title={path.join(' > ')}>
+                            {oficinaLabel}
+                          </td>
                             <td className="px-4 py-3 text-slate-300 text-sm">{a.tipoAsig?.des || '-'}</td>
                             <td className="px-4 py-3 text-slate-300 text-sm">{a.fechaAsig || '-'}</td>
                             <td className="px-4 py-3 text-slate-300 text-xs">
                               <div className="flex flex-col gap-1 max-w-md">
                                 {(() => {
                                   const activosVigentes = (a.inDetAsigSet || []).filter((d: any) => d.nroActivo?.aB !== 'B');
-                                  return activosVigentes.length > 0 ? activosVigentes.map((d: any) => (
-                                    <div key={d.nroActivo.nroActivo} className="bg-slate-700/50 px-2 py-0.5 rounded border border-slate-600/30 font-mono">
-                                      <span className="text-blue-300">[{d.nroActivo.codActivo}]</span> <span className="inline-block max-w-[200px] truncate align-bottom" title={d.nroActivo.descripcion}>{d.nroActivo.descripcion}</span>
+                                  const agrupados = agruparActivosPorRango(
+                                    activosVigentes.map((d: any) => ({
+                                      codActivo: d.nroActivo?.codActivo,
+                                      descripcion: d.nroActivo?.descripcion,
+                                      grupo: d.nroActivo?.codGrupo?.desGrupo,
+                                      cantidad: d.cantidad || 1,
+                                    }))
+                                  );
+                                  return agrupados.length > 0 ? agrupados.map((g) => (
+                                    <div key={g.key} className="bg-slate-700/50 px-2 py-0.5 rounded border border-slate-600/30 font-mono">
+                                      <span className="text-blue-300">[{g.codigoLabel}]</span>{' '}
+                                      <span className="inline-block max-w-[200px] truncate align-bottom" title={g.descripcion}>{g.descripcion}</span>
+                                      {g.cantidad > 1 && <span className="ml-1 text-emerald-300 font-bold">({g.cantidad} unid.)</span>}
                                     </div>
                                   )) : '-';
                                 })()}
@@ -786,9 +840,13 @@ const handleEditarTipoAsig = async () => {
                             </td>
                             <td className="px-4 py-3 text-sm">
                               <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                a.estado === 'A' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-500/10 text-slate-400 border border-slate-600/20'
+                                a.estado === 'A'
+                                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                  : a.estado === 'C'
+                                  ? 'bg-blue-500/10 text-blue-600 border border-blue-500/20'
+                                  : 'bg-slate-500/10 text-slate-400 border border-slate-600/20'
                               }`}>
-                                {a.estado === 'A' ? 'Activo' : 'Anulado'}
+                                {a.estado === 'A' ? 'Activo' : a.estado === 'C' ? 'Devuelto' : 'Anulado'}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -842,10 +900,9 @@ const handleEditarTipoAsig = async () => {
                       })}
                     </tbody>
                   </table>
-                </div>
               </div>
-            );
-          })
+            </div>
+          ))
         )}
       </div>
 
@@ -874,15 +931,15 @@ const handleEditarTipoAsig = async () => {
         </div>
       )}
 
-      {/* Modal - Asignación Masiva */}
+      {/* Modal - Nueva Asignación */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => !guardando && setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: '800px', width: '90%' }} onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">Nueva Asignación Masiva</h2>
+            <h2 className="modal-title">Nueva Asignación</h2>
 
             {guardando ? (
               <div className="p-8 text-center">
-                <p className="text-blue-400 text-sm mb-3">Registrando asignación masiva...</p>
+                <p className="text-blue-400 text-sm mb-3">Registrando asignación...</p>
                 <p className="text-white text-lg font-semibold mb-2">Asociando activo {progreso.actual} de {progreso.total}</p>
                 <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
                   <div
@@ -937,13 +994,17 @@ const handleEditarTipoAsig = async () => {
                           setForm(prev => ({ ...prev, codOfic: '' }));
                           setShowOficinasDropdown(true);
                         }}
-                        onFocus={() => setShowOficinasDropdown(true)}
+                        onFocus={() => {
+                          if (oficinaSearch.trim().length > 0) {
+                            setShowOficinasDropdown(true);
+                          }
+                        }}
                         onBlur={() => setTimeout(() => setShowOficinasDropdown(false), 200)}
-                        placeholder="Buscar oficina por código o nombre..."
+                        placeholder="Buscar oficina por código (ej: 3-02-01) o nombre..."
                       />
-                      {showOficinasDropdown && (
+                      {showOficinasDropdown && oficinaSearch.trim().length > 0 && (
                         <ul className="autocomplete-dropdown">
-                          {filteredOficinasModal.slice(0, 15).map((o: any) => {
+                          {filteredOficinasModal.slice(0, 30).map((o: any) => {
                             const unified = getOfficeUnifiedCode(o);
                             return (
                               <li
@@ -1136,8 +1197,8 @@ const handleEditarTipoAsig = async () => {
 
       {/* Modal - Tipos de Asignación */}
       {showTiposModal && (
-        <div className="modal-overlay" onClick={() => setShowTiposModal(false)}>
-          <div className="modal" style={{ maxWidth: '600px', width: '90%' }} onClick={e => e.stopPropagation()}>
+        <div className="modal-overlay">
+          <div className="modal" style={{ maxWidth: '720px', width: '92%' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Administrar Tipos de Asignación</h2>
 
             {/* Formulario Rápido */}
@@ -1170,9 +1231,10 @@ const handleEditarTipoAsig = async () => {
                   <label>Abreviación *</label>
                   <input
                     type="text"
+                    maxLength={60}
                     value={formTipoAsig.abrev}
                     onChange={e => setFormTipoAsig({ ...formTipoAsig, abrev: e.target.value })}
-                    placeholder="Ej: COMP"
+                    placeholder="Ej: BIENES EN MANTENIMIENTO"
                     className="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-white"
                   />
                 </div>
@@ -1181,9 +1243,10 @@ const handleEditarTipoAsig = async () => {
                 <label>Descripción *</label>
 <input
   type="text"
+  maxLength={120}
   value={formTipoAsig.des}
   onChange={e => setFormTipoAsig({ ...formTipoAsig, des: e.target.value })}
-  placeholder="Ej: Uso Compartido"
+  placeholder="Ej: ASIGNACIÓN DE BIENES EN MANTENIMIENTO"
   className="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-white"
 />
               </div>
@@ -1197,7 +1260,7 @@ const handleEditarTipoAsig = async () => {
                     <th className="px-3 py-2">Código</th>
                     <th className="px-3 py-2">Descripción</th>
                     <th className="px-3 py-2">Abrev.</th>
-                    <th className="px-3 py-2">Acciones</th>
+                    <th className="px-3 py-2" style={{ textAlign: 'center', width: '150px' }}>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1214,33 +1277,41 @@ const handleEditarTipoAsig = async () => {
                       <td className="px-3 py-2 text-slate-200">{t.des}</td>
 <td className="px-3 py-2 text-slate-200">{t.abrev}</td>
 
-<td className="px-3 py-2">
-  <button
-    type="button"
-    onClick={() => handleSeleccionarTipoEditar(t)}
-    style={{
-      backgroundColor: '#2563eb',
-      color: 'white',
-      border: 'none',
-      borderRadius: '6px',
-      padding: '6px 12px',
-      cursor: 'pointer',
-      fontSize: '12px'
-    }}
-  >
-    Editar
-  </button>
-  <button
-    type="button"
-    onClick={() => handleEliminarTipoAsig(t)}
-    style={{
-      backgroundColor: '#b91c1c', color: 'white', border: 'none',
-      borderRadius: '6px', padding: '6px 12px', cursor: 'pointer',
-      fontSize: '12px', marginLeft: '6px'
-    }}
-  >
-    Eliminar
-  </button>
+<td className="px-3 py-2" style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
+  <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
+    <button
+      type="button"
+      onClick={() => handleSeleccionarTipoEditar(t)}
+      style={{
+        backgroundColor: '#2563eb',
+        color: 'white',
+        border: 'none',
+        borderRadius: '6px',
+        padding: '5px 10px',
+        cursor: 'pointer',
+        fontSize: '12px',
+        fontWeight: 600
+      }}
+    >
+      Editar
+    </button>
+    <button
+      type="button"
+      onClick={() => handleEliminarTipoAsig(t)}
+      style={{
+        backgroundColor: '#b91c1c',
+        color: 'white',
+        border: 'none',
+        borderRadius: '6px',
+        padding: '5px 10px',
+        cursor: 'pointer',
+        fontSize: '12px',
+        fontWeight: 600
+      }}
+    >
+      Eliminar
+    </button>
+  </div>
 </td>
 </tr>
                   ))}
@@ -1322,7 +1393,6 @@ const [printMode, setPrintMode] = useState<'qr' | 'barcode'>('qr');
     <div
       className="modal-overlay"
       style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
-      onClick={onClose}
     >
       <style>{`
         @media print {
@@ -1792,37 +1862,47 @@ function FormularioOficialUAGRMModal({ data, onClose }: { data: { asig: any; ofi
               <thead>
                 <tr style={{ backgroundColor: '#f1f5f9', borderBottom: '1.5px solid #000000' }}>
                   <th style={{ padding: '7px 8px', textAlign: 'center', width: '28px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>N°</th>
-                  <th style={{ padding: '7px 8px', textAlign: 'left', width: '130px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>CÓDIGO ACTIVO</th>
+                  <th style={{ padding: '7px 8px', textAlign: 'left', width: '185px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>CÓDIGO ACTIVO</th>
                   <th style={{ padding: '7px 8px', textAlign: 'left', color: '#000000', borderRight: '1px solid #cbd5e1' }}>DESCRIPCIÓN DEL ACTIVO</th>
                   <th style={{ padding: '7px 8px', textAlign: 'center', width: '45px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>CANT.</th>
                   <th style={{ padding: '7px 8px', textAlign: 'left', width: '130px', color: '#000000' }}>ESTADO / OBSERVACIÓN</th>
                 </tr>
               </thead>
               <tbody>
-                {activos.map((d: any, idx: number) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid #cbd5e1', backgroundColor: '#ffffff' }}>
-                    <td style={{ padding: '7px 8px', textAlign: 'center', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
-                      {idx + 1}
-                    </td>
-                    <td style={{ padding: '7px 8px', fontWeight: 800, fontFamily: 'Consolas, monospace', color: '#000000', borderRight: '1px solid #e2e8f0', fontSize: '11px' }}>
-                      {d.nroActivo?.codActivo || '-'}
-                    </td>
-                    <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
-                      <div style={{ fontWeight: 600 }}>{d.nroActivo?.descripcion || 'Sin descripción'}</div>
-                      {d.nroActivo?.codGrupo?.desGrupo && (
-                        <div style={{ fontSize: '9.5px', color: '#475569', marginTop: '1px' }}>
-                          Grupo: {d.nroActivo.codGrupo.desGrupo}
-                        </div>
-                      )}
-                    </td>
-                    <td style={{ padding: '7px 8px', textAlign: 'center', borderRight: '1px solid #e2e8f0', fontWeight: 600, color: '#000000' }}>
-                      {d.cantidad || 1}
-                    </td>
-                    <td style={{ padding: '7px 8px', color: '#000000', fontSize: '10.5px' }}>
-                      En funcionamiento regular
-                    </td>
-                  </tr>
-                ))}
+                {(() => {
+                  const agrupadosActa = agruparActivosPorRango(
+                    activos.map((d: any) => ({
+                      codActivo: d.nroActivo?.codActivo,
+                      descripcion: d.nroActivo?.descripcion,
+                      grupo: d.nroActivo?.codGrupo?.desGrupo,
+                      cantidad: d.cantidad || 1,
+                    }))
+                  );
+                  return agrupadosActa.map((g, idx: number) => (
+                    <tr key={g.key} style={{ borderBottom: '1px solid #cbd5e1', backgroundColor: '#ffffff' }}>
+                      <td style={{ padding: '7px 8px', textAlign: 'center', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
+                        {idx + 1}
+                      </td>
+                      <td style={{ padding: '7px 8px', fontWeight: 800, fontFamily: 'Consolas, monospace', color: '#000000', borderRight: '1px solid #e2e8f0', fontSize: '10.5px' }}>
+                        {g.codigoLabel}
+                      </td>
+                      <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
+                        <div style={{ fontWeight: 600 }}>{g.descripcion}</div>
+                        {g.grupo && (
+                          <div style={{ fontSize: '9.5px', color: '#475569', marginTop: '1px' }}>
+                            Grupo: {g.grupo}
+                          </div>
+                        )}
+                      </td>
+                      <td style={{ padding: '7px 8px', textAlign: 'center', borderRight: '1px solid #e2e8f0', fontWeight: 700, color: '#000000' }}>
+                        {g.cantidad}
+                      </td>
+                      <td style={{ padding: '7px 8px', color: '#000000', fontSize: '10.5px' }}>
+                        En funcionamiento regular
+                      </td>
+                    </tr>
+                  ));
+                })()}
                 {activos.length === 0 && (
                   <tr>
                     <td colSpan={5} style={{ padding: '16px', textAlign: 'center', color: '#64748b', fontStyle: 'italic' }}>

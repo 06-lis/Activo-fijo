@@ -39,12 +39,14 @@ export default function MisActivosDetalle() {
     );
   }
 
-  // Extraer oficina y fecha de asignación de la asignación vigente
-  const detAsig = activo.inDetAsigSet?.[0];
+  // Extraer oficina y fecha de asignación de la asignación vigente (estado === 'A')
+  const detAsig = (activo.inDetAsigSet || []).find((d: any) => d.codAsig?.estado === 'A') || null;
   const asig = detAsig?.codAsig || {};
   const oficina = asig.codOfic || {};
-  const oficinaPath = [oficina.desDpto, oficina.codPadre?.desDpto, oficina.codPadre?.codPadre?.desDpto].filter(Boolean).join(' / ') || 'Sin oficina';
-  const fechaAsig = asig.fechaAsig || '-';
+  const oficinaPath = detAsig
+    ? ([oficina.desDpto, oficina.codPadre?.desDpto, oficina.codPadre?.codPadre?.desDpto].filter(Boolean).join(' / ') || 'Sin oficina')
+    : 'Sin asignación vigente (En almacén)';
+  const fechaAsig = detAsig ? (asig.fechaAsig || '-') : '-';
 
   // Datos del vehículo si aplica
   const vehiculo = activo.vehiculo;

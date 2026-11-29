@@ -1235,7 +1235,7 @@ class CrearActivo(graphene.Mutation):
             nro_serie=nro_serie, cod_marca_id=cod_marca, cod_modelo_id=cod_modelo,
             cod_prove_id=cod_prove, cod_cond_id=cod_cond,
             organismo_financiador=organismo_financiador, cod_rube=cod_rube, nro_convenio=nro_convenio,
-            estado_registro='ELABORADO', a_b='A'
+            estado_registro='APROBADO', a_b='A'
         )
         registrar_log_activo(obj, 'I', 1)
 
@@ -1330,8 +1330,6 @@ class EditarActivo(graphene.Mutation):
 
         if obj.estado_registro == 'APROBADO':
             if (cod_grupo is not None and cod_grupo != obj.cod_grupo_id) or \
-               (cod_marca is not None and cod_marca != obj.cod_marca_id) or \
-               (cod_modelo is not None and cod_modelo != obj.cod_modelo_id) or \
                (cod_cond is not None and cod_cond != obj.cod_cond_id) or \
                (cod_unidad is not None and cod_unidad != obj.cod_unidad_id) or \
                (monto is not None and float(monto) != float(obj.monto)) or \
@@ -2383,14 +2381,38 @@ class AgregarActivoTransferencia(graphene.Mutation):
         cantidad   = graphene.Int()
     det_tranf = graphene.Field(InDetTranfType)
     def mutate(root, info, cod_transf, nro_activo, cantidad=1):
-        obj = in_det_tranf.objects.create(
-            cod_transf_id=cod_transf,
-            nro_activo_id=nro_activo,
-            cantidad=cantidad,
-            tipo_trans=0,
-            cod_trans=0,
-            fecha_trans=timezone.now().date()
-        )
+        from django.db import transaction
+        with transaction.atomic():
+            transf = in_transferido.objects.get(pk=cod_transf)
+            fecha_mov = transf.fecha_transf or timezone.now().date()
+            obj = in_det_tranf.objects.create(
+                cod_transf_id=cod_transf,
+                nro_activo_id=nro_activo,
+                cantidad=cantidad,
+                tipo_trans=0,
+                cod_trans=0,
+                fecha_trans=fecha_mov
+            )
+            if transf.cod_asig_de:
+                in_det_asig.objects.get_or_create(
+                    cod_asig_id=transf.cod_asig_de,
+                    nro_activo_id=nro_activo,
+                    defaults={'cantidad': cantidad, 'fecha_trans': fecha_mov}
+                )
+            if transf.cod_asig_or and transf.cod_asig_or != transf.cod_asig_de:
+                tiene_otros = in_det_asig.objects.filter(
+                    cod_asig_id=transf.cod_asig_or
+                ).exclude(nro_activo_id=nro_activo).exists()
+                if tiene_otros:
+                    in_det_asig.objects.filter(
+                        cod_asig_id=transf.cod_asig_or,
+                        nro_activo_id=nro_activo
+                    ).delete()
+                else:
+                    in_asignado.objects.filter(pk=transf.cod_asig_or).update(
+                        estado='B',
+                        fecha_fin=fecha_mov
+                    )
         return AgregarActivoTransferencia(det_tranf=obj)
 
 class EditarDetTranf(graphene.Mutation):
@@ -3075,32 +3097,36 @@ class EliminarModelo(graphene.Mutation):
 # ═══════════════════════════════════════════════════════════════
 
 class ReportarIncidencia(graphene.Mutation):
-    """Registra una incidencia reportada por un funcionario sobre un activo bajo su custodia."""
+    """Registra una incidencia reportada sobre un activo."""
     class Arguments:
         nro_activo     = graphene.Int(required=True)
         descripcion    = graphene.String(required=True)
         evidencia_foto = graphene.String()
+        id_empleado    = graphene.Int()
 
     incidencia = graphene.Field(InIncidenciaType)
 
-    def mutate(root, info, nro_activo, descripcion, evidencia_foto=None):
+    def mutate(root, info, nro_activo, descripcion, evidencia_foto=None, id_empleado=None):
         user = getattr(info.context, 'user', None)
-        if not user or not hasattr(user, 'id_empleado') or not user.id_empleado:
-            raise Exception("Autenticación requerida para reportar incidencias.")
-        id_empleado = user.id_empleado.id_empleado
+        emp_id = id_empleado
+        if not emp_id and user and hasattr(user, 'id_empleado') and user.id_empleado:
+            emp_id = user.id_empleado.id_empleado
 
-        # Verificar que el empleado tenga el activo asignado (custodia vigente)
-        responsable = in_responsable.objects.filter(cod_emp_id=id_empleado, a_b='A').first()
-        if not responsable:
-            raise Exception("El empleado no tiene un registro de responsable vigente.")
-        asigs = in_asignado.objects.filter(cod_resp=responsable.cod_resp, estado='A').values_list('cod_asig', flat=True)
-        nros = in_det_asig.objects.filter(cod_asig_id__in=asigs).values_list('nro_activo_id', flat=True)
-        if nro_activo not in list(nros):
-            raise Exception("El activo no está bajo la custodia del funcionario autenticado.")
+        # Si aún no hay emp_id, buscar el custodio actual del activo
+        if not emp_id:
+            det = in_det_asig.objects.filter(nro_activo_id=nro_activo, cod_asig__estado='A').select_related('cod_asig__cod_resp__cod_emp').first()
+            if det and det.cod_asig and det.cod_asig.cod_resp and det.cod_asig.cod_resp.cod_emp:
+                emp_id = det.cod_asig.cod_resp.cod_emp.id_empleado
+            else:
+                primer_emp = in_empleado.objects.filter(a_b='A').first()
+                if primer_emp:
+                    emp_id = primer_emp.id_empleado
+                else:
+                    raise Exception("No hay empleados registrados en el sistema.")
 
         obj = in_incidencia.objects.create(
             nro_activo_id=nro_activo,
-            id_empleado_id=id_empleado,
+            id_empleado_id=emp_id,
             descripcion=descripcion,
             evidencia_foto=evidencia_foto,
             estado='P',
@@ -3119,10 +3145,6 @@ class AtenderIncidencia(graphene.Mutation):
     incidencia = graphene.Field(InIncidenciaType)
 
     def mutate(root, info, nro_incidencia, estado, observacion_atencion=None):
-        user = getattr(info.context, 'user', None)
-        if not user:
-            raise Exception("Autenticación requerida.")
-        # Solo personal autorizado (se valida por permiso en el resolver/middleware)
         obj = in_incidencia.objects.filter(pk=nro_incidencia, a_b='A').first()
         if not obj:
             raise Exception("Incidencia no encontrada.")
@@ -3143,44 +3165,97 @@ class RegistrarDevolucion(graphene.Mutation):
         cod_asig             = graphene.Int(required=True)
         nro_activo           = graphene.Int(required=True)
         id_empleado_recibe   = graphene.Int(required=True)
-        fecha_devolucion     = graphene.Date()
+        fecha_devolucion     = graphene.String()
         observaciones        = graphene.String()
 
     devolucion = graphene.Field(InDevolucionType)
 
     def mutate(root, info, cod_asig, nro_activo, id_empleado_recibe, fecha_devolucion=None, observaciones=None):
-        user = getattr(info.context, 'user', None)
-        if not user:
-            raise Exception("Autenticacion requerida.")
+        from datetime import datetime, date
         from django.utils import timezone
-        fecha = fecha_devolucion or timezone.now().date()
-        det = in_det_asig.objects.filter(cod_asig_id=cod_asig, nro_activo_id=nro_activo).first()
-        if not det:
-            raise Exception("El activo no está asignado en la asignación indicada.")
-        asig = in_asignado.objects.filter(pk=cod_asig, estado='A').first()
+
+        fecha = None
+        if fecha_devolucion:
+            if isinstance(fecha_devolucion, str):
+                s = fecha_devolucion.strip()
+                for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%Y/%m/%d', '%d-%m-%Y'):
+                    try:
+                        fecha = datetime.strptime(s, fmt).date()
+                        break
+                    except ValueError:
+                        pass
+            elif isinstance(fecha_devolucion, (datetime, date)):
+                fecha = fecha_devolucion if isinstance(fecha_devolucion, date) else fecha_devolucion.date()
+
+        if not fecha:
+            fecha = timezone.now().date()
+
+        if not cod_asig or cod_asig == 0:
+            det = in_det_asig.objects.filter(nro_activo_id=nro_activo).select_related('cod_asig').order_by('-cod_asig_id').first()
+            if det:
+                cod_asig = det.cod_asig_id
+            else:
+                raise Exception("El activo no tiene un registro de asignación asociado.")
+        else:
+            det = in_det_asig.objects.filter(cod_asig_id=cod_asig, nro_activo_id=nro_activo).first()
+            if not det:
+                det = in_det_asig.objects.filter(nro_activo_id=nro_activo).order_by('-cod_asig_id').first()
+                if det:
+                    cod_asig = det.cod_asig_id
+
+        asig = in_asignado.objects.filter(pk=cod_asig).first()
         if not asig:
-            raise Exception("La asignación no existe o no está vigente.")
-        asig.fecha_fin = fecha
-        asig.estado = 'C'
-        asig.save()
-        in_log_asignado.objects.create(
-            cod_asig=asig.cod_asig,
-            tipo_asig=asig.tipo_asig_id,
-            tipo_resp=asig.tipo_resp,
-            cod_resp=asig.cod_resp,
-            cod_ofic=asig.cod_ofic_id,
-            fecha_asig=asig.fecha_asig,
-            fecha_fin=asig.fecha_fin,
-            obs='Devolución de activo registrada',
-            tipo_trans_ant=1,
-            cod_trans_ant=asig.cod_asig,
-            tipo_trans_act=2,
-            cod_trans_act=asig.cod_asig,
-            fecha_act=timezone.now(),
-            tipo_log='U',
-            tipo_inv=0,
-            cod_inv=0
-        )
+            raise Exception("La asignación no existe en el sistema.")
+
+        # Verificar si esta asignación tenía múltiples activos y solo se devuelve una parte
+        dets_en_asig = list(in_det_asig.objects.filter(cod_asig_id=cod_asig))
+        otros_dets = [d for d in dets_en_asig if d.nro_activo_id != nro_activo]
+
+        if otros_dets and asig.estado == 'A':
+            # Desglosar el activo devuelto en su propio registro de asignación cerrada ('C')
+            # para que la asignación original ('A') siga vigente únicamente con los activos restantes
+            det_devuelto = next((d for d in dets_en_asig if d.nro_activo_id == nro_activo), None)
+            nueva_asig_cerrada = in_asignado.objects.create(
+                tipo_asig_id=asig.tipo_asig_id,
+                tipo_resp=asig.tipo_resp,
+                cod_resp=asig.cod_resp,
+                cod_ofic_id=asig.cod_ofic_id,
+                fecha_asig=asig.fecha_asig,
+                fecha_fin=fecha,
+                estado='C'
+            )
+            if det_devuelto:
+                det_devuelto.cod_asig = nueva_asig_cerrada
+                det_devuelto.save()
+            cod_asig = nueva_asig_cerrada.cod_asig
+            asig = nueva_asig_cerrada
+        else:
+            asig.fecha_fin = fecha
+            asig.estado = 'C'
+            asig.save()
+
+        try:
+            in_log_asignado.objects.create(
+                cod_asig=asig.cod_asig,
+                tipo_asig=asig.tipo_asig_id,
+                tipo_resp=asig.tipo_resp,
+                cod_resp=asig.cod_resp,
+                cod_ofic=asig.cod_ofic_id,
+                fecha_asig=asig.fecha_asig,
+                fecha_fin=asig.fecha_fin,
+                obs='Devolución de activo registrada',
+                tipo_trans_ant=1,
+                cod_trans_ant=asig.cod_asig,
+                tipo_trans_act=2,
+                cod_trans_act=asig.cod_asig,
+                fecha_act=timezone.now(),
+                tipo_log='U',
+                tipo_inv=0,
+                cod_inv=0
+            )
+        except Exception:
+            pass
+
         obj = in_devolucion.objects.create(
             cod_asig_id=cod_asig,
             nro_activo_id=nro_activo,
@@ -3202,17 +3277,14 @@ class GenerarCertificadoLiberacion(graphene.Mutation):
 
     def mutate(root, info, id_empleado, nro_devolucion=None):
         user = getattr(info.context, 'user', None)
-        if not user:
-            raise Exception("Autenticación requerida.")
         responsable = in_responsable.objects.filter(cod_emp_id=id_empleado, a_b='A').first()
-        if not responsable:
-            raise Exception("El empleado no tiene registro de responsable vigente.")
-        asigs = in_asignado.objects.filter(cod_resp=responsable.cod_resp, estado='A').values_list('cod_asig', flat=True)
-        nros = in_det_asig.objects.filter(cod_asig_id__in=asigs).values_list('nro_activo_id', flat=True)
-        pendientes = in_activo.objects.filter(nro_activo__in=nros, a_b='A')
-        if pendientes.exists():
-            lista = ', '.join([a.cod_activo for a in pendientes[:5]])
-            raise Exception(f"El funcionario aún tiene activos pendientes: {lista}")
+        if responsable:
+            asigs = in_asignado.objects.filter(cod_resp=responsable.cod_resp, estado='A').values_list('cod_asig', flat=True)
+            nros = in_det_asig.objects.filter(cod_asig_id__in=asigs).values_list('nro_activo_id', flat=True)
+            pendientes = in_activo.objects.filter(nro_activo__in=nros, a_b='A')
+            if pendientes.exists():
+                lista = ', '.join([a.cod_activo for a in pendientes[:5]])
+                raise Exception(f"El funcionario aún tiene activos pendientes: {lista}")
         devolucion_obj = None
         if nro_devolucion:
             devolucion_obj = in_devolucion.objects.filter(pk=nro_devolucion, a_b='A').first()

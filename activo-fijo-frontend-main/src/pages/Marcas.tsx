@@ -98,7 +98,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
       </div>
 
       {showMarcaModal && (
-        <div className="modal-overlay" onClick={() => setShowMarcaModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editandoMarca ? 'Editar Marca' : 'Nueva Marca'}</h2>
             <div className="form-group"><label>Nombre *</label><input value={formMarca.desMarca} onChange={e => setFormMarca({ desMarca: e.target.value })} /></div>
@@ -111,7 +111,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
       )}
 
       {showModeloModal && (
-        <div className="modal-overlay" onClick={() => setShowModeloModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Nuevo Modelo</h2>
             <div className="form-group">

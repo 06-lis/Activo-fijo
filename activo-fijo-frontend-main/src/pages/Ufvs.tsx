@@ -208,7 +208,7 @@ export default function Ufvs() {
 
       {/* Modal CRUD */}
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '420px' }}>
             <h2 className="modal-title">{editObj ? '✏️ Editar Tasa UFV' : '➕ Registrar UFV'}</h2>
             <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>

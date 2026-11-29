@@ -341,7 +341,7 @@ export default function Grupos() {
       </div>
 
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editId ? 'Editar Grupo' : 'Nuevo Grupo'}</h2>
             <div className="form-grid">

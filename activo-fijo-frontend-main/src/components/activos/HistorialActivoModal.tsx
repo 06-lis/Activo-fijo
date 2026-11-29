@@ -50,7 +50,7 @@ export default function HistorialActivoModal({ activo, onClose }: { activo: any;
   const movimientos: any[] = h?.movimientos || [];
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
         <div className="modal-title">
           <span>MOVIMIENTOS · {activo.codActivo}</span>

@@ -878,7 +878,7 @@ export default function Adquisiciones() {
 
       {/* ==================== MODAL: NUEVA SOLICITUD ==================== */}
       {showSolModal && (
-        <div className="modal-overlay" onClick={() => setShowSolModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ width: '700px', maxWidth: '95vw' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Registrar Nueva Solicitud de Compra</h2>
             
@@ -1013,7 +1013,7 @@ export default function Adquisiciones() {
 
       {/* ==================== MODAL: NUEVA OFERTA ==================== */}
       {showOferModal && (
-        <div className="modal-overlay" onClick={() => setShowOferModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ width: '750px', maxWidth: '95vw' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Registrar Oferta / Cotización de Proveedor</h2>
 
@@ -1094,7 +1094,7 @@ export default function Adquisiciones() {
 
       {/* ==================== MODAL: NUEVA ORDEN DE COMPRA ==================== */}
       {showOrdenModal && (
-        <div className="modal-overlay" onClick={() => setShowOrdenModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">Generar Orden de Compra</h2>
 

@@ -1,7 +1,8 @@
 import PageLayout from '../components/ui/PageLayout';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
+import { agruparActivosPorRango } from '../utils/agruparActivos';
 
 const GET_TRANSFERENCIAS = gql`
   query GetTransferencias {
@@ -108,11 +109,11 @@ const GET_CATS = gql`
       }
     }
     todasOficinas {
-  codOfic
-  codDpto
-  desDpto
-  nivel
-  codPadre {
+      codOfic
+      codDpto
+      desDpto
+      nivel
+      codPadre {
         codOfic
         codDpto
         desDpto
@@ -237,20 +238,7 @@ const estadoClass: Record<string, string> = {
 
 function getOfficeFullCode(ofic: any): string {
   if (!ofic) return '';
-
-  const code = String(ofic.codDpto || '');
-
-  if (!ofic.codPadre) return code;
-
-  const parentCode = getOfficeFullCode(ofic.codPadre);
-
-  if (!parentCode) return code;
-
-  if (code.startsWith(parentCode + '-')) {
-    return code;
-  }
-
-  return parentCode + '-' + code;
+  return String(ofic.codDpto || '').trim();
 }
 
 function getOfficeUnifiedCode(ofic: any): string {
@@ -259,16 +247,8 @@ function getOfficeUnifiedCode(ofic: any): string {
 
 function formatOfficeName(oficina: any): string {
   if (!oficina) return '';
-  const path: string[] = [];
-  let current = oficina;
-  while (current) {
-    if (current.desDpto) {
-      path.unshift(current.desDpto);
-    }
-    current = current.codPadre;
-  }
-  const code = getOfficeUnifiedCode(oficina);
-  return `[${code || oficina.codOfic}] ${path.join(' > ')}`;
+  const code = getOfficeUnifiedCode(oficina) || oficina.codOfic;
+  return `[${code}] ${oficina.desDpto || ''}`.trim();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -342,6 +322,7 @@ export default function Transferencias() {
   
   // Selection states for new transfer active list
   const [selectedActivos, setSelectedActivos] = useState<any[]>([]);
+  const [cantidadTransf, setCantidadTransf] = useState<string>('1');
 
   // Autocomplete search states - Destino
   const [oficinaDestSearch, setOficinaDestSearch] = useState('');
@@ -366,10 +347,28 @@ export default function Transferencias() {
   const [anularTransf] = useMutation(ANULAR_TRANSF);
   const [agregarActivo] = useMutation(AGREGAR_ACT_TRANSF);
 
-  // Add asset select handler for the new transfer form
+  const loteDisponible = React.useMemo<any[]>(() => {
+    if (selectedActivos.length === 0 || !cats?.todosActivos) return [];
+    const base = selectedActivos[0];
+    const baseDesc = (base.descripcion || '').trim().toLowerCase();
+    const baseOfic = getActivoOffice(base)?.codOfic ?? null;
+    const baseCust = getActivoCustodio(base, cats?.todosResponsables)?.codResp ?? null;
+
+    return cats.todosActivos
+      .filter((x: any) => {
+        const d = (x.descripcion || '').trim().toLowerCase();
+        const o = getActivoOffice(x)?.codOfic ?? null;
+        const c = getActivoCustodio(x, cats?.todosResponsables)?.codResp ?? null;
+        return d === baseDesc && o === baseOfic && c === baseCust;
+      })
+      .sort((a: any, b: any) => (a.codActivo || '').localeCompare(b.codActivo || ''));
+  }, [selectedActivos, cats?.todosActivos, cats?.todosResponsables]);
+
+  // Add asset select handler for the new transfer form (1 activo o lote igual en el mismo origen)
   const handleSelectAssetForForm = (asset: any) => {
-    if (asset && !selectedActivos.some(a => String(a.nroActivo) === String(asset.nroActivo))) {
-      setSelectedActivos([...selectedActivos, asset]);
+    if (asset) {
+      setSelectedActivos([asset]);
+      setCantidadTransf('1');
     }
     setActivoNewSearch('');
     setShowActivoNewDropdown(false);
@@ -389,12 +388,19 @@ export default function Transferencias() {
 
   const handleRemoveAssetFromForm = (nroActivo: string) => {
     setSelectedActivos(selectedActivos.filter(a => String(a.nroActivo) !== String(nroActivo)));
+    setCantidadTransf('1');
+  };
+
+  const formatOfficeShortNivel3 = (o: any) => {
+    if (!o) return '';
+    const code = getOfficeUnifiedCode(o) || String(o.codOfic);
+    return `${code} - ${o.desDpto}`;
   };
 
   // Autocomplete handlers
   const handleSelectOficinaDest = (o: any) => {
     setForm(prev => ({ ...prev, codOfiDest: o.codOfic.toString() }));
-    setOficinaDestSearch(formatOfficeName(o));
+    setOficinaDestSearch(formatOfficeShortNivel3(o));
     setShowOficinaDestDropdown(false);
   };
 
@@ -415,19 +421,35 @@ export default function Transferencias() {
     setSelectedNuevoResp(null);
     setShowNuevoRespDropdown(true);
   };
-  // Autocomplete filtering
-  const filteredOficinasDest = cats?.todasOficinas?.filter((o: any) => {
-    if (Number(o.nivel) !== 3) return false;
-
-    const fullCode = getOfficeFullCode(o).toLowerCase();
-    const unifiedCode = fullCode.replace(/-/g, '');
-    const text = formatOfficeName(o).toLowerCase();
+  // Autocomplete filtering (solo oficinas de nivel 3 cuando se escribe algo)
+  const filteredOficinasDest = useMemo(() => {
     const query = oficinaDestSearch.trim().toLowerCase();
+    if (!query) return [];
+    const queryNoHyphen = query.replace(/-/g, '');
 
-    return text.includes(query)
-      || fullCode.includes(query)
-      || unifiedCode.includes(query);
-  }) || [];
+    const all = cats?.todasOficinas?.filter((o: any) => Number(o.nivel) === 3) || [];
+
+    const matches = all.filter((o: any) => {
+      const fullCode = getOfficeFullCode(o).toLowerCase();
+      const unifiedCode = fullCode.replace(/-/g, '');
+      const text = (o.desDpto || '').toLowerCase();
+      return (
+        fullCode.includes(query) ||
+        unifiedCode.includes(queryNoHyphen) ||
+        text.includes(query)
+      );
+    });
+
+    return matches.sort((a: any, b: any) => {
+      const codeA = getOfficeFullCode(a).toLowerCase();
+      const codeB = getOfficeFullCode(b).toLowerCase();
+      const aStarts = codeA.startsWith(query) || codeA.replace(/-/g, '').startsWith(queryNoHyphen);
+      const bStarts = codeB.startsWith(query) || codeB.replace(/-/g, '').startsWith(queryNoHyphen);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return codeA.localeCompare(codeB);
+    });
+  }, [cats?.todasOficinas, oficinaDestSearch]);
 
   const filteredResponsables = cats?.todosResponsables?.filter((r: any) => {
     if (!r.codEmp) return false;
@@ -468,6 +490,7 @@ export default function Transferencias() {
 }) || [];
 
   // Abrir modal para transferencia EXISTENTE
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleAbrirExistente = (codTransf: number) => {
     setTransfCreada(codTransf);
     setNroActivoTransf('');
@@ -493,12 +516,17 @@ export default function Transferencias() {
   };
 
   const handleCrear = async () => {
-    if (selectedActivos.length === 0) {
-      alert('Debe seleccionar al menos un activo para transferir.');
+    if (selectedActivos.length !== 1) {
+      alert('Debe seleccionar exactamente 1 activo para transferir.');
       return;
     }
     if (!form.codOfiDest) {
       alert('Debe seleccionar la Oficina / Ubicación Destino.');
+      return;
+    }
+    const oficinaDestObj = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOfiDest));
+    if (!oficinaDestObj || Number(oficinaDestObj.nivel) !== 3) {
+      alert('La Oficina Destino debe ser obligatoriamente de Nivel 3.');
       return;
     }
     if (!selectedNuevoResp) {
@@ -510,8 +538,22 @@ export default function Transferencias() {
       return;
     }
 
+    const qtyParsed = parseInt(String(cantidadTransf), 10);
+    if (loteDisponible.length > 1) {
+      if (isNaN(qtyParsed) || qtyParsed < 1) {
+        alert('Debe ingresar una cantidad válida (mínimo 1).');
+        return;
+      }
+      if (qtyParsed > loteDisponible.length) {
+        alert(`Cantidad no disponible. Solo hay ${loteDisponible.length} unidad(es) disponible(s) en este origen.`);
+        return;
+      }
+    }
+    const qty = loteDisponible.length > 0 ? Math.max(1, qtyParsed || 1) : 1;
+    const activosATransferir = loteDisponible.length > 0 ? loteDisponible.slice(0, qty) : selectedActivos;
+
     // Resolve source office, origin custodian, and active assignment for each selected asset
-    const assetsWithOffice = selectedActivos.map(asset => {
+    const assetsWithOffice = activosATransferir.map((asset: any) => {
       const office = getActivoOffice(asset);
       const activeAsig = asset.inDetAsigSet?.find((det: any) => det.codAsig?.estado === 'A')?.codAsig;
       const custodio = getActivoCustodio(asset, cats?.todosResponsables);
@@ -519,7 +561,7 @@ export default function Transferencias() {
     });
 
     // Verify all selected assets have a derived source office
-    const missingOffice = assetsWithOffice.find(x => !x.office);
+    const missingOffice = assetsWithOffice.find((x: any) => !x.office);
     if (missingOffice) {
       alert(`No se pudo determinar la oficina origen del activo ${missingOffice.asset.codActivo}.`);
       return;
@@ -528,7 +570,7 @@ export default function Transferencias() {
     // Group assets by origin (office + active assignment / origin custodian)
     // If assets come from different offices or custodians, they each get their own legal transfer!
     const groups: Record<string, { office: any; activeAsig: any; custodio: any; assets: any[] }> = {};
-    assetsWithOffice.forEach(x => {
+    assetsWithOffice.forEach((x: any) => {
       const groupKey = `${x.office.codOfic}_${x.activeAsig?.codAsig || '0'}`;
       if (!groups[groupKey]) {
         groups[groupKey] = {
@@ -754,15 +796,25 @@ export default function Transferencias() {
                   </span>
                 </td>
                 <td>
-                  {t.inDetTranfSet && t.inDetTranfSet.length > 0 ? (
-                    <ul style={{ margin: 0, paddingLeft: '1rem', listStyleType: 'disc', fontSize: '0.78rem', color: '#475569' }}>
-                      {t.inDetTranfSet.map((det: any) => (
-                        <li key={det.id} style={{ marginBottom: '2px' }}>
-                          <strong style={{ fontFamily: 'monospace', color: '#2563eb' }}>{det.nroActivo?.codActivo}</strong> — {det.nroActivo?.descripcion}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
+                  {t.inDetTranfSet && t.inDetTranfSet.length > 0 ? (() => {
+                    const agrupados = agruparActivosPorRango(
+                      t.inDetTranfSet.map((det: any) => ({
+                        codActivo: det.nroActivo?.codActivo,
+                        descripcion: det.nroActivo?.descripcion,
+                        cantidad: det.cantidad || 1,
+                      }))
+                    );
+                    return (
+                      <ul style={{ margin: 0, paddingLeft: '1rem', listStyleType: 'disc', fontSize: '0.78rem', color: '#475569' }}>
+                        {agrupados.map((g) => (
+                          <li key={g.key} style={{ marginBottom: '2px' }}>
+                            <strong style={{ fontFamily: 'monospace', color: '#2563eb' }}>{g.codigoLabel}</strong> — {g.descripcion}
+                            {g.cantidad > 1 && <span style={{ marginLeft: '6px', fontWeight: 700, color: '#0f766e' }}>({g.cantidad} unid.)</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  })() : (
                     <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontStyle: 'italic' }}>
                       Sin activos asignados
                     </span>
@@ -776,21 +828,12 @@ export default function Transferencias() {
                 </td>
                 <td>
                   <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    {puedeCrear && t.estado === 'P' && (
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '0.75rem' }}
-                        onClick={() => handleAbrirExistente(t.codTransf)}
-                      >
-                        + Activo
-                      </button>
-                    )}
                     {puedeAutorizar && t.estado === 'P' && (
                       <>
                         <button
                           className="btn btn-success btn-sm"
                           style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#16a34a', color: '#fff', border: 'none' }}
-                          onClick={() => handleCambiarEstado(t.codTransf, 'A')}
+                          onClick={() => handleCambiarEstado(t.codTransf, 'C')}
                         >
                           Aprobar
                         </button>
@@ -804,22 +847,22 @@ export default function Transferencias() {
                       </>
                     )}
                     {puedeAutorizar && t.estado === 'A' && (
-                      <button
-                        className="btn btn-primary btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#2563eb', color: '#fff', border: 'none' }}
-                        onClick={() => handleCambiarEstado(t.codTransf, 'C')}
-                      >
-                        Completar
-                      </button>
-                    )}
-                    {t.estado !== 'B' && t.estado !== 'C' && (puedeCrear || puedeAutorizar) && (
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: 'transparent', border: '1px solid #dc2626', color: '#dc2626' }}
-                        onClick={() => handleAnular(t.codTransf)}
-                      >
-                        Anular
-                      </button>
+                      <>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#2563eb', color: '#fff', border: 'none' }}
+                          onClick={() => handleCambiarEstado(t.codTransf, 'C')}
+                        >
+                          Completar
+                        </button>
+                        <button
+                          className="btn btn-outline-danger btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: 'transparent', border: '1px solid #dc2626', color: '#dc2626' }}
+                          onClick={() => handleAnular(t.codTransf)}
+                        >
+                          Anular
+                        </button>
+                      </>
                     )}
                   </div>
                 </td>
@@ -841,9 +884,9 @@ export default function Transferencias() {
     maxWidth: '1000px',
     minHeight: 'min(450px, 85vh)',
     maxHeight: '90vh',
- overflowY: 'auto',
-display: 'flex',
-flexDirection: 'column'
+    overflowY: 'auto',
+    display: 'flex',
+    flexDirection: 'column'
   } : undefined}
 >
             <h2 className="modal-title">
@@ -857,13 +900,14 @@ flexDirection: 'column'
                   <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
                     <div style={{ marginBottom: '10px' }}>
                       <label style={{ fontWeight: 700, color: '#1e293b', fontSize: '0.9rem', display: 'block', marginBottom: '4px' }}>
-                        1. Seleccionar Activos a Transferir *
+                        1. Seleccionar Activo a Transferir *
                       </label>
                       <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>
-                        Busque y agregue los activos. El sistema detectará automáticamente la ubicación y el responsable actual de cada uno.
+                        Busque y seleccione el activo. El sistema detectará automáticamente su origen y responsable actual.
                       </p>
                     </div>
 
+                    {selectedActivos.length === 0 && (
                     <div className="autocomplete-container">
                       <input
                         type="text"
@@ -880,8 +924,11 @@ flexDirection: 'column'
                         <ul className="autocomplete-dropdown">
                           {filteredActivosNew.slice(0, 20).map((a: any) => {
                             const office = getActivoOffice(a);
-                            const officeLabel = office ? formatOfficeName(office) : 'Sin oficina';
+                            const officeCode = office ? (getOfficeUnifiedCode(office) || String(office.codOfic)) : 'Sin origen';
                             const custodio = getActivoCustodio(a, cats?.todosResponsables);
+                            const custodioLabel = custodio
+                              ? `${custodio.codResp || '-'}${custodio.cargo ? ` - ${custodio.cargo}` : ''}`
+                              : null;
                             return (
                               <li
                                 key={a.nroActivo}
@@ -891,8 +938,8 @@ flexDirection: 'column'
                               >
                                 <strong style={{ color: '#2563eb' }}>{a.codActivo}</strong> — {a.descripcion}
                                 <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px' }}>
-                                  <span>📍 {officeLabel}</span>
-                                  {custodio && <span style={{ marginLeft: '10px' }}>👤 {custodio.nombre}</span>}
+                                  <span>📍 {officeCode}</span>
+                                  {custodioLabel && <span style={{ marginLeft: '10px' }}>👤 {custodioLabel}</span>}
                                 </div>
                               </li>
                             );
@@ -903,16 +950,18 @@ flexDirection: 'column'
                         </ul>
                       )}
                     </div>
+                    )}
 
                     {selectedActivos.length > 0 && (
-                      <div style={{ marginTop: '0.75rem', maxHeight: '180px', overflowY: 'auto' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '6px' }}>
-                          Activos Seleccionados ({selectedActivos.length}):
-                        </span>
+                      <div style={{ marginTop: '0.5rem' }}>
                         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                           {selectedActivos.map((a: any) => {
                             const office = getActivoOffice(a);
+                            const officeCode = office ? (getOfficeUnifiedCode(office) || String(office.codOfic)) : 'Sin origen';
                             const custodio = getActivoCustodio(a, cats?.todosResponsables);
+                            const custodioLabel = custodio
+                              ? `${custodio.codResp || '-'}${custodio.cargo ? ` - ${custodio.cargo}` : ''}`
+                              : null;
                             return (
                               <li
                                 key={a.nroActivo}
@@ -933,9 +982,57 @@ flexDirection: 'column'
                                     — {a.descripcion}
                                   </div>
                                   <div style={{ fontSize: '0.72rem', color: '#475569', marginTop: '3px', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                                    <span>📍 <strong>Origen:</strong> {office ? formatOfficeName(office) : 'Sin oficina determinada'}</span>
-                                    <span>👤 <strong>A cargo:</strong> {custodio ? `${custodio.nombre}${custodio.cargo ? ` (${custodio.cargo})` : ''}` : <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
+                                    <span>📍 <strong>Origen:</strong> {officeCode}</span>
+                                    <span>👤 <strong>A cargo:</strong> {custodioLabel || <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
                                   </div>
+                                  {loteDisponible.length > 1 && (() => {
+                                    const qtyParsed = parseInt(cantidadTransf, 10);
+                                    const cantidadExcedida = !isNaN(qtyParsed) && qtyParsed > loteDisponible.length;
+                                    const cantidadInvalida = cantidadTransf !== '' && (isNaN(qtyParsed) || qtyParsed < 1);
+                                    return (
+                                    <div style={{
+                                      marginTop: '8px',
+                                      paddingTop: '8px',
+                                      borderTop: '1px dashed #cbd5e1',
+                                      display: 'flex',
+                                      flexWrap: 'wrap',
+                                      alignItems: 'center',
+                                      gap: '10px',
+                                      fontSize: '0.75rem'
+                                    }}>
+                                      <span style={{ color: '#0f766e', fontWeight: 700 }}>
+                                        Disponibles iguales en este origen: {loteDisponible.length}
+                                      </span>
+                                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, fontWeight: 700, color: '#1e293b' }}>
+                                        Cantidad a transferir:
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          value={cantidadTransf}
+                                          onChange={e => setCantidadTransf(e.target.value)}
+                                          style={{
+                                            width: '75px',
+                                            padding: '3px 6px',
+                                            borderRadius: '4px',
+                                            border: `1.5px solid ${(cantidadExcedida || cantidadInvalida) ? '#dc2626' : '#94a3b8'}`,
+                                            fontWeight: 700,
+                                            color: (cantidadExcedida || cantidadInvalida) ? '#b91c1c' : '#0f172a'
+                                          }}
+                                        />
+                                      </label>
+                                      {cantidadExcedida && (
+                                        <span style={{ color: '#dc2626', fontWeight: 700 }}>
+                                          No disponible esa cantidad (máximo {loteDisponible.length})
+                                        </span>
+                                      )}
+                                      {!cantidadExcedida && !isNaN(qtyParsed) && qtyParsed > 1 && (
+                                        <span style={{ fontFamily: 'monospace', color: '#2563eb', fontSize: '0.72rem' }}>
+                                          ({loteDisponible[0]?.codActivo} — {loteDisponible[qtyParsed - 1]?.codActivo})
+                                        </span>
+                                      )}
+                                    </div>
+                                    );
+                                  })()}
                                 </div>
                                 <button
                                   type="button"
@@ -949,7 +1046,8 @@ flexDirection: 'column'
                                     cursor: 'pointer',
                                     fontSize: '0.75rem',
                                     fontWeight: 600,
-                                    marginLeft: '12px'
+                                    marginLeft: '12px',
+                                    whiteSpace: 'nowrap'
                                   }}
                                 >
                                   ✕ Quitar
@@ -975,29 +1073,33 @@ flexDirection: 'column'
 
                     <div className="form-grid">
                       <div className="form-group">
-                        <label>Oficina / Ubicación Destino *</label>
+                        <label>Oficina / Ubicación Destino (Nivel 3) *</label>
                         <div className="autocomplete-container">
                           <input
                             type="text"
                             value={oficinaDestSearch}
                             onChange={e => handleOficinaDestSearchChange(e.target.value)}
-                            onFocus={() => setShowOficinaDestDropdown(true)}
+                            onFocus={() => {
+                              if (oficinaDestSearch.trim().length > 0) {
+                                setShowOficinaDestDropdown(true);
+                              }
+                            }}
                             onBlur={() => setTimeout(() => setShowOficinaDestDropdown(false), 200)}
-                            placeholder="Buscar oficina por código o nombre..."
+                            placeholder="Buscar oficina nivel 3 por código (ej: 5-05-02) o nombre..."
                           />
-                          {showOficinaDestDropdown && (
+                          {showOficinaDestDropdown && oficinaDestSearch.trim().length > 0 && (
                             <ul className="autocomplete-dropdown">
-                              {filteredOficinasDest.slice(0, 20).map((o: any) => (
+                              {filteredOficinasDest.slice(0, 30).map((o: any) => (
                                 <li
                                   key={o.codOfic}
                                   className="autocomplete-item"
                                   onClick={() => handleSelectOficinaDest(o)}
                                 >
-                                  {formatOfficeName(o)}
+                                  {formatOfficeShortNivel3(o)}
                                 </li>
                               ))}
                               {filteredOficinasDest.length === 0 && (
-                                <li className="autocomplete-no-results">No se encontraron oficinas</li>
+                                <li className="autocomplete-no-results">No se encontraron oficinas de nivel 3</li>
                               )}
                             </ul>
                           )}
@@ -1049,7 +1151,7 @@ flexDirection: 'column'
 
                 <div className="modal-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
                   <button className="btn btn-secondary" onClick={handleCerrarModal}>Cancelar</button>
-                  <button className="btn btn-primary" onClick={handleCrear}>Confirmar y Crear Transferencia(s)</button>
+                  <button className="btn btn-primary" onClick={handleCrear}>Confirmar y Crear Transferencia</button>
                 </div>
               </>
             ) : (

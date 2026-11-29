@@ -329,6 +329,7 @@ export const GET_CATALOGOS_ACTIVOS = gql`
       nroIngreso
       glosa
       gestion
+      estado
       codProv {
         codProv
         nombre
@@ -379,6 +380,9 @@ export const GET_CATALOGOS_ACTIVOS = gql`
     }
     todosActivos(soloActivos: false) {
       codActivo
+      nroIngreso {
+        nroIngreso
+      }
     }
   }
 `;
@@ -943,6 +947,7 @@ export const MIS_ACTIVOS = gql`
         codAsig {
           codAsig
           fechaAsig
+          estado
           codOfic {
             codOfic
             desDpto

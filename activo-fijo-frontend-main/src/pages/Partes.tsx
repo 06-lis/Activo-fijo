@@ -191,7 +191,7 @@ export default function Partes({ embedded }: { embedded?: boolean } = {}) {
       </div>
 
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">
               {editando ? 'Editar Parte / Componente' : 'Registrar Nueva Parte / Componente'}

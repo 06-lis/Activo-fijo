@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
 import { useAuth } from '../context/AuthContext';
@@ -7,11 +7,7 @@ import { useAuth } from '../context/AuthContext';
 // Helper functions to get office codes
 function getOfficeFullCode(ofic: any): string {
   if (!ofic) return '';
-  const code = String(ofic.codDpto || '');
-  const parentCode = getOfficeFullCode(ofic.codPadre);
-  if (!parentCode) return code;
-  if (code.startsWith(parentCode + '-')) return code;
-  return parentCode + '-' + code;
+  return String(ofic.codDpto || '').trim();
 }
 
 function getOfficeUnifiedCode(ofic: any): string {
@@ -137,7 +133,7 @@ const estadoClass: Record<string, string> = { 'E': 'badge-warning', 'A': 'badge-
 const FORM_VACIO = {
   gestion: '', actaRecep: '', glosa: '', codProv: '', codOficDest: '',
   codEmpRecep: '', codEmpDest: '', nroFactura: '', fechaFactura: '',
-  fechaRecep: '', nroEgreso: '', estado: 'E',
+  fechaRecep: '', nroEgreso: '', estado: 'A',
   fotoBien: '', fotoPlaca: '',
   voBoNombre: '', voBoCargo: '', voBoFecha: '', voBoAprobadoPor: ''
 };
@@ -193,6 +189,11 @@ export default function Ingresos() {
     if (!editando) {
       if (!form.codProv || !form.codOficDest || !form.codEmpRecep || !form.codEmpDest) {
         alert('Por favor selecciona un Proveedor, Oficina Destino y ambos Responsables.');
+        return;
+      }
+      const oficSel = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOficDest));
+      if (!oficSel || Number(oficSel.nivel) !== 3) {
+        alert('La Oficina Destino debe ser obligatoriamente de Nivel 3.');
         return;
       }
 
@@ -264,15 +265,35 @@ export default function Ingresos() {
 
 
 
-  // Autocomplete filtering helpers
-  const filteredOficinas = cats?.todasOficinas?.filter((o: any) => {
-    if (o.nivel !== 3) return false;
-    const fullCode = getOfficeFullCode(o).toLowerCase();
-    const unifiedCode = getOfficeUnifiedCode(o).toLowerCase();
-    const text = o.desDpto.toLowerCase();
-    const query = oficinaSearch.toLowerCase();
-    return text.includes(query) || fullCode.includes(query) || unifiedCode.includes(query);
-  }) || [];
+  // Autocomplete filtering helpers (solo oficinas de nivel 3 cuando se escribe algo)
+  const filteredOficinas = useMemo(() => {
+    const query = oficinaSearch.trim().toLowerCase();
+    if (!query) return [];
+    const queryNoHyphen = query.replace(/-/g, '');
+
+    const all = cats?.todasOficinas?.filter((o: any) => Number(o.nivel) === 3) || [];
+
+    const matches = all.filter((o: any) => {
+      const fullCode = getOfficeFullCode(o).toLowerCase();
+      const unifiedCode = fullCode.replace(/-/g, '');
+      const text = (o.desDpto || '').toLowerCase();
+      return (
+        fullCode.includes(query) ||
+        unifiedCode.includes(queryNoHyphen) ||
+        text.includes(query)
+      );
+    });
+
+    return matches.sort((a: any, b: any) => {
+      const codeA = getOfficeFullCode(a).toLowerCase();
+      const codeB = getOfficeFullCode(b).toLowerCase();
+      const aStarts = codeA.startsWith(query) || codeA.replace(/-/g, '').startsWith(queryNoHyphen);
+      const bStarts = codeB.startsWith(query) || codeB.replace(/-/g, '').startsWith(queryNoHyphen);
+      if (aStarts && !bStarts) return -1;
+      if (!aStarts && bStarts) return 1;
+      return codeA.localeCompare(codeB);
+    });
+  }, [cats?.todasOficinas, oficinaSearch]);
 
   const filteredResponsiblesRecep = cats?.todosResponsables?.filter((r: any) => {
     const code = r.codEstprog.toLowerCase();
@@ -396,7 +417,7 @@ export default function Ingresos() {
 
       {showModal && (
         <div className="modal-overlay">
-          <div className="modal" onClick={e => e.stopPropagation()}>
+          <div className="modal" style={{ width: '820px', maxWidth: '95vw' }} onClick={e => e.stopPropagation()}>
             <h2 className="modal-title">{editando ? 'Editar Ingreso' : 'Registrar Nuevo Ingreso'}</h2>
 
             <div className="form-grid">
@@ -441,7 +462,7 @@ export default function Ingresos() {
                 </div>
                 
                 <div className="form-group">
-                  <label>Oficina Destino *</label>
+                  <label>Oficina Destino (Nivel 3) *</label>
                   <div className="autocomplete-container">
                     <input
                       type="text"
@@ -451,13 +472,17 @@ export default function Ingresos() {
                         setForm({ ...form, codOficDest: '' });
                         setShowOficinasDropdown(true);
                       }}
-                      onFocus={() => setShowOficinasDropdown(true)}
+                      onFocus={() => {
+                        if (oficinaSearch.trim().length > 0) {
+                          setShowOficinasDropdown(true);
+                        }
+                      }}
                       onBlur={() => setTimeout(() => setShowOficinasDropdown(false), 200)}
-                      placeholder="Buscar por código (1221, 1-22-1) o nombre..."
+                      placeholder="Buscar por código (1-01-01) o nombre..."
                     />
-                    {showOficinasDropdown && (
+                    {showOficinasDropdown && oficinaSearch.trim().length > 0 && (
                       <ul className="autocomplete-dropdown">
-                        {filteredOficinas.slice(0, 20).map((o: any) => {
+                        {filteredOficinas.slice(0, 30).map((o: any) => {
                           const unified = getOfficeUnifiedCode(o);
                           return (
                             <li
@@ -592,14 +617,16 @@ export default function Ingresos() {
                 </div>
               </>}
 
-              <div className="form-group">
-                <label>Estado</label>
-                <select value={form.estado} onChange={e => setForm({...form, estado: e.target.value})}>
-                  <option value="E">Elaborado</option>
-                  <option value="A">Aprobado</option>
-                  <option value="C">Cerrado</option>
-                </select>
-              </div>
+              {editando && (
+                <div className="form-group">
+                  <label>Estado</label>
+                  <select value={form.estado} onChange={e => setForm({...form, estado: e.target.value})}>
+                    <option value="E">Elaborado</option>
+                    <option value="A">Aprobado</option>
+                    <option value="C">Cerrado</option>
+                  </select>
+                </div>
+              )}
 
 
 

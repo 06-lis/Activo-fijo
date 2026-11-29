@@ -1,0 +1,2438 @@
+[
+{
+  "model": "activo.in_oficina",
+  "pk": 4,
+  "fields": {
+    "cod_dpto": "1",
+    "des_dpto": "Campus Universitario",
+    "cod_padre": null,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 1,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 5,
+  "fields": {
+    "cod_dpto": "2",
+    "des_dpto": "Ciudad Universitaria",
+    "cod_padre": null,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 1,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 6,
+  "fields": {
+    "cod_dpto": "2-01",
+    "des_dpto": "Módulo 236 - FICCT",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 7,
+  "fields": {
+    "cod_dpto": "2-02",
+    "des_dpto": "Módulo 214 - Facultad de Tecnología",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 8,
+  "fields": {
+    "cod_dpto": "2-01-01",
+    "des_dpto": "Centro de Cómputo (Planta Baja)",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 9,
+  "fields": {
+    "cod_dpto": "2-01-02",
+    "des_dpto": "Decanatura FICCT",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 10,
+  "fields": {
+    "cod_dpto": "1-01",
+    "des_dpto": "Facultad de Ciencias Económicas",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 11,
+  "fields": {
+    "cod_dpto": "1-02",
+    "des_dpto": "Facultad de Ciencias Jurídicas",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 12,
+  "fields": {
+    "cod_dpto": "1-03",
+    "des_dpto": "Edificio Administrativo Central",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 13,
+  "fields": {
+    "cod_dpto": "1-01-01",
+    "des_dpto": "Decanatura de Ciencias Económicas",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 14,
+  "fields": {
+    "cod_dpto": "1-03-01",
+    "des_dpto": "Kardex Estudiantil",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 15,
+  "fields": {
+    "cod_dpto": "1-03-02",
+    "des_dpto": "Cajas y Tesorería",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 16,
+  "fields": {
+    "cod_dpto": "3",
+    "des_dpto": "Facultad Integral del Norte (FINOR - Montero)",
+    "cod_padre": null,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 1,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 17,
+  "fields": {
+    "cod_dpto": "3-01",
+    "des_dpto": "Bloque Central y Decanato - Montero",
+    "cod_padre": 16,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 18,
+  "fields": {
+    "cod_dpto": "3-01-01",
+    "des_dpto": "Decanatura y Administración FINOR",
+    "cod_padre": 17,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 19,
+  "fields": {
+    "cod_dpto": "3-01-02",
+    "des_dpto": "Parque Automotor y Transporte - Montero",
+    "cod_padre": 17,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 20,
+  "fields": {
+    "cod_dpto": "4-SEDE",
+    "des_dpto": "Facultad Integral del Chaco (FICH - Camiri)",
+    "cod_padre": null,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 1,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 21,
+  "fields": {
+    "cod_dpto": "4-01",
+    "des_dpto": "Edificio Administrativo - Camiri",
+    "cod_padre": 20,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 22,
+  "fields": {
+    "cod_dpto": "4-01-01",
+    "des_dpto": "Decanatura FICH Camiri",
+    "cod_padre": 21,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 23,
+  "fields": {
+    "cod_dpto": "5-SEDE",
+    "des_dpto": "Facultad Integral de los Valles (FINVAL - Vallegrande)",
+    "cod_padre": null,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 1,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 24,
+  "fields": {
+    "cod_dpto": "5-01",
+    "des_dpto": "Pabellón Principal - Vallegrande",
+    "cod_padre": 23,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 25,
+  "fields": {
+    "cod_dpto": "5-01-01",
+    "des_dpto": "Dirección de Carrera - Vallegrande",
+    "cod_padre": 24,
+    "tipo_act": 1,
+    "cod_activ": "ACT",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 131,
+  "fields": {
+    "cod_dpto": "1-01-02",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 132,
+  "fields": {
+    "cod_dpto": "1-01-03",
+    "des_dpto": "Dirección de Administración de Empresas",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 133,
+  "fields": {
+    "cod_dpto": "1-01-04",
+    "des_dpto": "Laboratorio de Computación",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 134,
+  "fields": {
+    "cod_dpto": "1-01-05",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 135,
+  "fields": {
+    "cod_dpto": "1-01-06",
+    "des_dpto": "Biblioteca Especializada",
+    "cod_padre": 10,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 136,
+  "fields": {
+    "cod_dpto": "1-02-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 137,
+  "fields": {
+    "cod_dpto": "1-02-02",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 138,
+  "fields": {
+    "cod_dpto": "1-02-03",
+    "des_dpto": "Dirección de Carrera de Derecho",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 139,
+  "fields": {
+    "cod_dpto": "1-02-04",
+    "des_dpto": "Consultorio Jurídico Popular",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 140,
+  "fields": {
+    "cod_dpto": "1-02-05",
+    "des_dpto": "Sala de Simulación de Juicios Orales",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 141,
+  "fields": {
+    "cod_dpto": "1-02-06",
+    "des_dpto": "Biblioteca de Derecho",
+    "cod_padre": 11,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 142,
+  "fields": {
+    "cod_dpto": "1-03-03",
+    "des_dpto": "Rectorado y Vicerrectorado",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 143,
+  "fields": {
+    "cod_dpto": "1-03-04",
+    "des_dpto": "Dirección de Recursos Humanos",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 144,
+  "fields": {
+    "cod_dpto": "1-03-05",
+    "des_dpto": "Departamento de Activos Fijos",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 145,
+  "fields": {
+    "cod_dpto": "1-03-06",
+    "des_dpto": "Dirección Administrativa Financiera (DAF)",
+    "cod_padre": 12,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 146,
+  "fields": {
+    "cod_dpto": "1-04",
+    "des_dpto": "Facultad de Ciencias Contables",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 147,
+  "fields": {
+    "cod_dpto": "1-04-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 148,
+  "fields": {
+    "cod_dpto": "1-04-02",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 149,
+  "fields": {
+    "cod_dpto": "1-04-03",
+    "des_dpto": "Dirección de Contaduría Pública",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 150,
+  "fields": {
+    "cod_dpto": "1-04-04",
+    "des_dpto": "Gabinete y Laboratorio Contable",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 151,
+  "fields": {
+    "cod_dpto": "1-04-05",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 152,
+  "fields": {
+    "cod_dpto": "1-04-06",
+    "des_dpto": "Centro Interno",
+    "cod_padre": 146,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 153,
+  "fields": {
+    "cod_dpto": "1-05",
+    "des_dpto": "Facultad de Humanidades",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 154,
+  "fields": {
+    "cod_dpto": "1-05-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 155,
+  "fields": {
+    "cod_dpto": "1-05-02",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 156,
+  "fields": {
+    "cod_dpto": "1-05-03",
+    "des_dpto": "Dirección de Psicología",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 157,
+  "fields": {
+    "cod_dpto": "1-05-04",
+    "des_dpto": "Laboratorio de Idiomas",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 158,
+  "fields": {
+    "cod_dpto": "1-05-05",
+    "des_dpto": "Biblioteca de Humanidades",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 159,
+  "fields": {
+    "cod_dpto": "1-05-06",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 153,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 160,
+  "fields": {
+    "cod_dpto": "1-06",
+    "des_dpto": "Biblioteca Central Universitaria",
+    "cod_padre": 4,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 161,
+  "fields": {
+    "cod_dpto": "1-06-01",
+    "des_dpto": "Dirección de Biblioteca Central",
+    "cod_padre": 160,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 162,
+  "fields": {
+    "cod_dpto": "1-06-02",
+    "des_dpto": "Sala de Lectura General",
+    "cod_padre": 160,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 163,
+  "fields": {
+    "cod_dpto": "1-06-03",
+    "des_dpto": "Hemeroteca y Archivo Histórico",
+    "cod_padre": 160,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 164,
+  "fields": {
+    "cod_dpto": "1-06-04",
+    "des_dpto": "Sala Virtual y Recursos Digitales",
+    "cod_padre": 160,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 165,
+  "fields": {
+    "cod_dpto": "1-06-05",
+    "des_dpto": "Área de Catalogación y Procesamiento",
+    "cod_padre": 160,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 166,
+  "fields": {
+    "cod_dpto": "2-01-03",
+    "des_dpto": "Dirección de Ingeniería en Sistemas",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 167,
+  "fields": {
+    "cod_dpto": "2-01-04",
+    "des_dpto": "Dirección de Ingeniería Informática y Redes",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 168,
+  "fields": {
+    "cod_dpto": "2-01-05",
+    "des_dpto": "Laboratorio de Redes y Telecomunicaciones",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 169,
+  "fields": {
+    "cod_dpto": "2-01-06",
+    "des_dpto": "Laboratorio de Inteligencia Artificial",
+    "cod_padre": 6,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 170,
+  "fields": {
+    "cod_dpto": "2-02-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 171,
+  "fields": {
+    "cod_dpto": "2-02-02",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 172,
+  "fields": {
+    "cod_dpto": "2-02-03",
+    "des_dpto": "Laboratorio de Química Industrial",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 173,
+  "fields": {
+    "cod_dpto": "2-02-04",
+    "des_dpto": "Laboratorio de Física y Mecánica",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 174,
+  "fields": {
+    "cod_dpto": "2-02-05",
+    "des_dpto": "Laboratorio de Alimentos",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 175,
+  "fields": {
+    "cod_dpto": "2-02-06",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 7,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 176,
+  "fields": {
+    "cod_dpto": "2-03",
+    "des_dpto": "Módulo 225 - Facultad de Ciencias del Hábitat",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 177,
+  "fields": {
+    "cod_dpto": "2-03-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 176,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 178,
+  "fields": {
+    "cod_dpto": "2-03-02",
+    "des_dpto": "Taller de Arquitectura y Urbanismo",
+    "cod_padre": 176,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 179,
+  "fields": {
+    "cod_dpto": "2-03-03",
+    "des_dpto": "Laboratorio de Diseño y Modelado 3D",
+    "cod_padre": 176,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 180,
+  "fields": {
+    "cod_dpto": "2-03-04",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 176,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 181,
+  "fields": {
+    "cod_dpto": "2-03-05",
+    "des_dpto": "Centro Interno",
+    "cod_padre": 176,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 182,
+  "fields": {
+    "cod_dpto": "2-04",
+    "des_dpto": "Módulo 232 - Facultad Politécnica",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 183,
+  "fields": {
+    "cod_dpto": "2-04-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 182,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 184,
+  "fields": {
+    "cod_dpto": "2-04-02",
+    "des_dpto": "Taller de Mecánica Industrial",
+    "cod_padre": 182,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 185,
+  "fields": {
+    "cod_dpto": "2-04-03",
+    "des_dpto": "Taller de Electricidad y Electrónica",
+    "cod_padre": 182,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 186,
+  "fields": {
+    "cod_dpto": "2-04-04",
+    "des_dpto": "Laboratorio de Automatización",
+    "cod_padre": 182,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 187,
+  "fields": {
+    "cod_dpto": "2-04-05",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 182,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 188,
+  "fields": {
+    "cod_dpto": "2-05",
+    "des_dpto": "Módulo 240 - Facultad de Ciencias Agrícolas",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 189,
+  "fields": {
+    "cod_dpto": "2-05-01",
+    "des_dpto": "Decanatura",
+    "cod_padre": 188,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 190,
+  "fields": {
+    "cod_dpto": "2-05-02",
+    "des_dpto": "Laboratorio de Suelos y Aguas",
+    "cod_padre": 188,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 191,
+  "fields": {
+    "cod_dpto": "2-05-03",
+    "des_dpto": "Laboratorio de Biología Vegetal",
+    "cod_padre": 188,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 192,
+  "fields": {
+    "cod_dpto": "2-05-04",
+    "des_dpto": "Laboratorio de Semillas",
+    "cod_padre": 188,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 193,
+  "fields": {
+    "cod_dpto": "2-05-05",
+    "des_dpto": "Secretaría Académica",
+    "cod_padre": 188,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 194,
+  "fields": {
+    "cod_dpto": "2-06",
+    "des_dpto": "Complejo de Laboratorios de Investigación",
+    "cod_padre": 5,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 195,
+  "fields": {
+    "cod_dpto": "2-06-01",
+    "des_dpto": "Dirección de Investigación Científica",
+    "cod_padre": 194,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 196,
+  "fields": {
+    "cod_dpto": "2-06-02",
+    "des_dpto": "Laboratorio de Biotecnología",
+    "cod_padre": 194,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 197,
+  "fields": {
+    "cod_dpto": "2-06-03",
+    "des_dpto": "Laboratorio de Nanomateriales",
+    "cod_padre": 194,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 198,
+  "fields": {
+    "cod_dpto": "2-06-04",
+    "des_dpto": "Centro de Análisis y Calidad",
+    "cod_padre": 194,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 199,
+  "fields": {
+    "cod_dpto": "2-06-05",
+    "des_dpto": "Sala de Servidores de Alto Rendimiento",
+    "cod_padre": 194,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 200,
+  "fields": {
+    "cod_dpto": "3-01-03",
+    "des_dpto": "Secretaría Académica - Montero",
+    "cod_padre": 17,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 201,
+  "fields": {
+    "cod_dpto": "3-01-04",
+    "des_dpto": "Kardex Estudiantil FINOR",
+    "cod_padre": 17,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 202,
+  "fields": {
+    "cod_dpto": "3-01-05",
+    "des_dpto": "Departamento de Contabilidad FINOR",
+    "cod_padre": 17,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 203,
+  "fields": {
+    "cod_dpto": "3-02",
+    "des_dpto": "Bloque de Ingeniería en Sistemas - Montero",
+    "cod_padre": 16,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 204,
+  "fields": {
+    "cod_dpto": "3-02-01",
+    "des_dpto": "Dirección de Carrera",
+    "cod_padre": 203,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 205,
+  "fields": {
+    "cod_dpto": "3-02-02",
+    "des_dpto": "Laboratorio de Cómputo 1",
+    "cod_padre": 203,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 206,
+  "fields": {
+    "cod_dpto": "3-02-03",
+    "des_dpto": "Laboratorio de Redes",
+    "cod_padre": 203,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 207,
+  "fields": {
+    "cod_dpto": "3-02-04",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 203,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 208,
+  "fields": {
+    "cod_dpto": "3-02-05",
+    "des_dpto": "Centro Interno",
+    "cod_padre": 203,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 209,
+  "fields": {
+    "cod_dpto": "3-03",
+    "des_dpto": "Bloque de Ciencias de la Salud - Montero",
+    "cod_padre": 16,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 210,
+  "fields": {
+    "cod_dpto": "3-03-01",
+    "des_dpto": "Dirección de Medicina y Enfermería",
+    "cod_padre": 209,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 211,
+  "fields": {
+    "cod_dpto": "3-03-02",
+    "des_dpto": "Laboratorio de Anatomía",
+    "cod_padre": 209,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 212,
+  "fields": {
+    "cod_dpto": "3-03-03",
+    "des_dpto": "Sala de Simulación Clínica",
+    "cod_padre": 209,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 213,
+  "fields": {
+    "cod_dpto": "3-03-04",
+    "des_dpto": "Laboratorio de Bioquímica",
+    "cod_padre": 209,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 214,
+  "fields": {
+    "cod_dpto": "3-03-05",
+    "des_dpto": "Farmacia Universitaria",
+    "cod_padre": 209,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 215,
+  "fields": {
+    "cod_dpto": "3-04",
+    "des_dpto": "Bloque de Ciencias Económicas - Montero",
+    "cod_padre": 16,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 216,
+  "fields": {
+    "cod_dpto": "3-04-01",
+    "des_dpto": "Dirección de Carreras Comerciales",
+    "cod_padre": 215,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 217,
+  "fields": {
+    "cod_dpto": "3-04-02",
+    "des_dpto": "Gabinete Contable",
+    "cod_padre": 215,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 218,
+  "fields": {
+    "cod_dpto": "3-04-03",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 215,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 219,
+  "fields": {
+    "cod_dpto": "3-04-04",
+    "des_dpto": "Biblioteca Regional FINOR",
+    "cod_padre": 215,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 220,
+  "fields": {
+    "cod_dpto": "3-04-05",
+    "des_dpto": "Sala de Estudios",
+    "cod_padre": 215,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 221,
+  "fields": {
+    "cod_dpto": "3-05",
+    "des_dpto": "Bloque de Talleres y Agropecuaria - Montero",
+    "cod_padre": 16,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 222,
+  "fields": {
+    "cod_dpto": "3-05-01",
+    "des_dpto": "Dirección Agropecuaria",
+    "cod_padre": 221,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 223,
+  "fields": {
+    "cod_dpto": "3-05-02",
+    "des_dpto": "Laboratorio de Fitopatología",
+    "cod_padre": 221,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 224,
+  "fields": {
+    "cod_dpto": "3-05-03",
+    "des_dpto": "Taller de Maquinaria Agrícola",
+    "cod_padre": 221,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 225,
+  "fields": {
+    "cod_dpto": "3-05-04",
+    "des_dpto": "Almacén de Herramientas",
+    "cod_padre": 221,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 226,
+  "fields": {
+    "cod_dpto": "3-05-05",
+    "des_dpto": "Campo Experimental Montero",
+    "cod_padre": 221,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 227,
+  "fields": {
+    "cod_dpto": "4-01-02",
+    "des_dpto": "Secretaría Académica - Camiri",
+    "cod_padre": 21,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 228,
+  "fields": {
+    "cod_dpto": "4-01-03",
+    "des_dpto": "Kardex Estudiantil FICH",
+    "cod_padre": 21,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 229,
+  "fields": {
+    "cod_dpto": "4-01-04",
+    "des_dpto": "Contabilidad y Cajas Camiri",
+    "cod_padre": 21,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 230,
+  "fields": {
+    "cod_dpto": "4-01-05",
+    "des_dpto": "Biblioteca Regional FICH",
+    "cod_padre": 21,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 231,
+  "fields": {
+    "cod_dpto": "4-02",
+    "des_dpto": "Bloque de Ingeniería de Petróleo y Gas - Camiri",
+    "cod_padre": 20,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 232,
+  "fields": {
+    "cod_dpto": "4-02-01",
+    "des_dpto": "Dirección de Carrera de Petróleo",
+    "cod_padre": 231,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 233,
+  "fields": {
+    "cod_dpto": "4-02-02",
+    "des_dpto": "Laboratorio de Perforación y Fluidos",
+    "cod_padre": 231,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 234,
+  "fields": {
+    "cod_dpto": "4-02-03",
+    "des_dpto": "Laboratorio de Geología",
+    "cod_padre": 231,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 235,
+  "fields": {
+    "cod_dpto": "4-02-04",
+    "des_dpto": "Sala de Cómputo Especializada",
+    "cod_padre": 231,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 236,
+  "fields": {
+    "cod_dpto": "4-02-05",
+    "des_dpto": "Taller Mecánico Petrolero",
+    "cod_padre": 231,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 237,
+  "fields": {
+    "cod_dpto": "4-03",
+    "des_dpto": "Bloque de Ciencias de la Salud - Camiri",
+    "cod_padre": 20,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 238,
+  "fields": {
+    "cod_dpto": "4-03-01",
+    "des_dpto": "Dirección de Enfermería Camiri",
+    "cod_padre": 237,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 239,
+  "fields": {
+    "cod_dpto": "4-03-02",
+    "des_dpto": "Laboratorio de Simulación Médica",
+    "cod_padre": 237,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 240,
+  "fields": {
+    "cod_dpto": "4-03-03",
+    "des_dpto": "Laboratorio de Microbiología",
+    "cod_padre": 237,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 241,
+  "fields": {
+    "cod_dpto": "4-03-04",
+    "des_dpto": "Sala de Prácticas Clínicas",
+    "cod_padre": 237,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 242,
+  "fields": {
+    "cod_dpto": "4-03-05",
+    "des_dpto": "Centro de Salud Comunitario",
+    "cod_padre": 237,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 243,
+  "fields": {
+    "cod_dpto": "4-04",
+    "des_dpto": "Bloque Agropecuario y Recursos Naturales - Camiri",
+    "cod_padre": 20,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 244,
+  "fields": {
+    "cod_dpto": "4-04-01",
+    "des_dpto": "Dirección Agropecuaria Chaco",
+    "cod_padre": 243,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 245,
+  "fields": {
+    "cod_dpto": "4-04-02",
+    "des_dpto": "Laboratorio de Suelos del Chaco",
+    "cod_padre": 243,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 246,
+  "fields": {
+    "cod_dpto": "4-04-03",
+    "des_dpto": "Taller de Riego y Drenaje",
+    "cod_padre": 243,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 247,
+  "fields": {
+    "cod_dpto": "4-04-04",
+    "des_dpto": "Almacén y Depósito Regional",
+    "cod_padre": 243,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 248,
+  "fields": {
+    "cod_dpto": "4-04-05",
+    "des_dpto": "Granja Experimental Camiri",
+    "cod_padre": 243,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 249,
+  "fields": {
+    "cod_dpto": "4-05",
+    "des_dpto": "Bloque de Aulas Central - Camiri",
+    "cod_padre": 20,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 250,
+  "fields": {
+    "cod_dpto": "4-05-01",
+    "des_dpto": "Auditorio Principal FICH",
+    "cod_padre": 249,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 251,
+  "fields": {
+    "cod_dpto": "4-05-02",
+    "des_dpto": "Aula Magna Camiri",
+    "cod_padre": 249,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 252,
+  "fields": {
+    "cod_dpto": "4-05-03",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 249,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 253,
+  "fields": {
+    "cod_dpto": "4-05-04",
+    "des_dpto": "Centro Interno Estudiantil",
+    "cod_padre": 249,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 254,
+  "fields": {
+    "cod_dpto": "4-05-05",
+    "des_dpto": "Sala Audiovisual",
+    "cod_padre": 249,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 255,
+  "fields": {
+    "cod_dpto": "5-01-02",
+    "des_dpto": "Decanatura FINVAL",
+    "cod_padre": 24,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 256,
+  "fields": {
+    "cod_dpto": "5-01-03",
+    "des_dpto": "Secretaría Académica Vallegrande",
+    "cod_padre": 24,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 257,
+  "fields": {
+    "cod_dpto": "5-01-04",
+    "des_dpto": "Kardex y Registro Estudiantil",
+    "cod_padre": 24,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 258,
+  "fields": {
+    "cod_dpto": "5-01-05",
+    "des_dpto": "Biblioteca Regional Vallegrande",
+    "cod_padre": 24,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 259,
+  "fields": {
+    "cod_dpto": "5-02",
+    "des_dpto": "Bloque Agropecuario y Fruticultura - Vallegrande",
+    "cod_padre": 23,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 260,
+  "fields": {
+    "cod_dpto": "5-02-01",
+    "des_dpto": "Dirección de Ingeniería Agronómica",
+    "cod_padre": 259,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 261,
+  "fields": {
+    "cod_dpto": "5-02-02",
+    "des_dpto": "Laboratorio de Suelos y Frutales",
+    "cod_padre": 259,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 262,
+  "fields": {
+    "cod_dpto": "5-02-03",
+    "des_dpto": "Planta Procesadora de Alimentos",
+    "cod_padre": 259,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 263,
+  "fields": {
+    "cod_dpto": "5-02-04",
+    "des_dpto": "Vivero Experimental Vallegrande",
+    "cod_padre": 259,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 264,
+  "fields": {
+    "cod_dpto": "5-02-05",
+    "des_dpto": "Taller de Tecnología Agropecuaria",
+    "cod_padre": 259,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 265,
+  "fields": {
+    "cod_dpto": "5-03",
+    "des_dpto": "Bloque de Ciencias de la Educación - Vallegrande",
+    "cod_padre": 23,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 266,
+  "fields": {
+    "cod_dpto": "5-03-01",
+    "des_dpto": "Dirección de Pedagogía",
+    "cod_padre": 265,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 267,
+  "fields": {
+    "cod_dpto": "5-03-02",
+    "des_dpto": "Sala de Cómputo Vallegrande",
+    "cod_padre": 265,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 268,
+  "fields": {
+    "cod_dpto": "5-03-03",
+    "des_dpto": "Sala de Docentes",
+    "cod_padre": 265,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 269,
+  "fields": {
+    "cod_dpto": "5-03-04",
+    "des_dpto": "Gabinete de Orientación Vocacional",
+    "cod_padre": 265,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 270,
+  "fields": {
+    "cod_dpto": "5-03-05",
+    "des_dpto": "Centro Interno Estudiantil",
+    "cod_padre": 265,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 271,
+  "fields": {
+    "cod_dpto": "5-04",
+    "des_dpto": "Bloque de Ciencias Administrativas - Vallegrande",
+    "cod_padre": 23,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 272,
+  "fields": {
+    "cod_dpto": "5-04-01",
+    "des_dpto": "Dirección de Contaduría Pública",
+    "cod_padre": 271,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 273,
+  "fields": {
+    "cod_dpto": "5-04-02",
+    "des_dpto": "Gabinete Contable y Tributario",
+    "cod_padre": 271,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 274,
+  "fields": {
+    "cod_dpto": "5-04-03",
+    "des_dpto": "Sala de Estudio Grupal",
+    "cod_padre": 271,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 275,
+  "fields": {
+    "cod_dpto": "5-04-04",
+    "des_dpto": "Auditorio Vallegrande",
+    "cod_padre": 271,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 276,
+  "fields": {
+    "cod_dpto": "5-04-05",
+    "des_dpto": "Oficina de Vinculación y Extensión",
+    "cod_padre": 271,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 277,
+  "fields": {
+    "cod_dpto": "5-05",
+    "des_dpto": "Bloque de Servicios y Mantenimiento - Vallegrande",
+    "cod_padre": 23,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 2,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 278,
+  "fields": {
+    "cod_dpto": "5-05-01",
+    "des_dpto": "Oficina de Servicios Generales",
+    "cod_padre": 277,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 279,
+  "fields": {
+    "cod_dpto": "5-05-02",
+    "des_dpto": "Taller de Mantenimiento Edilicio",
+    "cod_padre": 277,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 280,
+  "fields": {
+    "cod_dpto": "5-05-03",
+    "des_dpto": "Almacén Regional de Activos",
+    "cod_padre": 277,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 281,
+  "fields": {
+    "cod_dpto": "5-05-04",
+    "des_dpto": "Parque Automotor Vallegrande",
+    "cod_padre": 277,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+},
+{
+  "model": "activo.in_oficina",
+  "pk": 282,
+  "fields": {
+    "cod_dpto": "5-05-05",
+    "des_dpto": "Sala de Seguridad y Control",
+    "cod_padre": 277,
+    "tipo_act": 1,
+    "cod_activ": "",
+    "nivel": 3,
+    "cod_gest": 1,
+    "a_b": "A"
+  }
+}
+]

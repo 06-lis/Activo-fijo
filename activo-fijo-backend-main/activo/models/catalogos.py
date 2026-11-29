@@ -39,8 +39,8 @@ class in_unidad(models.Model):
 
 class in_tipo_asig(models.Model):
     tipo_asig = models.SmallIntegerField(primary_key=True)
-    des = models.CharField(max_length=50)
-    abrev = models.CharField(max_length=20)
+    des = models.CharField(max_length=120)
+    abrev = models.CharField(max_length=60)
 
     class Meta:
         db_table = 'in_tipo_asig'
