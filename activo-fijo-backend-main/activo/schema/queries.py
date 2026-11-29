@@ -88,8 +88,6 @@ class Query(graphene.ObjectType):
     todos_revaluos      = graphene.List(InRevaluoType, estado=graphene.String())
     revaluo             = graphene.Field(InRevaluoType, cod_reval=graphene.Int(required=True))
 
-    todas_funciones_adm = graphene.List(InFuncionAdmType)
-    funcion_adm         = graphene.Field(InFuncionAdmType, cod_func=graphene.Int(required=True))
 
     # ── Jerarquías ──────────────────────────────────────────────
     todos_grupos        = graphene.List(InGrupoType, solo_activos=graphene.Boolean())

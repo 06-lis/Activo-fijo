@@ -33,7 +33,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/atributos':     'Atributos Técnicos',
   '/tipos':         'Tipos de Activo',
   '/materiales':    'Tipos de Material',
-  '/funciones':     'Funciones Administrativas',
 };
 
 interface TopbarProps {

@@ -3340,8 +3340,6 @@ class Mutation(graphene.ObjectType):
     crear_revaluo        = CrearRevaluo.Field()
     editar_revaluo       = EditarRevaluo.Field()
     anular_revaluo       = AnularRevaluo.Field()
-    crear_funcion_adm    = CrearFuncionAdm.Field()
-    editar_funcion_adm   = EditarFuncionAdm.Field()
 
     # ── Jerarquías ──────────────────────────────────────────────
     crear_grupo          = CrearGrupo.Field()
