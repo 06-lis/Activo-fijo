@@ -51,6 +51,12 @@ const GET_TRANSFERENCIAS = gql`
           nroActivo
           codActivo
           descripcion
+          nroSerie
+          codUnidad { desUnidad }
+          codMarca { desMarca }
+          codModelo { desModelo }
+          codCond { desCond }
+          codEstado { desEstado }
         }
       }
     }

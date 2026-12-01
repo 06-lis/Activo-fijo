@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -21,21 +22,76 @@ export default function ReporteTransferencia({
   const oficina = (o: any) =>
     o ? `[${o.codDpto}] ${o.desDpto}` : 'No registrada';
 
-  const responsable = (codigo: any) => {
+  const fecha = (valor: string) => {
+    if (!valor) return '-';
+    const partes = valor.slice(0, 10).split('-');
+    return partes.length === 3
+      ? `${partes[2]}/${partes[1]}/${partes[0]}`
+      : valor;
+  };
+
+  const custodio = (codigo: any) => {
     const asig = asignaciones.find(
       a => String(a.codAsig) === String(codigo)
     );
 
-    if (!asig) return 'No registrado';
-
-    const resp = responsables.find(
+    const resp = asig && responsables.find(
       r => String(r.codResp) === String(asig.codResp)
     );
 
-    return resp
-      ? `${resp.codResp} - ${resp.codEmp?.nombre || ''} ${resp.codEmp?.apellido || ''}`
-      : `Código: ${asig.codResp}`;
+    return {
+      codigo: asig?.codResp ?? '-',
+      nombre: [
+        resp?.codEmp?.nombre,
+        resp?.codEmp?.apellido
+      ].filter(Boolean).join(' ') || 'No registrado',
+      cargo: resp?.codEmp?.cargo || '-'
+    };
   };
+
+  const origen = custodio(t.codAsigOr);
+  const destino = custodio(t.codAsigDe);
+
+  const total = activos.reduce(
+    (suma: number, d: any) =>
+      suma + Number(d.cantidad || 0), 0
+  );
+
+  const numero = String(t.codTransf).padStart(4, '0');
+
+  const bloque = (
+    titulo: string,
+    ofi: any,
+    asignacion: any,
+    persona: any
+  ) => (
+    <section className="rt-bloque">
+      <h3>{titulo}</h3>
+      <div className="rt-datos">
+        <div>
+          <b>Ubicación:</b> {oficina(ofi?.codPadre?.codPadre)}
+        </div>
+        <div>
+          <b>Unidad:</b> {oficina(ofi?.codPadre)}
+        </div>
+        <div>
+          <b>Oficina:</b> {oficina(ofi)}
+        </div>
+        <div>
+          <b>N.º de asignación:</b> {asignacion ?? '-'}
+        </div>
+        <div>
+          <b>Código del custodio:</b> {persona.codigo}
+        </div>
+        <div>
+          <b>Funcionario:</b> {persona.nombre}
+        </div>
+        <div>
+          <b>Cargo:</b> {persona.cargo}
+        </div>
+      </div>
+    </section>
+  );
 
   return createPortal(
     <div id="reporte-transferencia-modal">
@@ -53,56 +109,191 @@ export default function ReporteTransferencia({
         #reporte-transferencia-hoja {
           background: white;
           color: black;
-          max-width: 820px;
-          min-height: 950px;
+          max-width: 816px;
+          min-height: 1056px;
           margin: auto;
-          padding: 40px;
+          padding: 38px;
           box-sizing: border-box;
           font-family: Arial, sans-serif;
-          font-size: 12px;
+          font-size: 11px;
+          line-height: 1.45;
         }
 
-        #reporte-transferencia-hoja table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-top: 20px;
+        #reporte-transferencia-hoja * {
+          box-sizing: border-box;
         }
 
-        #reporte-transferencia-hoja th,
-        #reporte-transferencia-hoja td {
-          border: 1px solid black;
-          padding: 8px;
+        #reporte-transferencia-hoja p {
+          margin: 4px 0;
           color: black;
-          background: white;
-        }
-
-        #reporte-transferencia-hoja tr {
-          break-inside: avoid;
         }
 
         .transferencia-acciones {
-          max-width: 820px;
+          max-width: 816px;
           margin: auto;
           padding: 12px;
           background: white;
           display: flex;
           justify-content: flex-end;
           gap: 10px;
-          box-sizing: border-box;
         }
 
-        .transferencia-firmas {
-          display: flex;
-          gap: 25px;
-          margin-top: 90px;
+        .rt-encabezado {
+          display: grid;
+          grid-template-columns: 105px 1fr 95px;
+          align-items: start;
+          gap: 10px;
+          border-bottom: 2px solid black;
+          padding-bottom: 14px;
+        }
+
+        .rt-institucion {
+          font-size: 10px;
+          line-height: 1.5;
+        }
+
+        .rt-titulo {
           text-align: center;
+        }
+
+        .rt-titulo h2 {
+          font-size: 14px;
+          margin: 7px 0;
+          color: black;
+          line-height: 1.35;
+        }
+
+        .rt-titulo strong {
+          font-size: 11px;
+        }
+
+        .rt-meta {
+          text-align: right;
+          font-size: 10px;
+        }
+
+        .rt-resumen {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 12px 0;
+        }
+
+        .rt-origen-destino {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
           break-inside: avoid;
         }
 
+        .rt-bloque {
+          border: 1px solid #555;
+          min-width: 0;
+        }
+
+        .rt-bloque h3 {
+          background: #eeeeee;
+          border-bottom: 1px solid #555;
+          font-size: 11px;
+          padding: 7px 10px;
+          margin: 0;
+          color: black;
+        }
+
+        .rt-datos {
+          padding: 10px;
+          line-height: 1.65;
+          overflow-wrap: anywhere;
+        }
+
+        .rt-subtitulo {
+          font-size: 11px;
+          font-weight: bold;
+          margin: 22px 0 8px;
+        }
+
+        #reporte-transferencia-hoja table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+          font-size: 10px;
+        }
+
+        #reporte-transferencia-hoja th,
+        #reporte-transferencia-hoja td {
+          border: 1px solid #555;
+          padding: 7px 5px;
+          color: black;
+          vertical-align: top;
+          overflow-wrap: anywhere;
+        }
+
+        #reporte-transferencia-hoja th {
+          background: #eeeeee;
+          font-weight: bold;
+          text-align: center;
+        }
+
+        #reporte-transferencia-hoja tr {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .rt-centro {
+          text-align: center;
+        }
+
+        .rt-total {
+          display: flex;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 10px 0;
+          font-weight: bold;
+        }
+
+        .rt-observaciones {
+          margin-top: 15px;
+          break-inside: avoid;
+        }
+
+        .rt-linea {
+          height: 22px;
+          border-bottom: 1px solid #999;
+        }
+
+        .rt-cierre {
+          margin-top: 24px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .rt-conformidad {
+          border-top: 1px solid #555;
+          padding-top: 12px;
+          text-align: justify;
+        }
+
+        .transferencia-firmas {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 18px;
+          margin-top: 75px;
+          text-align: center;
+        }
+
         .transferencia-firmas > div {
-          flex: 1;
           border-top: 1px solid black;
+          padding-top: 7px;
+          font-size: 10px;
+          overflow-wrap: anywhere;
+        }
+
+        .rt-pie {
+          border-top: 1px solid #555;
+          margin-top: 28px;
           padding-top: 8px;
+          font-size: 9px;
+          text-align: center;
         }
 
         @media print {
@@ -118,6 +309,7 @@ export default function ReporteTransferencia({
           html, body {
             overflow: visible !important;
             height: auto !important;
+            margin: 0 !important;
             background: white !important;
           }
 
@@ -134,13 +326,15 @@ export default function ReporteTransferencia({
             min-height: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
           }
 
           .transferencia-acciones {
             display: none !important;
           }
 
-          thead {
+          #reporte-transferencia-hoja thead {
             display: table-header-group;
           }
         }
@@ -154,143 +348,193 @@ export default function ReporteTransferencia({
           Imprimir / Guardar PDF
         </button>
 
-        <button
-          className="btn"
-          onClick={onClose}
-        >
+        <button className="btn" onClick={onClose}>
           Cerrar
         </button>
       </div>
 
       <div id="reporte-transferencia-hoja">
 
-        <header style={{
-          borderBottom: '2px solid black',
-          paddingBottom: '12px'
-        }}>
-          <h2 style={{ fontSize: '17px', color: 'black' }}>
-            UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO
-          </h2>
+        <header className="rt-encabezado">
 
-          <strong>
-            DIRECCIÓN ADMINISTRATIVA FINANCIERA
-          </strong>
+          <div className="rt-institucion">
+            <b>U.A.G.R.M.</b><br />
+            ACTIVO FIJO<br />
+            SANTA CRUZ
+          </div>
 
-          <p>DEPARTAMENTO DE ACTIVO FIJO</p>
-          <p>Santa Cruz de la Sierra - Bolivia</p>
+          <div className="rt-titulo">
+            <strong>
+              UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO
+            </strong>
+
+            <p>DIRECCIÓN ADMINISTRATIVA FINANCIERA</p>
+            <p>DEPARTAMENTO DE ACTIVO FIJO</p>
+
+            <h2>
+              ACTA DE TRANSFERENCIA DE ACTIVOS FIJOS
+            </h2>
+
+            <b>N.º DE TRANSFERENCIA: {numero}</b>
+          </div>
+
+          <div className="rt-meta">
+            Fecha de emisión:<br />
+            {new Date().toLocaleDateString('es-BO')}
+          </div>
+
         </header>
 
-        <h2 style={{
-          textAlign: 'center',
-          fontSize: '16px',
-          margin: '25px 0',
-          color: 'black'
-        }}>
-          ACTA DE TRANSFERENCIA DE ACTIVOS FIJOS
-        </h2>
-
-        <div style={{
-          border: '1px solid black',
-          padding: '15px',
-          lineHeight: 1.8
-        }}>
+        <div className="rt-resumen">
           <div>
-            <strong>Número de transferencia: </strong>
-            {t.codTransf}
+            <b>Fecha de transferencia:</b> {fecha(t.fechaTransf)}
           </div>
-
           <div>
-            <strong>Fecha de traslado: </strong>
-            {t.fechaTransf}
-          </div>
-
-          <div>
-            <strong>Estado: </strong>
-            {t.estado === 'C' ? 'Completado' : t.estado}
-          </div>
-
-          <div>
-            <strong>Oficina de origen: </strong>
-            {oficina(t.codOfiRem)}
-          </div>
-
-          <div>
-            <strong>Responsable anterior: </strong>
-            {responsable(t.codAsigOr)}
-          </div>
-
-          <div>
-            <strong>Oficina de destino: </strong>
-            {oficina(t.codOfiDest)}
-          </div>
-
-          <div>
-            <strong>Nuevo responsable: </strong>
-            {responsable(t.codAsigDe)}
+            <b>Estado:</b> {
+              t.estado === 'C' ? 'COMPLETADO' : t.estado
+            }
           </div>
         </div>
 
+        <div className="rt-origen-destino">
+          {bloque(
+            'DATOS DE ORIGEN',
+            t.codOfiRem,
+            t.codAsigOr,
+            origen
+          )}
+
+          {bloque(
+            'DATOS DE DESTINO',
+            t.codOfiDest,
+            t.codAsigDe,
+            destino
+          )}
+        </div>
+
+        <div className="rt-subtitulo">
+          DETALLE DE BIENES TRANSFERIDOS
+        </div>
+
         <table>
+          <colgroup>
+            <col style={{ width: '5%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: '10%' }} />
+            <col style={{ width: '43%' }} />
+            <col style={{ width: '7%' }} />
+            <col style={{ width: '16%' }} />
+          </colgroup>
+
           <thead>
             <tr>
               <th>N.º</th>
               <th>Código del activo</th>
-              <th>Descripción</th>
-              <th>Cantidad</th>
+              <th>Unidad</th>
+              <th>Descripción del bien</th>
+              <th>Cant.</th>
+              <th>Condición actual</th>
             </tr>
           </thead>
 
           <tbody>
-            {activos.map((d: any, i: number) => (
-              <tr key={d.id || i}>
-                <td>{i + 1}</td>
-                <td>{d.nroActivo?.codActivo}</td>
-                <td>{d.nroActivo?.descripcion}</td>
-                <td>{d.cantidad}</td>
-              </tr>
-            ))}
+            {activos.map((d: any, i: number) => {
+              const a = d.nroActivo || {};
+
+              const marcaModelo = [
+                a.codMarca?.desMarca,
+                a.codModelo?.desModelo
+              ].filter(Boolean).join(' / ');
+
+              return (
+                <tr key={d.id || i}>
+                  <td className="rt-centro">{i + 1}</td>
+
+                  <td>{a.codActivo || '-'}</td>
+
+                  <td className="rt-centro">
+                    {a.codUnidad?.desUnidad || '-'}
+                  </td>
+
+                  <td>
+                    <div>{a.descripcion || '-'}</div>
+
+                    {marcaModelo && (
+                      <div>
+                        <b>Marca / Modelo:</b> {marcaModelo}
+                      </div>
+                    )}
+
+                    {a.nroSerie && (
+                      <div>
+                        <b>Serie:</b> {a.nroSerie}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="rt-centro">
+                    {d.cantidad}
+                  </td>
+
+                  <td className="rt-centro">
+                    {a.codCond?.desCond || '-'}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
-        <p style={{ textAlign: 'right', marginTop: '15px' }}>
-          <strong>
-            Total de unidades: {
-              activos.reduce(
-                (total: number, d: any) =>
-                  total + Number(d.cantidad || 0), 0
-              )
-            }
-          </strong>
-        </p>
-
-        <div className="transferencia-firmas">
-          <div>
-            <strong>ENTREGUÉ CONFORME</strong>
-            <p>Responsable saliente</p>
-            <p>Firma y aclaración</p>
-          </div>
-
-          <div>
-            <strong>RECIBÍ CONFORME</strong>
-            <p>Nuevo responsable</p>
-            <p>Firma y aclaración</p>
-          </div>
-
-          <div>
-            <strong>VISTO BUENO</strong>
-            <p>Departamento de Activo Fijo</p>
-            <p>Firma y sello</p>
-          </div>
+        <div className="rt-total">
+          <span>N.º de activos: {activos.length}</span>
+          <span>Total de unidades: {total}</span>
         </div>
 
-        <footer style={{
-          borderTop: '1px solid black',
-          marginTop: '40px',
-          paddingTop: '10px',
-          fontSize: '10px'
-        }}>
-          Sistema Integrado de Gestión de Activos Fijos - UAGRM
-        </footer>
+        <section className="rt-observaciones">
+          <b>OBSERVACIONES:</b>
+          <div className="rt-linea" />
+          <div className="rt-linea" />
+        </section>
+
+        <section className="rt-cierre">
+
+          <div className="rt-conformidad">
+            Mediante la presente acta se deja constancia
+            de la entrega y recepción de los bienes
+            detallados, para su correspondiente registro
+            y custodia por parte del responsable de destino.
+          </div>
+
+          <div className="transferencia-firmas">
+
+            <div>
+              <strong>ENTREGUÉ CONFORME</strong>
+              <p>{origen.nombre}</p>
+              <p>Código: {origen.codigo}</p>
+              <p>Responsable saliente</p>
+            </div>
+
+            <div>
+              <strong>RECIBÍ CONFORME</strong>
+              <p>{destino.nombre}</p>
+              <p>Código: {destino.codigo}</p>
+              <p>Responsable entrante</p>
+            </div>
+
+            <div>
+              <strong>VISTO BUENO</strong>
+              <p>Departamento de Activo Fijo</p>
+              <p>Firma y sello</p>
+            </div>
+
+          </div>
+
+          <footer className="rt-pie">
+            Sistema Integrado de Gestión de Activos Fijos
+            — UAGRM
+          </footer>
+
+        </section>
 
       </div>
     </div>,
