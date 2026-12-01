@@ -70,7 +70,7 @@ export default function Revaluos() {
 
   // Apollo operations
   const { data, loading, error, refetch } = useQuery(GET_REVALUOS);
-  const { data: cats } = useQuery(GET_CATALOGOS);
+  const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS);
 
   const [crearRevaluo] = useMutation(CREAR_REVALUO);
   const [editarRevaluo] = useMutation(EDITAR_REVALUO);
@@ -181,7 +181,7 @@ export default function Revaluos() {
       setShowModal(false);
       setFormRevaluo({ tipoReval: '1', documento: '', fechaIni: '' });
       setSelectedFile(null);
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -201,7 +201,7 @@ export default function Revaluos() {
         }
       });
       alert('✅ Comprobante subido y actualizado correctamente.');
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -216,7 +216,7 @@ export default function Revaluos() {
           codReval: parseInt(String(codReval))
         }
       });
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -234,7 +234,7 @@ export default function Revaluos() {
           estado: 'C'
         }
       });
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -280,7 +280,7 @@ export default function Revaluos() {
       setAssetSearch('');
       setActivoSeleccionado(null);
       setDepCalculada(null);
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -297,7 +297,7 @@ export default function Revaluos() {
         }
       });
       alert('✅ Activo retirado del revalúo.');
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -348,7 +348,6 @@ export default function Revaluos() {
       }
     });
   }
-  pageActions.push({ label: 'Actualizar', icon: '↺', onClick: () => refetch() });
 
   return (
     <PageLayout

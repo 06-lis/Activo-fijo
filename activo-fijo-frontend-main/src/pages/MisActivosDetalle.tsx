@@ -72,7 +72,6 @@ export default function MisActivosDetalle() {
       title={`Activo ${activo.codActivo}`}
       subtitle="Detalle bajo tu custodia — Portal Mis Activos"
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
     >
       {/* Fotografía del bien */}

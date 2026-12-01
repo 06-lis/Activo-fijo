@@ -554,9 +554,7 @@ export default function Usuarios() {
       actions={
         puedeCrear ? [
           { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: () => setShowModal(true) },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ]
       }
     >

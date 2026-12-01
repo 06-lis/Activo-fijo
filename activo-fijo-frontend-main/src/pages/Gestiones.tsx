@@ -136,9 +136,7 @@ export default function Gestiones({ embedded }: { embedded?: boolean } = {}) {
       actions={
         puedeCrear ? [
           { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ]
       }
     >

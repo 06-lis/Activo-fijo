@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
@@ -519,13 +520,14 @@ export default function Vehiculos() {
   };
 
   useEffect(() => {
-    if (printTarget) {
-      const timer = setTimeout(() => {
-        window.print();
-        setPrintTarget(null);
-      }, 300);
-      return () => clearTimeout(timer);
-    }
+    if (!printTarget) return;
+    const finalizar = () => setPrintTarget(null);
+    window.addEventListener('afterprint', finalizar);
+    const timer = setTimeout(() => window.print(), 500);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', finalizar);
+    };
   }, [printTarget]);
 
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -533,88 +535,135 @@ export default function Vehiculos() {
   const vehiculosList = filteredVehiculos;
 
   return (
-    <PageLayout
-      title="Flota de Vehículos"
-      actions={[
-        ...(puedeCrear ? [{ label: 'Registrar Ficha', icon: '+', variant: 'primary' as const, onClick: handleCreateClick }] : []),
-        { label: 'Exportar CSV', icon: '↓', onClick: handleExportCSV },
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-      ]}
-      toolbar={
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: '100%', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-label)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>Búsqueda:</span>
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Buscar por placa, marca, modelo..."
-              value={busqueda}
-              onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
-              style={{ width: '220px' }}
-            />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-label)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>Tipo:</span>
-            <select
-              value={tipoFiltro}
-              onChange={e => setTipoFiltro(e.target.value)}
-              style={{
-                padding: '4px 6px',
-                border: '1px solid var(--border-dark)',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '0.8rem',
-                background: 'var(--bg-white)',
-                color: 'var(--text-primary)',
-                fontFamily: 'inherit'
-              }}
-            >
-              <option value="">Todos</option>
-              {uniqueTypes.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-label)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>Marca:</span>
-            <select
-              value={marcaFiltro}
-              onChange={e => setMarcaFiltro(e.target.value)}
-              style={{
-                padding: '4px 6px',
-                border: '1px solid var(--border-dark)',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '0.8rem',
-                background: 'var(--bg-white)',
-                color: 'var(--text-primary)',
-                fontFamily: 'inherit'
-              }}
-            >
-              <option value="">Todas</option>
-              {uniqueBrands.map(b => <option key={b} value={b}>{b}</option>)}
-            </select>
-          </div>
+     <PageLayout title="Flota de Vehículos">
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '12px',
+        padding: '12px',
+        background: '#f8fafc'
+      }}>
+        <input
+          type="text"
+          placeholder="Buscar por placa, marca, modelo..."
+          value={busqueda}
+          onChange={e => {
+            setBusqueda(e.target.value);
+            setPaginaActual(1);
+          }}
+          style={{
+            width: '350px',
+            maxWidth: '100%',
+            height: '40px',
+            padding: '0 12px',
+            fontSize: '14px',
+            border: '1px solid #94a9bf',
+            borderRadius: '4px',
+            boxSizing: 'border-box'
+          }}
+        />
+
+        <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+          <strong>TIPO:</strong>
+          <select
+            value={tipoFiltro}
+            onChange={e => {
+              setTipoFiltro(e.target.value);
+              setPaginaActual(1);
+            }}
+            style={{
+              height:'40px',
+              padding:'0 10px',
+              border:'1px solid #94a9bf',
+              borderRadius:'4px',
+              background:'#ffffff'
+            }}
+          >
+            <option value="">Todos</option>
+            {uniqueTypes.map(t => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
         </div>
-      }
-    >
+
+        <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+          <strong>MARCA:</strong>
+          <select
+            value={marcaFiltro}
+            onChange={e => {
+              setMarcaFiltro(e.target.value);
+              setPaginaActual(1);
+            }}
+            style={{
+              height:'40px',
+              padding:'0 10px',
+              border:'1px solid #94a9bf',
+              borderRadius:'4px',
+              background:'#ffffff'
+            }}
+          >
+            <option value="">Todas</option>
+            {uniqueBrands.map(b => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
+        </div>
+
+        <div style={{
+          marginLeft:'auto',
+          display:'flex',
+          alignItems:'center',
+          flexWrap:'wrap',
+          gap:'10px'
+        }}>
+          {puedeCrear && (
+            <button
+              onClick={handleCreateClick}
+              style={{
+                height:'40px',
+                padding:'0 18px',
+                background:'#1a3c6e',
+                color:'#ffffff',
+                border:'1px solid #1a3c6e',
+                borderRadius:'4px',
+                fontSize:'13px',
+                fontWeight:700,
+                cursor:'pointer',
+                whiteSpace:'nowrap'
+              }}
+            >
+              + Registrar ficha
+            </button>
+          )}
+
+          <button
+            onClick={handleExportCSV}
+            style={{
+              height:'40px',
+              padding:'0 18px',
+              background:'#ffffff',
+              color:'#1a3c6e',
+              border:'1px solid #94a9bf',
+              borderRadius:'4px',
+              fontSize:'13px',
+              fontWeight:700,
+              cursor:'pointer',
+              whiteSpace:'nowrap'
+            }}
+          >
+            ↓ Exportar CSV
+          </button>
+        </div>
+      </div>
       {/* CSS overrides for print layout */}
       <style>{`
+        #vehiculo-print-root { display: none; }
         @media print {
-          body {
-            background: white !important;
-            color: black !important;
-          }
-          .navbar, .btn, .no-print, .filters-panel, .vehiculos-page > *:not(.print-container) {
-            display: none !important;
-          }
-          .print-container {
-            display: block !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            background: white !important;
-          }
-        }
-        .print-container {
-          display: none;
+          body:has(#vehiculo-print-root) > *:not(#vehiculo-print-root) { display: none !important; }
+          html, body { background: white !important; height: auto !important; overflow: visible !important; }
+          #vehiculo-print-root { display: block !important; position: static !important; width: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; color: black !important; }
+          #vehiculo-print-root * { visibility: visible !important; }
         }
       `}</style>
 
@@ -1221,10 +1270,11 @@ export default function Vehiculos() {
       )}
 
       {/* HIDDEN PRINT COMPONENT */}
-      {printTarget && (
-        <div className="print-container">
+      {printTarget && createPortal(
+        <div id="vehiculo-print-root" className="print-container">
           <PrintableSheet vehicle={printTarget} />
-        </div>
+        </div>,
+        document.body
       )}
     </PageLayout>
   );

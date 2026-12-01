@@ -363,9 +363,7 @@ export default function Roles() {
         puedeGestionarRoles ? [
           { label: 'Nuevo Rol', icon: '+', variant: 'primary' as const, onClick: () => { setEditRolObj(null); setRolName(''); setRolDesc(''); setShowRolModal(true); } },
           { label: 'Nuevo Permiso', icon: '+', onClick: () => { setEditPermObj(null); setPermName(''); setShowPermModal(true); } },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ]
       }
     >

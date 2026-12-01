@@ -452,7 +452,6 @@ export default function Dashboard() {
         actions={[
           { label: 'Exportar Excel', icon: '↓', variant: 'primary', onClick: handleExportExcel, disabled: !data, show: hasAnyReport },
           { label: 'Exportar Reporte (PDF)', icon: '↓', variant: 'primary', onClick: handlePrint },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() }
         ]}
       >
         {!hasAnyReport ? (

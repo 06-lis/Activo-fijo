@@ -123,6 +123,8 @@ const OficinFila = ({ oficina, onEliminar }: { oficina: any; onEliminar: (id: nu
   const { user } = useAuth();
   const puedeEliminar = user?.esAdmin || user?.permisos.includes('eliminar_ubicacion');
 
+  const [expandido, setExpandido] = useState(false);
+  const tieneHijos = Boolean(oficina.children?.length);
   const sangria = ((oficina.nivel || 1) - 1) * 28;
   const prefijos = ['', '├─ ', '└── '];
   const prefijo = prefijos[Math.min((oficina.nivel || 1) - 1, 2)];
@@ -133,7 +135,11 @@ const OficinFila = ({ oficina, onEliminar }: { oficina: any; onEliminar: (id: nu
         <td>
           <div style={{ paddingLeft: sangria, fontWeight: oficina.nivel === 1 ? 700 : 400, color: oficina.nivel === 1 ? '#1a3c6e' : oficina.nivel === 2 ? '#2d6a4f' : '#333' }}>
             <span style={{ color: '#bbb', marginRight: 4 }}>{prefijo}</span>
-            {oficina.desDpto}
+            {tieneHijos ? (
+              <button type="button" aria-expanded={expandido} onClick={() => setExpandido(v => !v)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: 'inherit', textAlign: 'left' }}>
+                {expandido ? '\u25BC' : '\u25B6'} {oficina.desDpto}
+              </button>
+            ) : oficina.desDpto}
           </div>
         </td>
         <td>{oficina.codDpto}</td>
@@ -147,7 +153,7 @@ const OficinFila = ({ oficina, onEliminar }: { oficina: any; onEliminar: (id: nu
           {puedeEliminar && <button className="btn btn-danger btn-sm" onClick={() => onEliminar(oficina.codOfic)}>Eliminar</button>}
         </td>
       </tr>
-      {oficina.children?.map((hijo: any) => (
+      {expandido && oficina.children?.map((hijo: any) => (
         <OficinFila key={hijo.codOfic} oficina={hijo} onEliminar={onEliminar} />
       ))}
     </>
@@ -155,6 +161,10 @@ const OficinFila = ({ oficina, onEliminar }: { oficina: any; onEliminar: (id: nu
 };
 
 export default function Oficinas() {
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroNivel, setFiltroNivel] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(30);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A' });
 
@@ -191,7 +201,16 @@ export default function Oficinas() {
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_ubicacion');
 
-  const tree = data ? buildTree(data.todasOficinas) : [];
+  const oficinas = data?.todasOficinas || [];
+  const normalizar = (v: any) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const consulta = normalizar(busqueda.trim());
+  const arbol = buildTree(oficinas);
+  const aplanar = (nodos: any[]): any[] => nodos.flatMap(n => [n, ...aplanar(n.children || [])]);
+  const todas = aplanar(arbol);
+  const filtradas = todas.filter(o => (filtroNivel === 0 || Number(o.nivel) === filtroNivel) && (normalizar(o.desDpto).includes(consulta) || normalizar(o.codDpto).includes(consulta)));
+  const totalPaginas = Math.max(1, Math.ceil(filtradas.length / porPagina));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const tree = filtradas.slice((paginaActual - 1) * porPagina, paginaActual * porPagina).map(o => ({ ...o, children: filtroNivel === 0 || consulta ? [] : o.children }));
 
   if (loading) return <div className="loading">Cargando oficinas...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -204,24 +223,103 @@ export default function Oficinas() {
   };
 
   return (
-    <PageLayout
-      title="Oficinas / Unidades"
-      actions={
-        puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: () => { setForm({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A' }); setShowModal(true); } },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ]
-      }
+<PageLayout title="Oficinas / Unidades">
+
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '10px',
+    padding: '12px',
+    background: '#f8fafc',
+    borderBottom: '1px solid #cbd5e1'
+  }}>
+    <input
+      type="text"
+      value={busqueda}
+      onChange={e => {
+        setBusqueda(e.target.value);
+        setPagina(1);
+      }}
+      placeholder="Buscar oficina por nombre o código..."
+      style={{
+        flex: '1 1 260px',
+        minWidth: 0,
+        padding: '10px 12px',
+        border: '1px solid #cbd5e1',
+        borderRadius: '5px'
+      }}
+    />
+
+    <button
+      className="btn btn-secondary"
+      onClick={() => {
+        setBusqueda('');
+        setFiltroNivel(0);
+        setPagina(1);
+      }}
     >
+      Limpiar
+    </button>
+
+    <span style={{
+      color: '#64748b',
+      fontSize: '0.8rem'
+    }}>
+      {filtradas.length} de {oficinas.length} oficinas
+    </span>
+
+    {puedeCrear && (
+      <button
+        className="btn btn-primary"
+        onClick={() => {
+          setForm({
+            codDpto: '',
+            desDpto: '',
+            codPadre: '',
+            nivel: '1',
+            aB: 'A'
+          });
+          setShowModal(true);
+        }}
+      >
+        + Nuevo
+      </button>
+    )}
+  </div>
 
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-        <span className="badge badge-info">Nivel 1 — Campus / Institución</span>
-        <span className="badge badge-success">Nivel 2 — Edificio / Facultad</span>
-        <span className="badge badge-secondary">Nivel 3 — Unidad / Departamento</span>
-      </div>
+<div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+  {[
+    { nivel: 1, clase: 'badge-info', nombre: 'Nivel 1 — Campus / Institución' },
+    { nivel: 2, clase: 'badge-success', nombre: 'Nivel 2 — Edificio / Facultad' },
+    { nivel: 3, clase: 'badge-secondary', nombre: 'Nivel 3 — Unidad / Departamento' }
+  ].map(n => (
+    <button
+      key={n.nivel}
+      type="button"
+      className={`badge ${n.clase}`}
+      aria-pressed={filtroNivel === n.nivel}
+      onClick={() => {
+        setFiltroNivel(filtroNivel === n.nivel ? 0 : n.nivel);
+        setPagina(1);
+      }}
+      style={{
+        cursor: 'pointer',
+        outline: filtroNivel === n.nivel
+          ? '2px solid #1a3c6e'
+          : 'none',
+        outlineOffset: '2px',
+        padding: '5px 10px',
+        fontSize: '0.75rem',
+        borderRadius: '2px',
+        minHeight: '26px'
+      }}
+    >
+      {n.nombre}
+    </button>
+  ))}
+</div>
 
       <div className="table-container">
         <table>
@@ -239,6 +337,96 @@ export default function Oficinas() {
             {tree.map((o: any) => <OficinFila key={o.codOfic} oficina={o} onEliminar={handleEliminar} />)}
           </tbody>
         </table>
+      </div>
+
+      {/* Paginacion de oficinas */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '12px',
+        padding: '12px',
+        background: '#f8fafc',
+        borderTop: '1px solid #cbd5e1'
+      }}>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px'
+        }}>
+          <span>
+            Página {paginaActual} de {totalPaginas}
+          </span>
+
+          <select
+            value={porPagina}
+            onChange={e => {
+              setPorPagina(Number(e.target.value));
+              setPagina(1);
+            }}
+          >
+            <option value={30}>30 registros</option>
+            <option value={50}>50 registros</option>
+          </select>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '5px'
+        }}>
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === 1}
+            onClick={() => setPagina(paginaActual - 1)}
+          >
+            Anterior
+          </button>
+
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1)
+            .filter(n => Math.abs(n - paginaActual) <= 2)
+            .map(n => (
+              <button
+                key={n}
+                className={n === paginaActual
+                  ? 'btn btn-primary'
+                  : 'btn btn-secondary'}
+                onClick={() => setPagina(n)}
+              >
+                {n}
+              </button>
+            ))}
+
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === totalPaginas}
+            onClick={() => setPagina(paginaActual + 1)}
+          >
+            Siguiente
+          </button>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          <span>Ir a:</span>
+
+          <select
+            value={paginaActual}
+            onChange={e => setPagina(Number(e.target.value))}
+          >
+            {Array.from({ length: totalPaginas }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                Página {i + 1}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {showModal && (

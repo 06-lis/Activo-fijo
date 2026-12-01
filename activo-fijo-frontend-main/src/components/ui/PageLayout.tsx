@@ -48,14 +48,18 @@ export default function PageLayout({
           marginBottom: '1rem',
           borderBottom: '2px solid #e2e8f0',
         }}>
-          <div>
-            <span style={{ fontSize: '1rem', fontWeight: 800, color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              {title}
-            </span>
-            {subtitle && (
-              <span style={{ fontSize: '0.75rem', color: '#64748b', marginLeft: '0.75rem' }}>
-                {subtitle}
-              </span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+            {!title && toolbar ? toolbar : (
+              <>
+                <span style={{ fontSize: '1rem', fontWeight: 800, color: '#1a3c6e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  {title}
+                </span>
+                {subtitle && (
+                  <span style={{ fontSize: '0.75rem', color: '#64748b', marginLeft: '0.75rem' }}>
+                    {subtitle}
+                  </span>
+                )}
+              </>
             )}
           </div>
 
@@ -91,7 +95,7 @@ export default function PageLayout({
           )}
         </div>
 
-        {toolbar && (
+        {title && toolbar && (
           <div className="table-toolbar" style={{ marginBottom: '1rem' }}>
             {toolbar}
           </div>
@@ -123,19 +127,6 @@ export default function PageLayout({
       </div>
 
       {/* ── Toolbar opcional (filtros, búsqueda) ────────── */}
-      {toolbar && (
-        <div className="table-toolbar">
-          {toolbar}
-        </div>
-      )}
-
-      {/* ── Cuerpo: contenido + panel acciones ──────────── */}
-      <div className="page-body">
-        {/* Contenido principal */}
-        <div className="page-content">
-          {children}
-        </div>
-
         {/* Panel de acciones lateral (si hay acciones visibles) */}
         {actions.some(a => a.show !== false) && (
           <div className="action-panel">
@@ -155,6 +146,19 @@ export default function PageLayout({
             ))}
           </div>
         )}
+      {toolbar && (
+        <div className="table-toolbar">
+          {toolbar}
+        </div>
+      )}
+
+      {/* ── Cuerpo: contenido + panel acciones ──────────── */}
+      <div className="page-body">
+        {/* Contenido principal */}
+        <div className="page-content">
+          {children}
+        </div>
+
       </div>
 
       {/* ── Footer / Paginación / Nav bar ───────────────── */}

@@ -236,7 +236,6 @@ export default function Bajas() {
         });
       }
     }
-    list.push({ label: 'Actualizar', icon: '↺', onClick: () => refetch() });
     return list;
   }, [activeTab, puedeCrearBaja, puedeCrearMotivo, refetch]);
 

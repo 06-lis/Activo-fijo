@@ -72,6 +72,9 @@ const VACIO_PROV = { nombre: '', direccion: '', telefono: '', ruc: '', ciudad: '
 const VACIO_CONT = { nombre: '', tipoDocid: 'C', doctoIdn: '', doctoIdl: '', telefono: '' };
 
 export default function Proveedores() {
+  const [busqueda, setBusqueda] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const porPagina = 20;
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_proveedor');
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_proveedor');
@@ -79,21 +82,21 @@ export default function Proveedores() {
 
   const [showProvModal, setShowProvModal] = useState(false);
   const [showContModal, setShowContModal] = useState(false);
-  
+
   const [editandoProv, setEditandoProv] = useState<any>(null);
   const [editandoCont, setEditandoCont] = useState<any>(null);
-  
+
   const [provForm, setProvForm] = useState<any>(VACIO_PROV);
   const [contForm, setContForm] = useState<any>(VACIO_CONT);
-  
+
   const [expandedProvId, setExpandedProvId] = useState<number | null>(null);
 
   const { data, loading, error, refetch } = useQuery(GET_PROVEDORES);
-  
+
   const [crearProv] = useMutation(CREAR_PROV);
   const [editarProv] = useMutation(EDITAR_PROV);
   const [eliminarProv] = useMutation(ELIMINAR_PROV);
-  
+
   const [crearContacto] = useMutation(CREAR_CONTACTO);
   const [editarContacto] = useMutation(EDITAR_CONTACTO);
 
@@ -143,7 +146,7 @@ export default function Proveedores() {
         await crearProv({ variables: provForm });
       }
       setShowProvModal(false);
-      refetch();
+      await refetch();
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -152,7 +155,7 @@ export default function Proveedores() {
     if (!contForm.doctoIdn.trim()) { alert('El número de documento es obligatorio'); return; }
     if (!contForm.doctoIdl.trim()) { alert('El lugar / extensión es obligatorio'); return; }
     if (!contForm.telefono.trim()) { alert('El teléfono del contacto es obligatorio'); return; }
-    
+
     try {
       if (editandoCont) {
         await editarContacto({
@@ -178,7 +181,7 @@ export default function Proveedores() {
         });
       }
       setShowContModal(false);
-      refetch();
+      await refetch();
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -190,20 +193,72 @@ export default function Proveedores() {
     }
   };
 
+  const proveedores = data?.todosProvedores || [];
+  const normalizar = (v: any) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const filtrados = proveedores.filter((p: any) => [p.codProv, p.nombre, p.ruc, p.telefono, p.ciudad].some(v => normalizar(v).includes(normalizar(busqueda.trim())))).sort((a: any, b: any) => Number(a.codProv) - Number(b.codProv));
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const proveedoresPagina = filtrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
+
   if (error) return <div className="error">Error: {error.message}</div>;
 
   return (
-    <PageLayout
-      title="Proveedores y Contactos"
-      actions={
-        puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevoProv },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ]
-      }
-    >
+        <PageLayout title="Proveedores y Contactos">
+
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '10px',
+        padding: '12px',
+        background: '#f8fafc',
+        borderBottom: '1px solid #cbd5e1'
+      }}>
+        <input
+          type="text"
+          value={busqueda}
+          onChange={e => {
+            setBusqueda(e.target.value);
+            setPagina(1);
+            setExpandedProvId(null);
+          }}
+          placeholder="Buscar por nombre, NIT, teléfono, ciudad o código..."
+          style={{
+            flex: '1 1 260px',
+            minWidth: 0,
+            padding: '10px 12px',
+            border: '1px solid #cbd5e1',
+            borderRadius: '5px'
+          }}
+        />
+
+        <button
+          className="btn btn-secondary"
+          onClick={() => {
+            setBusqueda('');
+            setPagina(1);
+            setExpandedProvId(null);
+          }}
+        >
+          Limpiar
+        </button>
+
+        <span style={{
+          color: '#64748b',
+          fontSize: '0.8rem'
+        }}>
+          {filtrados.length} de {proveedores.length} proveedores
+        </span>
+
+        {puedeCrear && (
+          <button
+            className="btn btn-primary"
+            onClick={abrirNuevoProv}
+          >
+            + Nuevo
+          </button>
+        )}
+      </div>
 
       <div className="table-container">
         <table>
@@ -233,15 +288,15 @@ export default function Proveedores() {
                   <td><div className="h-8 bg-gray-200 rounded w-28"></div></td>
                 </tr>
               ))
-            ) : data?.todosProvedores?.length === 0 ? (
-              <tr><td colSpan={8} className="empty">No hay proveedores registrados</td></tr>
+            ) : filtrados.length === 0 ? (
+              <tr><td colSpan={8} className="empty">{busqueda.trim() ? 'No se encontraron proveedores' : 'No hay proveedores registrados'}</td></tr>
             ) : (
-              data?.todosProvedores?.map((p: any) => {
+              proveedoresPagina.map((p: any) => {
                 const isExpanded = expandedProvId === p.codProv;
                 const contactCount = p.inContactoSet?.length || 0;
                 return (
                   <React.Fragment key={p.codProv}>
-                    <tr 
+                    <tr
                       onClick={() => toggleExpand(p.codProv)}
                       style={{ cursor: 'pointer', background: isExpanded ? '#f8fafc' : 'white' }}
                     >
@@ -256,7 +311,7 @@ export default function Proveedores() {
                         {p.direccion || '-'}
                       </td>
                       <td>
-                        <button 
+                        <button
                           className="btn btn-secondary btn-sm"
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', border: '1px solid #cbd5e1' }}
                           onClick={(e) => { e.stopPropagation(); toggleExpand(p.codProv); }}
@@ -268,18 +323,18 @@ export default function Proveedores() {
                         <div className="btn-group">
                           {puedeEditar && <button className="btn btn-warning btn-sm" onClick={(e) => abrirEditarProv(p, e)}>Editar</button>}
                           {puedeEliminar && (
-                            <button 
-                              className="btn btn-danger btn-sm" 
-                              onClick={async (e) => { 
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={async (e) => {
                                 e.stopPropagation();
-                                if (window.confirm('¿Está seguro de eliminar este proveedor? Tenga en cuenta que no debe tener contactos asociados.')) { 
+                                if (window.confirm('¿Está seguro de eliminar este proveedor? Tenga en cuenta que no debe tener contactos asociados.')) {
                                   try {
-                                    await eliminarProv({ variables: { codProv: Number(p.codProv) } }); 
-                                    refetch(); 
+                                    await eliminarProv({ variables: { codProv: Number(p.codProv) } });
+                                    await refetch();
                                   } catch (err: any) {
                                     alert('Error al eliminar: ' + err.message);
                                   }
-                                } 
+                                }
                               }}
                             >
                               Eliminar
@@ -298,8 +353,8 @@ export default function Proveedores() {
                               👤 Personas de Contacto de: {p.nombre}
                             </h4>
                             {puedeCrear && (
-                              <button 
-                                className="btn btn-primary btn-sm" 
+                              <button
+                                className="btn btn-primary btn-sm"
                                 onClick={() => abrirNuevoCont(p.codProv)}
                               >
                                 + Agregar Contacto
@@ -335,9 +390,9 @@ export default function Proveedores() {
                                     <td style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}>{c.telefono}</td>
                                     <td style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', textAlign: 'right' }}>
                                       {puedeEditar && (
-                                        <button 
-                                          className="btn btn-warning btn-sm" 
-                                          style={{ padding: '2px 8px', fontSize: '0.75rem' }} 
+                                        <button
+                                          className="btn btn-warning btn-sm"
+                                          style={{ padding: '2px 8px', fontSize: '0.75rem' }}
                                           onClick={() => abrirEditarCont(c)}
                                         >
                                           Editar
@@ -359,7 +414,87 @@ export default function Proveedores() {
           </tbody>
         </table>
       </div>
+      {/* Paginacion de proveedores */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px',
+        padding: '14px',
+        background: '#f8fafc',
+        borderTop: '1px solid #cbd5e1'
+      }}>
+        <span style={{ color: '#1a3c6e', fontWeight: 600 }}>
+          Página {paginaActual} de {totalPaginas}
+        </span>
 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === 1}
+            onClick={() => {
+              setPagina(paginaActual - 1);
+              setExpandedProvId(null);
+            }}
+          >
+            Anterior
+          </button>
+
+          <span style={{
+            background: '#1a3c6e',
+            color: '#ffffff',
+            padding: '8px 14px',
+            borderRadius: '5px'
+          }}>
+            {paginaActual}
+          </span>
+
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === totalPaginas}
+            onClick={() => {
+              setPagina(paginaActual + 1);
+              setExpandedProvId(null);
+            }}
+          >
+            Siguiente
+          </button>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          <span>Ir a:</span>
+          <select
+            value={paginaActual}
+            onChange={e => {
+              setPagina(Number(e.target.value));
+              setExpandedProvId(null);
+            }}
+            style={{
+              padding: '8px 12px',
+              border: '1px solid #cbd5e1',
+              borderRadius: '4px'
+            }}
+          >
+            {Array.from(
+              { length: totalPaginas },
+              (_, i) => i + 1
+            ).map(n => (
+              <option key={n} value={n}>
+                Página {n}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       {/* ==================== MODAL: PROVEEDOR ==================== */}
       {showProvModal && (
         <div className="modal-overlay">
@@ -368,11 +503,11 @@ export default function Proveedores() {
             <div className="form-grid">
               <div className="form-group form-group-full">
                 <label>Nombre *</label>
-                <input 
+                <input
                   type="text"
                   maxLength={45}
-                  value={provForm.nombre} 
-                  onChange={e => setProvForm({ ...provForm, nombre: e.target.value })} 
+                  value={provForm.nombre}
+                  onChange={e => setProvForm({ ...provForm, nombre: e.target.value })}
                 />
               </div>
               <div className="form-group">
@@ -380,20 +515,20 @@ export default function Proveedores() {
                   RUC / NIT
                   <span className="text-blue-500 cursor-help ml-1" title="Número de Registro Único de Contribuyentes o Número de Identificación Tributaria del proveedor.">🛈</span>
                 </label>
-                <input 
+                <input
                   type="text"
                   maxLength={12}
-                  value={provForm.ruc} 
-                  onChange={e => setProvForm({ ...provForm, ruc: e.target.value })} 
+                  value={provForm.ruc}
+                  onChange={e => setProvForm({ ...provForm, ruc: e.target.value })}
                 />
               </div>
               <div className="form-group">
                 <label>Teléfono</label>
-                <input 
+                <input
                   type="text"
                   maxLength={12}
-                  value={provForm.telefono} 
-                  onChange={e => setProvForm({ ...provForm, telefono: e.target.value })} 
+                  value={provForm.telefono}
+                  onChange={e => setProvForm({ ...provForm, telefono: e.target.value })}
                 />
               </div>
               <div className="form-group">
@@ -401,20 +536,20 @@ export default function Proveedores() {
                   Ciudad
                   <span className="text-blue-500 cursor-help ml-1" title="Ciudad base o departamento de la sucursal del proveedor.">🛈</span>
                 </label>
-                <input 
+                <input
                   type="text"
                   maxLength={25}
-                  value={provForm.ciudad} 
-                  onChange={e => setProvForm({ ...provForm, ciudad: e.target.value })} 
+                  value={provForm.ciudad}
+                  onChange={e => setProvForm({ ...provForm, ciudad: e.target.value })}
                 />
               </div>
               <div className="form-group form-group-full">
                 <label>Dirección</label>
-                <input 
+                <input
                   type="text"
                   maxLength={40}
-                  value={provForm.direccion} 
-                  onChange={e => setProvForm({ ...provForm, direccion: e.target.value })} 
+                  value={provForm.direccion}
+                  onChange={e => setProvForm({ ...provForm, direccion: e.target.value })}
                 />
               </div>
             </div>
@@ -434,18 +569,18 @@ export default function Proveedores() {
             <div className="form-grid">
               <div className="form-group form-group-full">
                 <label>Nombre del Contacto *</label>
-                <input 
-                  type="text" 
-                  maxLength={45} 
+                <input
+                  type="text"
+                  maxLength={45}
                   placeholder="Ej. Juan Pérez"
-                  value={contForm.nombre} 
-                  onChange={e => setContForm({ ...contForm, nombre: e.target.value })} 
+                  value={contForm.nombre}
+                  onChange={e => setContForm({ ...contForm, nombre: e.target.value })}
                 />
               </div>
               <div className="form-group">
                 <label>Tipo Documento *</label>
-                <select 
-                  value={contForm.tipoDocid} 
+                <select
+                  value={contForm.tipoDocid}
                   onChange={e => setContForm({ ...contForm, tipoDocid: e.target.value })}
                   style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                 >
@@ -457,12 +592,12 @@ export default function Proveedores() {
               </div>
               <div className="form-group">
                 <label>Nro. Documento *</label>
-                <input 
-                  type="text" 
-                  maxLength={12} 
+                <input
+                  type="text"
+                  maxLength={12}
                   placeholder="Ej. 6543210"
-                  value={contForm.doctoIdn} 
-                  onChange={e => setContForm({ ...contForm, doctoIdn: e.target.value })} 
+                  value={contForm.doctoIdn}
+                  onChange={e => setContForm({ ...contForm, doctoIdn: e.target.value })}
                 />
               </div>
               <div className="form-group">
@@ -470,22 +605,22 @@ export default function Proveedores() {
                   Lugar / Extensión *
                   <span className="text-blue-500 cursor-help ml-1" title="Lugar de expedición del documento de identidad (ej: LP, SC, CB).">🛈</span>
                 </label>
-                <input 
-                  type="text" 
-                  maxLength={3} 
+                <input
+                  type="text"
+                  maxLength={3}
                   placeholder="Ej. LP, CB, SC"
-                  value={contForm.doctoIdl} 
-                  onChange={e => setContForm({ ...contForm, doctoIdl: e.target.value })} 
+                  value={contForm.doctoIdl}
+                  onChange={e => setContForm({ ...contForm, doctoIdl: e.target.value })}
                 />
               </div>
               <div className="form-group">
                 <label>Teléfono del Contacto *</label>
-                <input 
-                  type="text" 
-                  maxLength={12} 
+                <input
+                  type="text"
+                  maxLength={12}
                   placeholder="Ej. 76543210"
-                  value={contForm.telefono} 
-                  onChange={e => setContForm({ ...contForm, telefono: e.target.value })} 
+                  value={contForm.telefono}
+                  onChange={e => setContForm({ ...contForm, telefono: e.target.value })}
                 />
               </div>
             </div>

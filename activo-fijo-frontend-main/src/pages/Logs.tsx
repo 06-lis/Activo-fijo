@@ -29,23 +29,14 @@ export default function Logs() {
   };
 
   // Queries executed conditionally using skip
-  const { data: dataActivos, loading: loadingActivos, refetch: refetchActivos } = useQuery(GET_LOGS_ACTIVOS_PAGINADOS, { variables, skip: activeTab !== 'activos' });
-  const { data: dataIngresos, loading: loadingIngresos, refetch: refetchIngresos } = useQuery(GET_LOGS_INGRESOS_PAGINADOS, { variables, skip: activeTab !== 'ingresos' });
-  const { data: dataAsignados, loading: loadingAsignados, refetch: refetchAsignados } = useQuery(GET_LOGS_ASIGNADOS_PAGINADOS, { variables, skip: activeTab !== 'asignaciones' });
-  const { data: dataDetAsig, loading: loadingDetAsig, refetch: refetchDetAsig } = useQuery(GET_LOGS_DET_ASIG_PAGINADOS, { variables, skip: activeTab !== 'det_asignaciones' });
-  const { data: dataOficina, loading: loadingOficina, refetch: refetchOficina } = useQuery(GET_LOGS_OFICINA_PAGINADOS, { variables, skip: activeTab !== 'oficinas' });
-  const { data: dataDetReval, loading: loadingDetReval, refetch: refetchDetReval } = useQuery(GET_LOGS_DET_REVAL_PAGINADOS, { variables, skip: activeTab !== 'revaluos' });
-  const { data: dataBajaAct, loading: loadingBajaAct, refetch: refetchBajaAct } = useQuery(GET_LOGS_BAJA_ACT_PAGINADOS, { variables, skip: activeTab !== 'bajas' });
+  const { data: dataActivos, loading: loadingActivos } = useQuery(GET_LOGS_ACTIVOS_PAGINADOS, { variables, skip: activeTab !== 'activos' });
+  const { data: dataIngresos, loading: loadingIngresos } = useQuery(GET_LOGS_INGRESOS_PAGINADOS, { variables, skip: activeTab !== 'ingresos' });
+  const { data: dataAsignados, loading: loadingAsignados } = useQuery(GET_LOGS_ASIGNADOS_PAGINADOS, { variables, skip: activeTab !== 'asignaciones' });
+  const { data: dataDetAsig, loading: loadingDetAsig } = useQuery(GET_LOGS_DET_ASIG_PAGINADOS, { variables, skip: activeTab !== 'det_asignaciones' });
+  const { data: dataOficina, loading: loadingOficina } = useQuery(GET_LOGS_OFICINA_PAGINADOS, { variables, skip: activeTab !== 'oficinas' });
+  const { data: dataDetReval, loading: loadingDetReval } = useQuery(GET_LOGS_DET_REVAL_PAGINADOS, { variables, skip: activeTab !== 'revaluos' });
+  const { data: dataBajaAct, loading: loadingBajaAct } = useQuery(GET_LOGS_BAJA_ACT_PAGINADOS, { variables, skip: activeTab !== 'bajas' });
 
-  const handleRefresh = () => {
-    if (activeTab === 'activos' && refetchActivos) refetchActivos();
-    if (activeTab === 'ingresos' && refetchIngresos) refetchIngresos();
-    if (activeTab === 'asignaciones' && refetchAsignados) refetchAsignados();
-    if (activeTab === 'det_asignaciones' && refetchDetAsig) refetchDetAsig();
-    if (activeTab === 'oficinas' && refetchOficina) refetchOficina();
-    if (activeTab === 'revaluos' && refetchDetReval) refetchDetReval();
-    if (activeTab === 'bajas' && refetchBajaAct) refetchBajaAct();
-  };
 
   // Get active dataset, total count, and loading state
   const { currentList, totalCount, loading } = useMemo(() => {
@@ -154,7 +145,6 @@ export default function Logs() {
       title="Bitácora de Transacciones"
       subtitle="Historial y auditoría de los movimientos registrados en las tablas del sistema."
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: handleRefresh },
       ]}
     >
 

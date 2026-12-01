@@ -749,12 +749,6 @@ export default function Activos() {
       onClick: () => { refetchCats(); setForm(FORM_VACIO); setGrupoSelDes(''); setGrupoSearch(''); setModalError(''); setShowModal(true); },
       show: true,
     },
-    {
-      label: 'Actualizar',
-      icon: '↻',
-      onClick: () => refetch(),
-      show: true,
-    },
   ];
 
   return (
