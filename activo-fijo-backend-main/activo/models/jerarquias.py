@@ -51,6 +51,8 @@ class in_oficina(models.Model):
     cod_activ = models.CharField(max_length=8)
     nivel = models.SmallIntegerField()
     cod_gest = models.IntegerField()
+    latitud = models.FloatField(null=True, blank=True)
+    longitud = models.FloatField(null=True, blank=True)
     a_b = models.CharField(max_length=1)
 
     class Meta:

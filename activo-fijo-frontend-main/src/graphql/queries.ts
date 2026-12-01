@@ -142,11 +142,15 @@ export const GET_OFICINAS = gql`
       codDpto
       desDpto
       nivel
+      latitud
+      longitud
       aB
       codPadre {
         codOfic
         desDpto
         codDpto
+        latitud
+        longitud
         codPadre {
           codOfic
           desDpto

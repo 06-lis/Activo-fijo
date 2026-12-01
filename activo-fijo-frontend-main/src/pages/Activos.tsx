@@ -724,7 +724,7 @@ export default function Activos() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -1153,8 +1153,28 @@ export default function Activos() {
           </div>
 
           <div className="form-group form-group-full">
-            <label>Descripción *</label>
-            <input name="descripcion" value={form.descripcion} onChange={handleChange} placeholder="Descripción del activo" style={modalError && !form.descripcion ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+              <label style={{ margin: 0 }}>Descripción *</label>
+              <span
+                style={{
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  width: '15px', height: '15px', borderRadius: '50%',
+                  background: '#e2e8f0', color: '#475569', fontSize: '0.68rem',
+                  fontWeight: 'bold', cursor: 'help'
+                }}
+                title="Incluya aquí las características o especificaciones técnicas del bien (ej: material, color, capacidad, procesador, etc.)."
+              >
+                ?
+              </span>
+            </div>
+            <textarea
+              name="descripcion"
+              rows={2}
+              value={form.descripcion}
+              onChange={handleChange}
+              placeholder="Descripción del activo (material, color, capacidad, etc.)"
+              style={modalError && !form.descripcion ? { borderColor: '#ef4444', borderWidth: '1.5px', resize: 'vertical' } : { resize: 'vertical' }}
+            />
           </div>
 
           <div className="form-grid">

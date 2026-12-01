@@ -532,12 +532,18 @@ class CrearOficina(graphene.Mutation):
         tipo_act  = graphene.Int()
         cod_activ = graphene.String()
         cod_gest  = graphene.Int(required=True)
+        latitud   = graphene.Float()
+        longitud  = graphene.Float()
     oficina = graphene.Field(InOficinaType)
-    def mutate(root, info, cod_dpto, des_dpto, cod_gest, cod_padre=None, tipo_act=1, cod_activ=''):
+    def mutate(root, info, cod_dpto, des_dpto, cod_gest, cod_padre=None, tipo_act=1, cod_activ='', latitud=None, longitud=None):
+        cod_dpto = cod_dpto.strip()
+        if in_oficina.objects.filter(cod_dpto__iexact=cod_dpto).exists():
+            raise Exception(f"El código de oficina '{cod_dpto}' ya existe. Ingrese un código distinto.")
         nivel_calculado = validar_y_calcular_nivel(cod_dpto, cod_padre, in_oficina)
         obj = in_oficina.objects.create(
             cod_dpto=cod_dpto, des_dpto=des_dpto, cod_padre_id=cod_padre,
-            tipo_act=tipo_act, cod_activ=cod_activ, nivel=nivel_calculado, cod_gest=cod_gest, a_b='A'
+            tipo_act=tipo_act, cod_activ=cod_activ, nivel=nivel_calculado, cod_gest=cod_gest,
+            latitud=latitud, longitud=longitud, a_b='A'
         )
         registrar_log_oficina(obj, 'I', info)
         return CrearOficina(oficina=obj)
@@ -550,16 +556,22 @@ class EditarOficina(graphene.Mutation):
         cod_padre = graphene.Int()
         tipo_act  = graphene.Int()
         cod_activ = graphene.String()
+        latitud   = graphene.Float()
+        longitud  = graphene.Float()
+        a_b       = graphene.String()
     oficina = graphene.Field(InOficinaType)
     def mutate(root, info, cod_ofic, cod_dpto=None, des_dpto=None, cod_padre=None,
-               tipo_act=None, cod_activ=None):
+               tipo_act=None, cod_activ=None, latitud=None, longitud=None, a_b=None):
         obj = in_oficina.objects.get(pk=cod_ofic)
         
         if cod_dpto is not None or cod_padre is not None:
-            final_codigo = cod_dpto if cod_dpto is not None else obj.cod_dpto
+            final_codigo = (cod_dpto if cod_dpto is not None else obj.cod_dpto).strip()
             final_padre_id = cod_padre if cod_padre is not None else obj.cod_padre_id
             
-            if cod_dpto is not None and cod_dpto != obj.cod_dpto:
+            if in_oficina.objects.filter(cod_dpto__iexact=final_codigo).exclude(pk=cod_ofic).exists():
+                raise Exception(f"El código de oficina '{final_codigo}' ya existe en otra oficina.")
+
+            if final_codigo != obj.cod_dpto:
                 if obj.hijos.filter(a_b='A').exists():
                     raise Exception("No se puede modificar el código de una oficina que tiene suboficinas activas dependientes.")
             
@@ -571,6 +583,9 @@ class EditarOficina(graphene.Mutation):
         if des_dpto  is not None: obj.des_dpto = des_dpto
         if tipo_act  is not None: obj.tipo_act = tipo_act
         if cod_activ is not None: obj.cod_activ = cod_activ
+        if latitud   is not None: obj.latitud = latitud
+        if longitud  is not None: obj.longitud = longitud
+        if a_b       is not None: obj.a_b = a_b
         obj.save()
         registrar_log_oficina(obj, 'U', info)
         return EditarOficina(oficina=obj)
