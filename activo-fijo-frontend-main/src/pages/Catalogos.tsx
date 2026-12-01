@@ -5,14 +5,12 @@ import Condiciones from './Condiciones';
 import Estados from './Estados';
 import Tipos from './Tipos';
 import Gestiones from './Gestiones';
-import Funciones from './Funciones';
 
 const CATALOGOS_ITEMS = [
   { id: 'condiciones', label: 'Condición Física', component: <Condiciones embedded={true} /> },
   { id: 'estados',     label: 'Estado Operativo', component: <Estados embedded={true} /> },
   { id: 'tipos',       label: 'Tipos de Activo',  component: <Tipos embedded={true} /> },
   { id: 'gestiones',   label: 'Gestiones Fiscales', component: <Gestiones embedded={true} /> },
-  { id: 'funciones',   label: 'Funciones Adm.',   component: <Funciones embedded={true} /> },
 ];
 
 export default function Catalogos() {
@@ -29,6 +27,7 @@ export default function Catalogos() {
         {CATALOGOS_ITEMS.map(item => (
           <button
             key={item.id}
+            style={{ flex: 1, textAlign: 'center' }}
             onClick={() => setSearchParams({ cat: item.id })}
             className={`tab-btn ${current.id === item.id ? 'active' : ''}`}
           >

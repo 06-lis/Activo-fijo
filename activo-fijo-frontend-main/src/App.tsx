@@ -29,7 +29,6 @@ import Usuarios from './pages/Usuarios';
 import Roles from './pages/Roles';
 import Tipos from './pages/Tipos';
 import Materiales from './pages/Materiales';
-import Funciones from './pages/Funciones';
 import Estados from './pages/Estados';
 import Adquisiciones from './pages/Adquisiciones';
 import Atributos from './pages/Atributos';
@@ -202,7 +201,6 @@ function AppInner() {
             <Route path="/roles"         element={<ProtectedRoute element={<Roles />} requiredPermission="gestionar_roles" />} />
             <Route path="/tipos"         element={<ProtectedRoute element={<Tipos />} requiredPermission="ver_tipos" />} />
             <Route path="/materiales"    element={<ProtectedRoute element={<Materiales />} requiredPermission="ver_materiales" />} />
-            <Route path="/funciones"     element={<ProtectedRoute element={<Funciones />} requiredPermission="ver_funciones" />} />
             <Route path="/estados"       element={<ProtectedRoute element={<Estados />} requiredPermission="ver_estado_activo" />} />
             <Route path="/adquisiciones" element={<ProtectedRoute element={<Adquisiciones />} requiredPermission="ver_ordenes" />} />
             <Route path="/depreciaciones"element={<ProtectedRoute element={<Depreciaciones />} requiredPermission="ver_depreciaciones" />} />

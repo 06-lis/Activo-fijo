@@ -603,7 +603,6 @@ export default function Adquisiciones() {
       }
     });
   }
-  pageActions.push({ label: 'Actualizar', icon: '↺', onClick: () => refetch() });
 
   return (
     <PageLayout

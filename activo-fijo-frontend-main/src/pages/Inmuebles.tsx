@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
@@ -74,13 +75,14 @@ export default function Inmuebles() {
   };
 
   useEffect(() => {
-    if (printTarget) {
-      const timer = setTimeout(() => {
-        window.print();
-        setPrintTarget(null);
-      }, 300);
-      return () => clearTimeout(timer);
-    }
+    if (!printTarget) return;
+    const finalizar = () => setPrintTarget(null);
+    window.addEventListener('afterprint', finalizar);
+    const timer = setTimeout(() => window.print(), 500);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('afterprint', finalizar);
+    };
   }, [printTarget]);
 
   const { data, loading, error, refetch } = useQuery(GET_INMUEBLES, {
@@ -153,7 +155,7 @@ export default function Inmuebles() {
       });
       alert('Ficha de inmueble guardada correctamente');
       setForm(null);
-      refetch();
+      await Promise.all([refetch(), refetchActivos()]);
     } catch (err: any) {
       alert('Error al guardar: ' + err.message);
     } finally {
@@ -164,30 +166,56 @@ export default function Inmuebles() {
   if (error) return <div className="error">Error: {error.message}</div>;
 
   return (
-    <PageLayout
-      title="Ficha de Inmuebles e Inspección Técnica (I.T.E.)"
-      actions={[
-        ...(puedeEditar ? [{ label: 'Nueva ficha', icon: '+', onClick: abrirNueva }] : []),
-        {
-          label: 'Actualizar',
-          icon: '↺',
-          onClick: () => {
-            refetch();
-            refetchActivos();
-          }
-        },
-      ]}
-      toolbar={
+    <PageLayout title="Ficha de Inmuebles e Inspección Técnica (I.T.E.)">
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px',
+        padding: '12px',
+        background: '#f8fafc'
+      }}>
         <input
           type="text"
           className="search-input"
           value={busqueda}
           onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por código, descripción, UV, manzana, lote o código catastral..."
-          style={{ maxWidth: '420px' }}
+          style={{
+           width: '600px',
+maxWidth: '100%',
+flex: '0 1 600px',
+            height: '40px',
+            padding: '0 12px',
+            fontSize: '14px',
+            border: '1px solid #94a9bf',
+            borderRadius: '4px',
+            boxSizing: 'border-box'
+          }}
         />
-      }
-    >
+
+        {puedeEditar && (
+<button
+  onClick={abrirNueva}
+  style={{
+    height: '40px',
+    padding: '0 18px',
+    background: '#1a3c6e',
+    color: '#ffffff',
+    border: '1px solid #1a3c6e',
+    borderRadius: '4px',
+    fontSize: '13px',
+    fontWeight: 700,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    flexShrink: 0
+  }}
+>
+  + Nueva ficha
+</button>
+        )}
+      </div>
       <div className="table-container" style={{ overflowX: 'auto' }}>
         {loading && !data ? (
           <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>Cargando fichas...</div>
@@ -396,10 +424,11 @@ export default function Inmuebles() {
       )}
 
       {/* CONTENEDOR OCULTO PARA IMPRESIÓN */}
-      {printTarget && (
-        <div className="print-container">
+      {printTarget && createPortal(
+        <div id="inmueble-print-root" className="print-container"><style>{`#inmueble-print-root { display: none; } @media print { body:has(#inmueble-print-root) > *:not(#inmueble-print-root) { display: none !important; } html, body { background: white !important; height: auto !important; overflow: visible !important; } #inmueble-print-root { display: block !important; position: static !important; width: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; color: black !important; } #inmueble-print-root * { visibility: visible !important; } }`}</style>
           <PrintableInmuebleSheet inmueble={printTarget} />
-        </div>
+        </div>,
+        document.body
       )}
     </PageLayout>
   );

@@ -198,7 +198,6 @@ export default function GestionarIncidencias() {
       title="Gestión de Incidencias"
       subtitle="Atención de reportes de fallas, daños y mantenimiento de activos"
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         {
           label: 'Reportar Nueva Incidencia',
           icon: '+',

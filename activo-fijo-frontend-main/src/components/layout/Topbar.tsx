@@ -36,9 +36,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/unidades':               'Unidades de Medida',
   '/gestiones':              'Gestiones Fiscales',
   '/partes':                 'Partes / Componentes',
+  '/atributos':              'Atributos Técnicos',
   '/tipos':                  'Tipos de Activo',
   '/materiales':             'Tipos de Material',
-  '/funciones':              'Funciones Administrativas',
 };
 
 const PAGE_DESCRIPTIONS: Record<string, string> = {

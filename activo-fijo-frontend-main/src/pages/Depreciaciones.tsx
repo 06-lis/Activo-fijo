@@ -84,7 +84,6 @@ export default function Depreciaciones() {
     <PageLayout
       title="Módulo de Depreciaciones de Activos Fijos"
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
     >
 

@@ -194,7 +194,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
       setShowAtribModal(false);
       setAtribDes('');
       setEditAtribObj(null);
-      refetchAtribs();
+      await Promise.all([refetchAtribs(), refetchGroups()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -209,7 +209,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
       if (selectedAtrib && selectedAtrib.codAtrib === codAtrib) {
         setSelectedAtrib(null);
       }
-      refetchAtribs();
+      await Promise.all([refetchAtribs(), refetchGroups()]);
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -275,7 +275,6 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
           variant: 'primary' as const,
           onClick: () => { setEditAtribObj(null); setAtribDes(''); setShowAtribModal(true); }
         }] : []),
-        { label: 'Actualizar', icon: '↺', onClick: () => { refetchGroups(); if (selectedGrupoId) refetchAtribs(); if (selectedAtrib) refetchOptions(); } },
       ]}
     >
 

@@ -231,16 +231,6 @@ export default function CertificadoLiberacion() {
       subtitle="Solvencia patrimonial y liberación de custodia — UAGRM"
       actions={[
         {
-          label: 'Actualizar',
-          icon: '↺',
-          onClick: () => {
-            refetchBase();
-            refetchAsig();
-            refetchCerts();
-            if (empleadoSel) refetchSolvencia();
-          },
-        },
-        {
           label: 'Imprimir Certificado',
           icon: '🖨',
           variant: 'primary',

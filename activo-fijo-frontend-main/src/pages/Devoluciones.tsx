@@ -222,15 +222,6 @@ export default function Devoluciones() {
       title="Devolución de Activos"
       subtitle="Recepción de bienes y descargo de responsabilidad"
       actions={[
-        {
-          label: 'Actualizar',
-          icon: '↺',
-          onClick: () => {
-            refetchBase();
-            refetchAsig();
-            if (empleadoSel) refetchSolvencia();
-          },
-        },
       ]}
     >
       {/* Paso 1: Búsqueda predictiva de Funcionario */}

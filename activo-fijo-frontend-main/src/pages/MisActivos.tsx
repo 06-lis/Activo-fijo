@@ -50,7 +50,6 @@ export default function MisActivos() {
       title="Mis Activos"
       subtitle={`Activos bajo tu custodia · ${user?.email}`}
       actions={[
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ...(puedeReportar ? [{ label: 'Reportar Incidencia', icon: '⚠', variant: 'primary' as const, onClick: () => {} }] : []),
       ]}
     >

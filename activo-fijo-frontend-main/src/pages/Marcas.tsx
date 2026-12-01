@@ -17,6 +17,10 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
   const puedeEliminarMarca = user?.esAdmin || user?.permisos.includes('eliminar_marca');
   const puedeCrearModelo = user?.esAdmin || user?.permisos.includes('crear_modelo');
 
+
+  const [pestana, setPestana] = useState<'marcas' | 'modelos'>('marcas');
+  const [busquedaMarca, setBusquedaMarca] = useState('');
+  const [busquedaModelo, setBusquedaModelo] = useState('');
   const [showMarcaModal, setShowMarcaModal] = useState(false);
   const [showModeloModal, setShowModeloModal] = useState(false);
   const [editandoMarca, setEditandoMarca] = useState<any>(null);
@@ -37,66 +41,194 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
       } else {
         await crearMarca({ variables: { desMarca: formMarca.desMarca } });
       }
-      setShowMarcaModal(false); setEditandoMarca(null); setFormMarca({ desMarca: '' }); refetchMarcas();
+      setShowMarcaModal(false); setEditandoMarca(null); setFormMarca({ desMarca: '' }); await Promise.all([refetchMarcas(), refetchModelos()]);
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
   const handleModelo = async () => {
     try {
       await crearModelo({ variables: { codMarca: parseInt(formModelo.codMarca), desModelo: formModelo.desModelo } });
-      setShowModeloModal(false); setFormModelo({ codMarca: '', desModelo: '' }); refetchModelos();
+      setShowModeloModal(false); setFormModelo({ codMarca: '', desModelo: '' }); await Promise.all([refetchMarcas(), refetchModelos()]);
     } catch (e: any) { alert('Error: ' + e.message); }
   };
+
+  const normalizar = (v: any) => String(v ?? '').toLowerCase().trim();
+  const marcasFiltradas = (marcasData?.todasMarcas || []).filter((m: any) => [m.codMarca, m.desMarca].some(v => normalizar(v).includes(normalizar(busquedaMarca))));
+  const modelosFiltrados = (modelosData?.todosModelos || []).filter((m: any) => [m.codModelo, m.desModelo, m.codMarca?.desMarca].some(v => normalizar(v).includes(normalizar(busquedaModelo))));
 
   if (loading) return <div className="loading">Cargando...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
 
   return (
-    <PageLayout embedded={embedded}
-      title="Marcas y Modelos"
-      actions={[
-        ...(puedeCrearMarca ? [{ label: 'Nueva Marca', icon: '+', variant: 'primary' as const, onClick: () => { setEditandoMarca(null); setFormMarca({ desMarca: '' }); setShowMarcaModal(true); } }] : []),
-        ...(puedeCrearModelo ? [{ label: 'Nuevo Modelo', icon: '+', onClick: () => setShowModeloModal(true) }] : []),
-        { label: 'Actualizar', icon: '↺', onClick: () => { refetchMarcas(); refetchModelos(); } },
-      ]}
-    >
+    <PageLayout embedded={embedded} title="Marcas y Modelos">
 
+      <div className="tabs" style={{ marginBottom: '16px' }}>
+        <button
+          onClick={() => setPestana('marcas')}
+          className={`tab-btn ${pestana === 'marcas' ? 'active' : ''}`}
+        >
+          Marcas
+        </button>
 
-      <h3 style={{ margin: '0 0 0.75rem', color: '#555', fontSize: '1rem' }}>Marcas</h3>
-      <div className="table-container" style={{ marginBottom: '2rem' }}>
-        <table>
-          <thead><tr><th>Nro.</th><th>Marca</th><th>Acciones</th></tr></thead>
-          <tbody>
-            {marcasData?.todasMarcas?.length === 0 && <tr><td colSpan={3} className="empty">No hay marcas</td></tr>}
-            {marcasData?.todasMarcas?.map((m: any) => (
-              <tr key={m.codMarca}>
-                <td><strong>#{m.codMarca}</strong></td>
-                <td>{m.desMarca}</td>
-                <td>
-                  <div className="btn-group">
-                    {puedeEditarMarca && <button className="btn btn-warning btn-sm" onClick={() => { setEditandoMarca(m); setFormMarca({ desMarca: m.desMarca }); setShowMarcaModal(true); }}>Editar</button>}
-{puedeEliminarMarca && <button className="btn btn-danger btn-sm" onClick={async () => { if (window.confirm('¿Eliminar?')) { try { await eliminarMarca({ variables: { codMarca: Number(m.codMarca) } }); refetchMarcas(); } catch(e:any) { alert(e.message); } } }}>Eliminar</button>}
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <button
+          onClick={() => setPestana('modelos')}
+          className={`tab-btn ${pestana === 'modelos' ? 'active' : ''}`}
+        >
+          Modelos
+        </button>
       </div>
 
-      <h3 style={{ margin: '0 0 0.75rem', color: '#555', fontSize: '1rem' }}>Modelos</h3>
-      <div className="table-container">
-        <table>
-          <thead><tr><th>Nro.</th><th>Modelo</th><th>Marca</th></tr></thead>
-          <tbody>
-            {modelosData?.todosModelos?.length === 0 && <tr><td colSpan={3} className="empty">No hay modelos</td></tr>}
-            {modelosData?.todosModelos?.map((m: any) => (
-              <tr key={m.codModelo}><td><strong>#{m.codModelo}</strong></td><td>{m.desModelo}</td><td>{m.codMarca?.desMarca}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {pestana === 'marcas' && (
+        <PageLayout
+          embedded={true}
+          title=""
+          toolbar={
+            <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
+              <input
+                style={{width:'400px',maxWidth:'100%',height:'40px',padding:'0 12px',fontSize:'14px',border:'1px solid #94a9bf',borderRadius:'4px',boxSizing:'border-box'}}
+                placeholder="Buscar marca por nombre o código..."
+                value={busquedaMarca}
+                onChange={e => setBusquedaMarca(e.target.value)}
+              />
+              <button className="btn btn-secondary" onClick={() => setBusquedaMarca('')}>Limpiar</button>
+              <span>{marcasFiltradas.length} de {marcasData?.todasMarcas?.length || 0} registros</span>
+            </div>
+          }
+          actions={puedeCrearMarca ? [{
+            label: 'Nueva Marca',
+            icon: '+',
+            variant: 'primary' as const,
+            onClick: () => {
+              setEditandoMarca(null);
+              setFormMarca({ desMarca: '' });
+              setShowMarcaModal(true);
+            }
+          }] : []}
+        >
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nro.</th>
+                  <th>Marca</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {marcasFiltradas.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="empty">
+                      No hay marcas
+                    </td>
+                  </tr>
+                )}
 
+                {marcasFiltradas.map((m: any) => (
+                  <tr key={m.codMarca}>
+                    <td><strong>#{m.codMarca}</strong></td>
+                    <td>{m.desMarca}</td>
+                    <td>
+                      <div className="btn-group">
+                        {puedeEditarMarca && (
+                          <button
+                            className="btn btn-warning btn-sm"
+                            onClick={() => {
+                              setEditandoMarca(m);
+                              setFormMarca({ desMarca: m.desMarca });
+                              setShowMarcaModal(true);
+                            }}
+                          >
+                            Editar
+                          </button>
+                        )}
+
+                        {puedeEliminarMarca && (
+                          <button
+                            className="btn btn-danger btn-sm"
+                            onClick={async () => {
+                              if (window.confirm('¿Eliminar?')) {
+                                try {
+                                  await eliminarMarca({
+                                    variables: {
+                                      codMarca: Number(m.codMarca)
+                                    }
+                                  });
+                                  await Promise.all([
+                                    refetchMarcas(),
+                                    refetchModelos()
+                                  ]);
+                                } catch (e: any) {
+                                  alert(e.message);
+                                }
+                              }
+                            }}
+                          >
+                            Eliminar
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </PageLayout>
+      )}
+
+      {pestana === 'modelos' && (
+        <PageLayout
+          embedded={true}
+          title=""
+          toolbar={
+            <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
+              <input
+                style={{width:'400px',maxWidth:'100%',height:'40px',padding:'0 12px',fontSize:'14px',border:'1px solid #94a9bf',borderRadius:'4px',boxSizing:'border-box'}}
+                placeholder="Buscar modelo, código o marca..."
+                value={busquedaModelo}
+                onChange={e => setBusquedaModelo(e.target.value)}
+              />
+              <button className="btn btn-secondary" onClick={() => setBusquedaModelo('')}>Limpiar</button>
+              <span>{modelosFiltrados.length} de {modelosData?.todosModelos?.length || 0} registros</span>
+            </div>
+          }
+          actions={puedeCrearModelo ? [{
+            label: 'Nuevo Modelo',
+            icon: '+',
+            variant: 'primary' as const,
+            onClick: () => setShowModeloModal(true)
+          }] : []}
+        >
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nro.</th>
+                  <th>Modelo</th>
+                  <th>Marca</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelosFiltrados.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="empty">
+                      No hay modelos
+                    </td>
+                  </tr>
+                )}
+
+                {modelosFiltrados.map((m: any) => (
+                  <tr key={m.codModelo}>
+                    <td><strong>#{m.codModelo}</strong></td>
+                    <td>{m.desModelo}</td>
+                    <td>{m.codMarca?.desMarca}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </PageLayout>
+      )}
       {showMarcaModal && (
         <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>

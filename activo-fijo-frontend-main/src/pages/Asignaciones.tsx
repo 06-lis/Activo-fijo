@@ -577,8 +577,7 @@ const handleEditarTipoAsig = async () => {
       });
       setOficinaSearch('');
       setRespSearch('');
-      await refetchAsignacionesActivas();
-      refetch();
+      await Promise.all([refetchAsignacionesActivas(), refetch(), refetchCats()]);
       alert('Asignación creada correctamente.');
     } catch (e: any) {
       setGuardando(false);
@@ -598,8 +597,7 @@ const handleEditarTipoAsig = async () => {
           fechaFin: new Date().toISOString().split('T')[0]
         }
       });
-      await refetchAsignacionesActivas();
-      refetch();
+      await Promise.all([refetchAsignacionesActivas(), refetch(), refetchCats()]);
       alert('Asignación anulada.');
     } catch (e: any) {
       alert('Error al anular: ' + e.message);
@@ -649,7 +647,6 @@ const handleEditarTipoAsig = async () => {
           { label: 'Nueva Asignación', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
           { label: 'Tipos de Asignación', icon: '▤', onClick: () => { setTipoAsigEditando(null); setFormTipoAsig({ tipoAsig: '', des: '', abrev: '' }); setShowTiposModal(true); } }
         ] : []),
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
     >
       {/* Filtros */}

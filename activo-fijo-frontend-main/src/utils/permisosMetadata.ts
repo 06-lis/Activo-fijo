@@ -350,15 +350,6 @@ export const PERMISOS_METADATA: ModulePermissions[] = [
           { name: 'editar_material', type: 'editar', label: 'Editar' },
         ],
       },
-      {
-        id: 'funciones',
-        label: 'Funciones Adm.',
-        actions: [
-          { name: 'ver_funciones', type: 'ver', label: 'Ver' },
-          { name: 'crear_funcion', type: 'crear', label: 'Crear' },
-          { name: 'editar_funcion', type: 'editar', label: 'Editar' },
-        ],
-      },
     ],
   },
 ];

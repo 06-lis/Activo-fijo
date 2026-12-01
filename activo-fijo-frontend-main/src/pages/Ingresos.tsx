@@ -158,7 +158,7 @@ export default function Ingresos() {
   const [showDestDropdown, setShowDestDropdown] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_INGRESOS);
-  const { data: cats } = useQuery(GET_CATALOGOS);
+  const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS);
   const [crearIngreso] = useMutation(CREAR_INGRESO);
   const [editarIngreso] = useMutation(EDITAR_INGRESO);
 
@@ -239,7 +239,7 @@ export default function Ingresos() {
         }});
       }
       setShowModal(false);
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -316,7 +316,6 @@ export default function Ingresos() {
       title="Ingresos de Bienes"
       actions={[
         ...(puedeCrear ? [{ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo }] : []),
-        { label: 'Actualizar', icon: '\u21BA', onClick: () => refetch() },
       ]}
     >
 

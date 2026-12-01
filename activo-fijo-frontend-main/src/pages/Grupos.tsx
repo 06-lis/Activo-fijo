@@ -172,6 +172,10 @@ const GrupoFila = ({
 };
 
 export default function Grupos() {
+  const [busquedaGrupo, setBusquedaGrupo] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [filtroNivel, setFiltroNivel] = useState(0);
+  const [porPagina, setPorPagina] = useState(30);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({
@@ -268,7 +272,17 @@ export default function Grupos() {
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_grupo');
 
-  const tree = data ? buildTree(data.todosGrupos) : [];
+  const grupos = data?.todosGrupos || [];
+  const normalizar = (v: any) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const consulta = normalizar(busquedaGrupo.trim());
+  const filtrando = consulta.length > 0;
+  const familias = buildTree(grupos);
+  const aplanar = (lista: any[]): any[] => lista.flatMap(g => [g, ...aplanar(g.children || [])]);
+  const todos = aplanar(familias);
+  const gruposFiltrados = todos.filter((g: any) => (filtroNivel === 0 || Number(g.nivel) === filtroNivel) && (normalizar(g.desGrupo).includes(consulta) || normalizar(g.codHijo).includes(consulta)));
+  const totalPaginas = Math.max(1, Math.ceil(gruposFiltrados.length / porPagina));
+  const paginaActual = Math.min(Math.max(1, pagina), totalPaginas);
+  const tree = gruposFiltrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina).map(g => ({ ...g, children: [] }));
 
   if (loading) return <div className="loading">Cargando grupos...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -281,41 +295,80 @@ export default function Grupos() {
   };
 
   return (
-    <PageLayout
-      title="Grupos de Activos"
-      actions={
-        puedeCrear ? [
-          {
-            label: 'Nuevo',
-            icon: '+',
-            variant: 'primary' as const,
-            onClick: () => {
-              setEditId(null);
-              setForm({
-                codHijo: '',
-                desGrupo: '',
-                codPadre: '',
-                nivel: '1',
-                aB: 'A',
-                vidaUtilDefault: '',
-                codigoContable: '',
-              });
-              setShowModal(true);
-            }
-          },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ]
-      }
+<PageLayout title="Grupos de Activos">
+
+  {/* Buscador de grupos */}
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '10px',
+    padding: '12px',
+    background: '#f8fafc',
+    borderBottom: '1px solid #cbd5e1'
+  }}>
+    <input
+      type="text"
+      value={busquedaGrupo}
+      onChange={e => {
+        setBusquedaGrupo(e.target.value);
+        setPagina(1);
+      }}
+      placeholder="Buscar grupo por nombre o código..."
+      style={{
+        flex: '1 1 260px',
+        minWidth: 0,
+        padding: '10px 12px',
+        border: '1px solid #cbd5e1',
+        borderRadius: '5px'
+      }}
+    />
+
+    <button
+      className="btn btn-secondary"
+      onClick={() => {
+        setBusquedaGrupo('');
+        setFiltroNivel(0);
+        setPagina(1);
+      }}
     >
+      Limpiar
+    </button>
 
+    <span style={{
+      color: '#64748b',
+      fontSize: '0.8rem'
+    }}>
+      {gruposFiltrados.length} de {grupos.length} grupos
+    </span>
 
-      {/* Leyenda de niveles */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-        <span className="badge badge-info">Nivel 1 — Categoría principal</span>
-        <span className="badge badge-success">Nivel 2 — Subcategoría</span>
-        <span className="badge badge-secondary">Nivel 3 — Tipo específico</span>
+    {puedeCrear && (
+      <button
+        className="btn btn-primary"
+        onClick={() => {
+          setEditId(null);
+          setForm({
+            codHijo: '',
+            desGrupo: '',
+            codPadre: '',
+            nivel: '1',
+            aB: 'A',
+            vidaUtilDefault: '',
+            codigoContable: ''
+          });
+          setShowModal(true);
+        }}
+      >
+        + Nuevo
+      </button>
+    )}
+  </div>
+      <div style={{ display: 'flex', gap: '1rem', padding: '8px', flexWrap: 'wrap' }}>
+        {[{ nivel: 1, clase: 'badge-info', texto: 'NIVEL 1 - CATEGORIA PRINCIPAL' }, { nivel: 2, clase: 'badge-success', texto: 'NIVEL 2 - SUBCATEGORIA' }, { nivel: 3, clase: 'badge-secondary', texto: 'NIVEL 3 - TIPO ESPECIFICO' }].map(n => (
+          <button key={n.nivel} type="button" className={'badge ' + n.clase} onClick={() => { setFiltroNivel(filtroNivel === n.nivel ? 0 : n.nivel); setPagina(1); }} style={{ cursor: 'pointer', padding: '5px 10px', fontSize: '0.75rem', minHeight: '26px', borderRadius: '2px', outlineOffset: '2px', outline: filtroNivel === n.nivel ? '2px solid #1a3c6e' : 'none' }}>
+            {n.texto}
+          </button>
+        ))}
       </div>
 
       <div className="table-container">
@@ -332,12 +385,101 @@ export default function Grupos() {
             </tr>
           </thead>
           <tbody>
-            {tree.length === 0 && <tr><td colSpan={7} className="empty">No hay grupos registrados</td></tr>}
+            {tree.length === 0 && <tr><td colSpan={7} className="empty">{filtrando ? 'No se encontraron grupos con estos filtros' : 'No hay grupos registrados'}</td></tr>}
             {tree.map((g: any) => (
               <GrupoFila key={g.codGrupo} grupo={g} onEditar={handleEditar} onEliminar={handleEliminar} />
             ))}
           </tbody>
         </table>
+      </div>
+      {/* Paginacion de grupos */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '12px',
+        padding: '12px',
+        background: '#f8fafc',
+        borderTop: '1px solid #cbd5e1'
+      }}>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px'
+        }}>
+          <span>
+            Página {paginaActual} de {totalPaginas}
+          </span>
+
+          <select
+            value={porPagina}
+            onChange={e => {
+              setPorPagina(Number(e.target.value));
+              setPagina(1);
+            }}
+          >
+            <option value={30}>30 registros</option>
+            <option value={50}>50 registros</option>
+          </select>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '5px'
+        }}>
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === 1}
+            onClick={() => setPagina(paginaActual - 1)}
+          >
+            Anterior
+          </button>
+
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1)
+            .filter(n => Math.abs(n - paginaActual) <= 2)
+            .map(n => (
+              <button
+                key={n}
+                className={n === paginaActual
+                  ? 'btn btn-primary'
+                  : 'btn btn-secondary'}
+                onClick={() => setPagina(n)}
+              >
+                {n}
+              </button>
+            ))}
+
+          <button
+            className="btn btn-secondary"
+            disabled={paginaActual === totalPaginas}
+            onClick={() => setPagina(paginaActual + 1)}
+          >
+            Siguiente
+          </button>
+        </div>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          <span>Ir a:</span>
+
+          <select
+            value={paginaActual}
+            onChange={e => setPagina(Number(e.target.value))}
+          >
+            {Array.from({ length: totalPaginas }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                Página {i + 1}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {showModal && (

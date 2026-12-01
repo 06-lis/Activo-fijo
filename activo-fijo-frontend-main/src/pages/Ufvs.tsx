@@ -97,7 +97,6 @@ export default function Ufvs() {
   if (puedeCrear) {
     pageActions.push({ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: handleOpenAdd });
   }
-  pageActions.push({ label: 'Actualizar', icon: '↺', onClick: () => refetch() });
 
   return (
     <PageLayout
