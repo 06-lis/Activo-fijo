@@ -1,9 +1,9 @@
-import ReporteTransferencia from '../components/ReporteTransferencia';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import { agruparActivosPorRango } from '../utils/agruparActivos';
+import { filtrarResponsablesPorSede } from '../utils/sedeFiltro';
 
 const GET_TRANSFERENCIAS = gql`
   query GetTransferencias {
@@ -51,12 +51,6 @@ const GET_TRANSFERENCIAS = gql`
           nroActivo
           codActivo
           descripcion
-          nroSerie
-          codUnidad { desUnidad }
-          codMarca { desMarca }
-          codModelo { desModelo }
-          codCond { desCond }
-          codEstado { desEstado }
         }
       }
     }
@@ -160,6 +154,11 @@ const GET_CATS = gql`
         nombre
         apellido
         cargo
+        codOfic {
+          codOfic
+          codDpto
+          desDpto
+        }
       }
     }
   }
@@ -193,18 +192,6 @@ const CREAR_TRANSF = gql`
   }
 `;
 
-const CREAR_TRANSF_ATOMICAS = gql`
-  mutation CrearTransferenciasAtomicas($codOfiDest: Int!, $codResp: Int!, $fechaTransf: Date!, $activos: [Int!]!) {
-    crearTransferenciasAtomicas(codOfiDest: $codOfiDest, codResp: $codResp, fechaTransf: $fechaTransf, activos: $activos) {
-      transferencias {
-        codTransf
-        codAsigOr
-        estado
-      }
-    }
-  }
-`;
-
 const EDITAR_TRANSF = gql`
   mutation EditarTransferencia($codTransf: Int!, $estado: String!) {
     editarTransferencia(codTransf: $codTransf, estado: $estado) {
@@ -215,29 +202,7 @@ const EDITAR_TRANSF = gql`
     }
   }
 `;
-const EDITAR_TRANSF_PENDIENTE = gql`
-  mutation EditarTransferenciaPendiente(
-    $codTransf: Int!
-    $codOfiDest: Int!
-    $codResp: Int!
-    $fechaTransf: Date!
-    $activos: [Int!]!
-  ) {
-    editarTransferenciaPendiente(
-      codTransf: $codTransf
-      codOfiDest: $codOfiDest
-      codResp: $codResp
-      fechaTransf: $fechaTransf
-      activos: $activos
-    ) {
-      transferido {
-        codTransf
-        estado
-        fechaTransf
-      }
-    }
-  }
-`;
+
 const ANULAR_TRANSF = gql`
   mutation AnularTransferencia($codTransf: Int!) {
     anularTransferencia(codTransf: $codTransf) {
@@ -354,16 +319,6 @@ export default function Transferencias() {
   const puedeAutorizar = user?.esAdmin || user?.permisos.includes('autorizar_transferencia');
 
   const [showModal, setShowModal] = useState(false);
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
-  React.useEffect(() => {
-    const closeDropdown = () => setOpenDropdownId(null);
-    window.addEventListener('click', closeDropdown);
-    return () => window.removeEventListener('click', closeDropdown);
-  }, []);
-  const [reporteTransferencia, setReporteTransferencia] = useState<any>(null);
-  const [paginaTransferencias, setPaginaTransferencias] = useState(1);
-  const registrosPorPagina = 20;
   const [transfCreada, setTransfCreada] = useState<number | null>(null);
   const [form, setForm] = useState({
     codOfiDest: '',
@@ -373,6 +328,7 @@ export default function Transferencias() {
   
   // Selection states for new transfer active list
   const [selectedActivos, setSelectedActivos] = useState<any[]>([]);
+  const [cantidadTransf, setCantidadTransf] = useState<string>('1');
 
   // Autocomplete search states - Destino
   const [oficinaDestSearch, setOficinaDestSearch] = useState('');
@@ -384,32 +340,41 @@ export default function Transferencias() {
 
   // Asset autocomplete search states
   const [activoNewSearch, setActivoNewSearch] = useState('');
-  const [paginaActivos, setPaginaActivos] = useState(1);
-  const activosPorPagina = 20;
   const [showActivoNewDropdown, setShowActivoNewDropdown] = useState(false);
 
   const [activoExistSearch, setActivoExistSearch] = useState('');
   const [showActivoExistDropdown, setShowActivoExistDropdown] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_TRANSFERENCIAS);
-  const totalTransferencias = data?.todasTransferencias?.length || 0;
-  const totalPaginas = Math.max(1, Math.ceil(totalTransferencias / registrosPorPagina));
-  const paginaActual = Math.min(paginaTransferencias, totalPaginas);
-  const transferenciasVisibles = [...(data?.todasTransferencias || [])].sort((a: any, b: any) => Number(b.codTransf) - Number(a.codTransf)).slice((paginaActual - 1) * registrosPorPagina, paginaActual * registrosPorPagina);
-  const { data: cats, refetch: refetchCats } = useQuery(GET_CATS);
+  const { data: cats } = useQuery(GET_CATS);
   const [crearTransf] = useMutation(CREAR_TRANSF);
-  const [crearTransfAtomicas] = useMutation(CREAR_TRANSF_ATOMICAS);
   const [crearAsignacion] = useMutation(CREAR_ASIGNACION);
   const [editarTransf] = useMutation(EDITAR_TRANSF);
-  const [editarTransfPendiente] = useMutation(EDITAR_TRANSF_PENDIENTE);
-  const [transferenciaEditando, setTransferenciaEditando] = useState<any>(null);
   const [anularTransf] = useMutation(ANULAR_TRANSF);
   const [agregarActivo] = useMutation(AGREGAR_ACT_TRANSF);
+
+  const loteDisponible = React.useMemo<any[]>(() => {
+    if (selectedActivos.length === 0 || !cats?.todosActivos) return [];
+    const base = selectedActivos[0];
+    const baseDesc = (base.descripcion || '').trim().toLowerCase();
+    const baseOfic = getActivoOffice(base)?.codOfic ?? null;
+    const baseCust = getActivoCustodio(base, cats?.todosResponsables)?.codResp ?? null;
+
+    return cats.todosActivos
+      .filter((x: any) => {
+        const d = (x.descripcion || '').trim().toLowerCase();
+        const o = getActivoOffice(x)?.codOfic ?? null;
+        const c = getActivoCustodio(x, cats?.todosResponsables)?.codResp ?? null;
+        return d === baseDesc && o === baseOfic && c === baseCust;
+      })
+      .sort((a: any, b: any) => (a.codActivo || '').localeCompare(b.codActivo || ''));
+  }, [selectedActivos, cats?.todosActivos, cats?.todosResponsables]);
 
   // Add asset select handler for the new transfer form (1 activo o lote igual en el mismo origen)
   const handleSelectAssetForForm = (asset: any) => {
     if (asset) {
-      setSelectedActivos(prev => prev.some(a => String(a.nroActivo) === String(asset.nroActivo)) ? prev : [...prev, asset]);
+      setSelectedActivos([asset]);
+      setCantidadTransf('1');
     }
     setActivoNewSearch('');
     setShowActivoNewDropdown(false);
@@ -429,6 +394,7 @@ export default function Transferencias() {
 
   const handleRemoveAssetFromForm = (nroActivo: string) => {
     setSelectedActivos(selectedActivos.filter(a => String(a.nroActivo) !== String(nroActivo)));
+    setCantidadTransf('1');
   };
 
   const formatOfficeShortNivel3 = (o: any) => {
@@ -452,7 +418,7 @@ export default function Transferencias() {
 
   const handleSelectNuevoResp = (r: any) => {
     setSelectedNuevoResp(r);
-    setNuevoRespSearch(`${r.codResp} - ${r.codEmp.cargo || 'Sin cargo'}`);
+    setNuevoRespSearch(`${r.codEmp.nombre} ${r.codEmp.apellido}${r.codEmp.cargo ? ` (${r.codEmp.cargo})` : ''}`);
     setShowNuevoRespDropdown(false);
   };
 
@@ -491,7 +457,18 @@ export default function Transferencias() {
     });
   }, [cats?.todasOficinas, oficinaDestSearch]);
 
-  const filteredResponsables = cats?.todosResponsables?.filter((r: any) => {
+  const [mostrarTodosResp, setMostrarTodosResp] = useState(false);
+
+  const oficinaDestTransfObj = cats?.todasOficinas?.find(
+    (o: any) => String(o.codOfic) === String(form.codOfiDest)
+  );
+  const {
+    lista: respTransfPorSede,
+    filtradoPorSede: respTransfFiltradoPorSede,
+    sedeNombre: sedeTransfNombre,
+  } = filtrarResponsablesPorSede(cats?.todosResponsables || [], oficinaDestTransfObj, mostrarTodosResp);
+
+  const filteredResponsables = respTransfPorSede.filter((r: any) => {
     if (!r.codEmp) return false;
     const fullName = `${r.codEmp.nombre} ${r.codEmp.apellido}`.toLowerCase();
     const cargo = (r.codEmp.cargo || '').toLowerCase();
@@ -500,26 +477,9 @@ export default function Transferencias() {
     return fullName.includes(query)
       || cargo.includes(query)
       || String(r.codResp).includes(query);
-  }) || [];
+  });
 
   const filteredActivosNew = cats?.todosActivos?.filter((a: any) => {
-    if ((data?.todasTransferencias || []).some((t: any) => ['P','A'].includes(t.estado) && String(t.codTransf) !== String(transferenciaEditando?.codTransf) && (t.inDetTranfSet || []).some((d: any) => String(d.nroActivo?.nroActivo) === String(a.nroActivo)))) return false;
-        if (transferenciaEditando) {
-      const asignacion = a.inDetAsigSet?.find(
-        (det: any) => det.codAsig?.estado === 'A'
-      )?.codAsig;
-
-      if (
-        String(asignacion?.codAsig) !==
-        String(transferenciaEditando.codAsigOr)
-      ) return false;
-
-      if (
-        String(asignacion?.codOfic?.codOfic) !==
-        String(transferenciaEditando.codOfiRem?.codOfic)
-      ) return false;
-    }
-    if ((a.inDetAsigSet || []).filter((det: any) => det.codAsig?.estado === 'A').length !== 1) return false;
     if (selectedActivos.some(sel => String(sel.nroActivo) === String(a.nroActivo))) return false;
     const code = a.codActivo.toLowerCase();
     const desc = a.descripcion.toLowerCase();
@@ -527,12 +487,7 @@ export default function Transferencias() {
     return code.includes(query) || desc.includes(query);
   }) || [];
 
-  const totalPaginasActivos = Math.max(1, Math.ceil(filteredActivosNew.length / activosPorPagina));
-  const paginaActualActivos = Math.min(paginaActivos, totalPaginasActivos);
-  const activosVisibles = filteredActivosNew.slice((paginaActualActivos - 1) * activosPorPagina, paginaActualActivos * activosPorPagina);
-
   const filteredActivosExist = cats?.todosActivos?.filter((a: any) => {
-    if ((data?.todasTransferencias || []).some((t: any) => ['P','A'].includes(t.estado) && String(t.codTransf) !== String(transferenciaEditando?.codTransf) && (t.inDetTranfSet || []).some((d: any) => String(d.nroActivo?.nroActivo) === String(a.nroActivo)))) return false;
   const transferencia = data?.todasTransferencias?.find(
     (t: any) => String(t.codTransf) === String(transfCreada)
   );
@@ -562,7 +517,6 @@ export default function Transferencias() {
 
   // Abrir modal para transferencia NUEVA
   const handleNueva = () => {
-    setTransferenciaEditando(null);
     setTransfCreada(null);
     setNroActivoTransf('');
     setSelectedActivos([]);
@@ -577,50 +531,10 @@ export default function Transferencias() {
     });
     setShowModal(true);
   };
-  const handleEditar = (t: any) => {
-    if (t.estado !== 'P') return;
 
-    const asignacionDestino = cats?.todasAsignaciones?.find(
-      (a: any) => String(a.codAsig) === String(t.codAsigDe)
-    );
-
-    const responsable = cats?.todosResponsables?.find(
-      (r: any) =>
-        String(r.codResp) === String(asignacionDestino?.codResp)
-    );
-
-    const activosSeleccionados = (t.inDetTranfSet || []).map(
-      (det: any) =>
-        cats?.todosActivos?.find(
-          (a: any) =>
-            String(a.nroActivo) === String(det.nroActivo?.nroActivo)
-        ) || det.nroActivo
-    ).filter(Boolean);
-
-    handleNueva();
-
-    setTransferenciaEditando(t);
-    setSelectedActivos(activosSeleccionados);
-    setOficinaDestSearch(formatOfficeName(t.codOfiDest));
-    setSelectedNuevoResp(responsable || null);
-
-    setNuevoRespSearch(
-      responsable
-        ? `${responsable.codResp} - ${responsable.codEmp?.cargo || 'Sin cargo'}`
-        : ''
-    );
-
-    setForm({
-      codOfiDest: String(t.codOfiDest?.codOfic || ''),
-      fechaTransf: t.fechaTransf || ''
-    });
-
-    setPaginaActivos(1);
-    setShowModal(true);
-  };
   const handleCrear = async () => {
-    if (selectedActivos.length === 0) {
-      alert('Debe seleccionar al menos un activo para transferir.');
+    if (selectedActivos.length !== 1) {
+      alert('Debe seleccionar exactamente 1 activo para transferir.');
       return;
     }
     if (!form.codOfiDest) {
@@ -641,51 +555,102 @@ export default function Transferencias() {
       return;
     }
 
-    const activosATransferir = selectedActivos;
-        if (transferenciaEditando) {
-      try {
-        await editarTransfPendiente({
-          variables: {
-            codTransf: Number(transferenciaEditando.codTransf),
-            codOfiDest: Number(form.codOfiDest),
-            codResp: Number(selectedNuevoResp.codResp),
-            fechaTransf: form.fechaTransf,
-            activos: selectedActivos.map(
-              (a: any) => Number(a.nroActivo)
-            )
-          },
-          refetchQueries: [GET_TRANSFERENCIAS, GET_CATS],
-          awaitRefetchQueries: true
-        });
-
-        setShowModal(false);
-        setTransferenciaEditando(null);
-        alert('Transferencia actualizada correctamente.');
-
-      } catch (error: any) {
-        alert(error.message);
+    const qtyParsed = parseInt(String(cantidadTransf), 10);
+    if (loteDisponible.length > 1) {
+      if (isNaN(qtyParsed) || qtyParsed < 1) {
+        alert('Debe ingresar una cantidad válida (mínimo 1).');
+        return;
       }
+      if (qtyParsed > loteDisponible.length) {
+        alert(`Cantidad no disponible. Solo hay ${loteDisponible.length} unidad(es) disponible(s) en este origen.`);
+        return;
+      }
+    }
+    const qty = loteDisponible.length > 0 ? Math.max(1, qtyParsed || 1) : 1;
+    const activosATransferir = loteDisponible.length > 0 ? loteDisponible.slice(0, qty) : selectedActivos;
 
+    // Resolve source office, origin custodian, and active assignment for each selected asset
+    const assetsWithOffice = activosATransferir.map((asset: any) => {
+      const office = getActivoOffice(asset);
+      const activeAsig = asset.inDetAsigSet?.find((det: any) => det.codAsig?.estado === 'A')?.codAsig;
+      const custodio = getActivoCustodio(asset, cats?.todosResponsables);
+      return { asset, office, activeAsig, custodio };
+    });
+
+    // Verify all selected assets have a derived source office
+    const missingOffice = assetsWithOffice.find((x: any) => !x.office);
+    if (missingOffice) {
+      alert(`No se pudo determinar la oficina origen del activo ${missingOffice.asset.codActivo}.`);
       return;
     }
 
+    // Group assets by origin (office + active assignment / origin custodian)
+    // If assets come from different offices or custodians, they each get their own legal transfer!
+    const groups: Record<string, { office: any; activeAsig: any; custodio: any; assets: any[] }> = {};
+    assetsWithOffice.forEach((x: any) => {
+      const groupKey = `${x.office.codOfic}_${x.activeAsig?.codAsig || '0'}`;
+      if (!groups[groupKey]) {
+        groups[groupKey] = {
+          office: x.office,
+          activeAsig: x.activeAsig,
+          custodio: x.custodio,
+          assets: []
+        };
+      }
+      groups[groupKey].assets.push(x.asset);
+    });
+
     try {
-      const res = await crearTransfAtomicas({
+      // 1. Create or ensure Destination Assignment for the recipient in the destination office
+      const asigRes = await crearAsignacion({
         variables: {
-          codOfiDest: Number(form.codOfiDest),
-          codResp: Number(selectedNuevoResp.codResp),
-          fechaTransf: form.fechaTransf,
-          activos: activosATransferir.map((a: any) => Number(a.nroActivo))
+          tipoAsig: 1, // Normal
+          tipoResp: 1, // Empleado
+          codResp: parseInt(selectedNuevoResp.codResp),
+          codOfic: parseInt(form.codOfiDest),
+          fechaAsig: form.fechaTransf
         }
       });
-      const transferencias = res.data?.crearTransferenciasAtomicas?.transferencias || [];
-      if (!transferencias.length) throw new Error('No se generaron transferencias.');
-      const createdTransfers: { codTransf: number; origenOffice: string; origenCustodio: string; count: number }[] = transferencias.map((t: any) => {
-        const assets = activosATransferir.filter((a: any) => String(a.inDetAsigSet?.find((d: any) => d.codAsig?.estado === 'A')?.codAsig?.codAsig) === String(t.codAsigOr));
-        const office = assets.length ? getActivoOffice(assets[0]) : null;
-        const custodio = assets.length ? getActivoCustodio(assets[0], cats?.todosResponsables) : null;
-        return { codTransf: t.codTransf, origenOffice: office?.desDpto || 'Oficina origen', origenCustodio: custodio?.nombre || 'Sin custodio', count: assets.length };
-      });
+      const newCodAsigDe = asigRes.data?.crearAsignacion?.asignado?.codAsig;
+
+      const createdTransfers: { codTransf: number; origenOffice: string; origenCustodio: string; count: number }[] = [];
+
+      // 2. Perform creation for each origin group
+      for (const key of Object.keys(groups)) {
+        const group = groups[key];
+
+        const res = await crearTransf({
+          variables: {
+            tipoTransf: 'T',
+            codOfiRem: parseInt(String(group.office.codOfic)),
+            codOfiDest: parseInt(form.codOfiDest),
+            fechaTransf: form.fechaTransf,
+            codAsigOr: group.activeAsig?.codAsig ? parseInt(String(group.activeAsig.codAsig)) : null,
+            codAsigDe: newCodAsigDe ? parseInt(String(newCodAsigDe)) : null
+          }
+        });
+
+        const newCodTransf = res.data?.crearTransferencia?.transferido?.codTransf;
+        if (!newCodTransf) throw new Error("No se pudo obtener el ID de la transferencia creada");
+
+        // 3. Attach assets in this group
+        for (const asset of group.assets) {
+          await agregarActivo({
+            variables: {
+              codTransf: parseInt(String(newCodTransf)),
+              nroActivo: parseInt(String(asset.nroActivo)),
+              cantidad: 1
+            }
+          });
+        }
+
+        createdTransfers.push({
+          codTransf: newCodTransf,
+          origenOffice: group.office.desDpto || `Oficina #${group.office.codOfic}`,
+          origenCustodio: group.custodio?.nombre || 'Sin custodio',
+          count: group.assets.length
+        });
+      }
 
       const respNombre = `${selectedNuevoResp.codEmp.nombre} ${selectedNuevoResp.codEmp.apellido}`;
       const msg = createdTransfers.length === 1
@@ -706,7 +671,7 @@ export default function Transferencias() {
         codOfiDest: '',
         fechaTransf: new Date().toISOString().split('T')[0]
       });
-      await Promise.all([refetch(), refetchCats()]);
+      refetch();
     } catch (e: any) {
       alert('Error al registrar las transferencias: ' + e.message);
     }
@@ -738,7 +703,7 @@ export default function Transferencias() {
         fechaTransf: new Date().toISOString().split('T')[0]
       });
       setNroActivoTransf('');
-      await Promise.all([refetch(), refetchCats()]);
+      refetch();
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -753,13 +718,7 @@ export default function Transferencias() {
         }
       });
       alert(`Transferencia #${codTransf} actualizada a: ` + (estadoLabel[nuevoEstado] || nuevoEstado));
-      const [resultado] = await Promise.all([refetch(), refetchCats()]);
-      if (nuevoEstado === 'C') {
-        const completada = resultado.data?.todasTransferencias?.find((t: any) => String(t.codTransf) === String(codTransf));
-        if (completada?.estado === 'C') {
-          setReporteTransferencia(completada);
-        }
-      }
+      refetch();
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -774,7 +733,7 @@ export default function Transferencias() {
         }
       });
       alert(`Transferencia #${codTransf} anulada.`);
-      await Promise.all([refetch(), refetchCats()]);
+      refetch();
     } catch (e: any) {
       alert('Error: ' + e.message);
     }
@@ -803,6 +762,7 @@ export default function Transferencias() {
       title="Transferencias de Activos"
       actions={[
         ...(puedeCrear ? [{ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: handleNueva }] : []),
+        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
     >
       <div className="table-container" style={{ overflowX: 'auto' }}>
@@ -842,7 +802,7 @@ export default function Transferencias() {
                     </td>
                   </tr>
                 )}
-                {transferenciasVisibles.map((t: any) => (
+                {data?.todasTransferencias?.map((t: any) => (
                   <tr key={t.codTransf} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                 <td><strong>#{t.codTransf}</strong></td>
                 <td>{formatOfficeName(t.codOfiRem) || '-'}</td>
@@ -885,40 +845,42 @@ export default function Transferencias() {
                 </td>
                 <td>
                   <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  {t.estado === 'P' && (puedeCrear || puedeAutorizar) && (
-  <>
-    <button className='btn btn-secondary btn-sm' style={{ padding: '4px 10px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem' }} onClick={(e) => {
-      e.stopPropagation();
-      if (openDropdownId === String(t.codTransf)) {
-        setOpenDropdownId(null);
-        setDropdownPos(null);
-      } else {
-        const rect = e.currentTarget.getBoundingClientRect();
-        setDropdownPos({ top: Math.min(rect.bottom, window.innerHeight - 160), right: window.innerWidth - rect.right });
-        setOpenDropdownId(String(t.codTransf));
-      }
-    }}>Acciones &#9662;</button>
-    {openDropdownId === String(t.codTransf) && dropdownPos && (
-      <div className='dropdown-menu' style={{ position: 'fixed', right: dropdownPos.right, top: dropdownPos.top + 4, background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', zIndex: 99999, minWidth: '140px', display: 'flex', flexDirection: 'column', padding: '4px 0' }} onClick={e => e.stopPropagation()}>
-        {[
-          { label: 'Editar', color: '#334155', visible: puedeCrear, action: () => handleEditar(t) },
-          { label: 'Aprobar', color: '#16a34a', visible: puedeAutorizar, action: () => handleCambiarEstado(t.codTransf, 'C') },
-          { label: 'Rechazar', color: '#dc2626', visible: puedeAutorizar, action: () => handleCambiarEstado(t.codTransf, 'R') },
-          { label: 'Anular', color: '#dc2626', visible: puedeCrear, action: () => handleAnular(t.codTransf) }
-        ].filter(item => item.visible).map(item => (
-          <button key={item.label} style={{ background: 'none', border: 'none', padding: '8px 16px', textAlign: 'left', fontSize: '0.85rem', color: item.color, cursor: 'pointer' }} onClick={() => { setOpenDropdownId(null); item.action(); }} onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f1f5f9'} onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}>{item.label}</button>
-        ))}
-      </div>
-    )}
-  </>
-)}
-{t.estado === 'C' && (
-  <button className='btn btn-primary btn-sm' onClick={() => setReporteTransferencia(t)}>Imprimir</button>
-)}
-{puedeAutorizar && t.estado === 'A' && (
-  <button className='btn btn-primary btn-sm' onClick={() => handleCambiarEstado(t.codTransf, 'C')}>Completar</button>
-)}
-{(t.estado === 'R' || t.estado === 'B') && <span>-</span>}
+                    {puedeAutorizar && t.estado === 'P' && (
+                      <>
+                        <button
+                          className="btn btn-success btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#16a34a', color: '#fff', border: 'none' }}
+                          onClick={() => handleCambiarEstado(t.codTransf, 'C')}
+                        >
+                          Aprobar
+                        </button>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#dc2626', color: '#fff', border: 'none' }}
+                          onClick={() => handleCambiarEstado(t.codTransf, 'R')}
+                        >
+                          Rechazar
+                        </button>
+                      </>
+                    )}
+                    {puedeAutorizar && t.estado === 'A' && (
+                      <>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: '#2563eb', color: '#fff', border: 'none' }}
+                          onClick={() => handleCambiarEstado(t.codTransf, 'C')}
+                        >
+                          Completar
+                        </button>
+                        <button
+                          className="btn btn-outline-danger btn-sm"
+                          style={{ padding: '3px 8px', fontSize: '0.75rem', backgroundColor: 'transparent', border: '1px solid #dc2626', color: '#dc2626' }}
+                          onClick={() => handleAnular(t.codTransf)}
+                        >
+                          Anular
+                        </button>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -927,16 +889,6 @@ export default function Transferencias() {
             )}
           </tbody>
         </table>
-        {!loading && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', flexWrap: 'wrap', gap: '8px' }}>
-            <span>Mostrando {totalTransferencias === 0 ? 0 : (paginaActual - 1) * registrosPorPagina + 1} - {Math.min(paginaActual * registrosPorPagina, totalTransferencias)} de {totalTransferencias} registros</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <button className="btn btn-secondary btn-sm" disabled={paginaActual === 1} onClick={() => setPaginaTransferencias(paginaActual - 1)}>Anterior</button>
-              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(n => <button key={n} className={n === paginaActual ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} onClick={() => setPaginaTransferencias(n)}>{n}</button>)}
-              <button className="btn btn-secondary btn-sm" disabled={paginaActual === totalPaginas} onClick={() => setPaginaTransferencias(paginaActual + 1)}>Siguiente</button>
-            </div>
-          </div>
-        )}
       </div>
 
       {showModal && (
@@ -952,14 +904,10 @@ export default function Transferencias() {
     overflowY: 'auto',
     display: 'flex',
     flexDirection: 'column'
-  } : { width: '95%', maxWidth: '900px', minHeight: 'min(500px, 85vh)', maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}
+  } : undefined}
 >
             <h2 className="modal-title">
-             {transferenciaEditando
-  ? `Editar Transferencia #${transferenciaEditando.codTransf}`
-  : transfCreada
-    ? `Transferencia #${transfCreada} — Agregar Activo`
-    : 'Nueva Transferencia'}
+              {transfCreada ? `Transferencia #${transfCreada} — Agregar Activo` : 'Nueva Transferencia'}
             </h2>
 
             {!transfCreada ? (
@@ -969,21 +917,20 @@ export default function Transferencias() {
                   <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
                     <div style={{ marginBottom: '10px' }}>
                       <label style={{ fontWeight: 700, color: '#1e293b', fontSize: '0.9rem', display: 'block', marginBottom: '4px' }}>
-                        1. Seleccionar Activos a Transferir *
+                        1. Seleccionar Activo a Transferir *
                       </label>
                       <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>
-                        Busque y seleccione los activos individualmente. El sistema detectará automáticamente su origen y responsable actual.
+                        Busque y seleccione el activo. El sistema detectará automáticamente su origen y responsable actual.
                       </p>
                     </div>
 
+                    {selectedActivos.length === 0 && (
                     <div className="autocomplete-container">
                       <input
                         type="text"
                         value={activoNewSearch}
-                        style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.9rem' }}
                         onChange={e => {
                           setActivoNewSearch(e.target.value);
-                          setPaginaActivos(1);
                           setShowActivoNewDropdown(true);
                         }}
                         onFocus={() => setShowActivoNewDropdown(true)}
@@ -991,8 +938,8 @@ export default function Transferencias() {
                         placeholder="Buscar por código de activo o descripción..."
                       />
                       {showActivoNewDropdown && (
-                        <ul className="autocomplete-dropdown" style={{ maxHeight: '305px' }}>
-                          {activosVisibles.map((a: any) => {
+                        <ul className="autocomplete-dropdown">
+                          {filteredActivosNew.slice(0, 20).map((a: any) => {
                             const office = getActivoOffice(a);
                             const officeCode = office ? (getOfficeUnifiedCode(office) || String(office.codOfic)) : 'Sin origen';
                             const custodio = getActivoCustodio(a, cats?.todosResponsables);
@@ -1003,7 +950,6 @@ export default function Transferencias() {
                               <li
                                 key={a.nroActivo}
                                 className="autocomplete-item"
-                                onMouseDown={e => e.preventDefault()}
                                 onClick={() => handleSelectAssetForForm(a)}
                                 style={{ padding: '8px 12px' }}
                               >
@@ -1015,19 +961,13 @@ export default function Transferencias() {
                               </li>
                             );
                           })}
-                          {totalPaginasActivos > 1 && (
-                            <li onMouseDown={e => e.preventDefault()} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', position: 'sticky', bottom: 0, background: '#fff', borderTop: '1px solid #cbd5e1' }}>
-                              <button type="button" className="btn btn-secondary btn-sm" disabled={paginaActualActivos === 1} onClick={() => setPaginaActivos(paginaActualActivos - 1)}>Anterior</button>
-                              <span>Pagina {paginaActualActivos} de {totalPaginasActivos}</span>
-                              <button type="button" className="btn btn-secondary btn-sm" disabled={paginaActualActivos === totalPaginasActivos} onClick={() => setPaginaActivos(paginaActualActivos + 1)}>Siguiente</button>
-                            </li>
-                          )}
                           {filteredActivosNew.length === 0 && (
                             <li className="autocomplete-no-results">No se encontraron activos disponibles</li>
                           )}
                         </ul>
                       )}
                     </div>
+                    )}
 
                     {selectedActivos.length > 0 && (
                       <div style={{ marginTop: '0.5rem' }}>
@@ -1062,7 +1002,54 @@ export default function Transferencias() {
                                     <span>📍 <strong>Origen:</strong> {officeCode}</span>
                                     <span>👤 <strong>A cargo:</strong> {custodioLabel || <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
                                   </div>
-
+                                  {loteDisponible.length > 1 && (() => {
+                                    const qtyParsed = parseInt(cantidadTransf, 10);
+                                    const cantidadExcedida = !isNaN(qtyParsed) && qtyParsed > loteDisponible.length;
+                                    const cantidadInvalida = cantidadTransf !== '' && (isNaN(qtyParsed) || qtyParsed < 1);
+                                    return (
+                                    <div style={{
+                                      marginTop: '8px',
+                                      paddingTop: '8px',
+                                      borderTop: '1px dashed #cbd5e1',
+                                      display: 'flex',
+                                      flexWrap: 'wrap',
+                                      alignItems: 'center',
+                                      gap: '10px',
+                                      fontSize: '0.75rem'
+                                    }}>
+                                      <span style={{ color: '#0f766e', fontWeight: 700 }}>
+                                        Disponibles iguales en este origen: {loteDisponible.length}
+                                      </span>
+                                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, fontWeight: 700, color: '#1e293b' }}>
+                                        Cantidad a transferir:
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          value={cantidadTransf}
+                                          onChange={e => setCantidadTransf(e.target.value)}
+                                          style={{
+                                            width: '75px',
+                                            padding: '3px 6px',
+                                            borderRadius: '4px',
+                                            border: `1.5px solid ${(cantidadExcedida || cantidadInvalida) ? '#dc2626' : '#94a3b8'}`,
+                                            fontWeight: 700,
+                                            color: (cantidadExcedida || cantidadInvalida) ? '#b91c1c' : '#0f172a'
+                                          }}
+                                        />
+                                      </label>
+                                      {cantidadExcedida && (
+                                        <span style={{ color: '#dc2626', fontWeight: 700 }}>
+                                          No disponible esa cantidad (máximo {loteDisponible.length})
+                                        </span>
+                                      )}
+                                      {!cantidadExcedida && !isNaN(qtyParsed) && qtyParsed > 1 && (
+                                        <span style={{ fontFamily: 'monospace', color: '#2563eb', fontSize: '0.72rem' }}>
+                                          ({loteDisponible[0]?.codActivo} — {loteDisponible[qtyParsed - 1]?.codActivo})
+                                        </span>
+                                      )}
+                                    </div>
+                                    );
+                                  })()}
                                 </div>
                                 <button
                                   type="button"
@@ -1091,7 +1078,7 @@ export default function Transferencias() {
                   </div>
 
                   {/* SECCIÓN 2: DESTINO DE LA TRANSFERENCIA */}
-                  <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '20px' }}>
+                  <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px' }}>
                     <div style={{ marginBottom: '10px' }}>
                       <label style={{ fontWeight: 700, color: '#1e293b', fontSize: '0.9rem', display: 'block', marginBottom: '4px' }}>
                         2. Destino de la Transferencia
@@ -1101,7 +1088,7 @@ export default function Transferencias() {
                       </p>
                     </div>
 
-                    <div className="form-grid" style={{ gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px' }}>
+                    <div className="form-grid">
                       <div className="form-group">
                         <label>Oficina / Ubicación Destino (Nivel 3) *</label>
                         <div className="autocomplete-container">
@@ -1123,7 +1110,6 @@ export default function Transferencias() {
                                 <li
                                   key={o.codOfic}
                                   className="autocomplete-item"
-                                  onMouseDown={e => e.preventDefault()}
                                   onClick={() => handleSelectOficinaDest(o)}
                                 >
                                   {formatOfficeShortNivel3(o)}
@@ -1138,7 +1124,18 @@ export default function Transferencias() {
                       </div>
 
                       <div className="form-group">
-                        <label>Nuevo Responsable Receptor *</label>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ margin: 0 }}>Nuevo Responsable Receptor *</label>
+                          {(respTransfFiltradoPorSede || mostrarTodosResp) && oficinaDestTransfObj && (
+                            <button
+                              type="button"
+                              onClick={() => setMostrarTodosResp(v => !v)}
+                              style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                            >
+                              {mostrarTodosResp ? 'Filtrar por sede' : `${sedeTransfNombre} · Ver todos`}
+                            </button>
+                          )}
+                        </div>
                         <div className="autocomplete-container">
                           <input
                             type="text"
@@ -1146,18 +1143,17 @@ export default function Transferencias() {
                             onChange={e => handleNuevoRespSearchChange(e.target.value)}
                             onFocus={() => setShowNuevoRespDropdown(true)}
                             onBlur={() => setTimeout(() => setShowNuevoRespDropdown(false), 200)}
-                            placeholder="Buscar custodio por codigo o cargo..."
+                            placeholder="Buscar custodio por nombre o cargo..."
                           />
                           {showNuevoRespDropdown && (
-                            <ul className="autocomplete-dropdown" style={{ maxHeight: "110px", overflowY: "scroll" }}>
-                              {filteredResponsables.map((r: any) => (
+                            <ul className="autocomplete-dropdown">
+                              {filteredResponsables.slice(0, 20).map((r: any) => (
                                 <li
                                   key={r.codResp}
                                   className="autocomplete-item"
-                                  onMouseDown={e => e.preventDefault()}
                                   onClick={() => handleSelectNuevoResp(r)}
                                 >
-                                  <strong>{r.codResp}</strong>
+                                  <strong>{r.codEmp.nombre} {r.codEmp.apellido}</strong>
                                   {r.codEmp.cargo && <span style={{ color: '#64748b', fontSize: '0.75rem', marginLeft: '6px' }}>({r.codEmp.cargo})</span>}
                                 </li>
                               ))}
@@ -1169,7 +1165,7 @@ export default function Transferencias() {
                         </div>
                       </div>
 
-                      <div className="form-group" style={{ gridColumn: '1 / -1', width: '160px', maxWidth: '100%' }}>
+                      <div className="form-group">
                         <label>Fecha de Traslado *</label>
                         <input
                           type="date"
@@ -1181,13 +1177,9 @@ export default function Transferencias() {
                   </div>
                 </div>
 
-                <div className="modal-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: 'auto', flexShrink: 0, position: 'sticky', bottom: 0, zIndex: 1001 }}>
+                <div className="modal-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
                   <button className="btn btn-secondary" onClick={handleCerrarModal}>Cancelar</button>
-                 <button className="btn btn-primary" onClick={handleCrear}>
-  {transferenciaEditando
-    ? 'Guardar cambios'
-    : 'Confirmar y Crear Transferencia'}
-</button>
+                  <button className="btn btn-primary" onClick={handleCrear}>Confirmar y Crear Transferencia</button>
                 </div>
               </>
             ) : (
@@ -1245,14 +1237,6 @@ export default function Transferencias() {
             )}
           </div>
         </div>
-      )}
-    {reporteTransferencia && (
-        <ReporteTransferencia
-          transferencia={reporteTransferencia}
-          asignaciones={cats?.todasAsignaciones || []}
-          responsables={cats?.todosResponsables || []}
-          onClose={() => setReporteTransferencia(null)}
-        />
       )}
     </PageLayout>
   );

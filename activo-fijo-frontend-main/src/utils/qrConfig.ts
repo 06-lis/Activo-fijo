@@ -1,5 +1,5 @@
 // Configuración centralizada de URLs para Códigos QR escaneables públicamente
-export const PUBLIC_TUNNEL_URL = 'https://really-keeping-midlands-darwin.trycloudflare.com';
+export const PUBLIC_TUNNEL_URL = 'https://intensity-handles-cycles-zoloft.trycloudflare.com';
 
 export function getQrBaseUrl(): string {
   // 1. Variable de entorno opcional

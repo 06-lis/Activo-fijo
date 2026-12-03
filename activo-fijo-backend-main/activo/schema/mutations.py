@@ -2202,145 +2202,7 @@ class CrearTransferencia(graphene.Mutation):
             fecha_transf=fecha_transf, estado='P'
         )
         return CrearTransferencia(transferido=obj)
-class CrearTransferenciasAtomicas(graphene.Mutation):
-    class Arguments:
-        cod_ofi_dest = graphene.Int(required=True)
-        cod_resp = graphene.Int(required=True)
-        fecha_transf = graphene.Date(required=True)
-        activos = graphene.List(
-            graphene.NonNull(graphene.Int),
-            required=True
-        )
 
-    transferencias = graphene.List(InTransferidoType)
-
-    def mutate(root, info, cod_ofi_dest, cod_resp,
-               fecha_transf, activos):
-
-        from django.db import transaction
-        from activo.schema.auth_helper import get_authenticated_user
-
-        usuario = get_authenticated_user(info)
-
-        if not usuario:
-            raise Exception('Usuario no autenticado.')
-
-        if usuario.correo != 'admin@activo.com' and not usuario.roles_permisos.filter(
-            estado=True,
-            id_permiso__nombre='solicitar_transferencia'
-        ).exists():
-            raise Exception('No tiene permiso para crear transferencias.')
-
-        with transaction.atomic():
-
-            if not activos:
-                raise Exception('Debe seleccionar al menos un activo.')
-
-            if len(activos) != len(set(activos)):
-                raise Exception('Existen activos duplicados.')
-
-            if not in_oficina.objects.filter(
-                pk=cod_ofi_dest,
-                nivel=3
-            ).exclude(a_b='B').exists():
-                raise Exception('Oficina de destino no disponible.')
-
-            if not in_responsable.objects.filter(
-                pk=cod_resp
-            ).exclude(a_b='B').exists():
-                raise Exception('Responsable no disponible.')
-
-            grupos = {}
-
-            for nro in sorted(activos):
-
-                activo = in_activo.objects.select_for_update().get(
-                    pk=nro
-                )
-
-                if activo.a_b == 'B':
-                    raise Exception(
-                        f'El activo {activo.cod_activo} esta dado de baja.'
-                    )
-
-                if activo.estado_registro != 'APROBADO':
-                    raise Exception(
-                        f'El activo {activo.cod_activo} no esta aprobado.'
-                    )
-
-                if in_det_tranf.objects.filter(
-                    nro_activo_id=nro,
-                    cod_transf__estado__in=['P', 'A']
-                ).exists():
-                    raise Exception(
-                        f'El activo {activo.cod_activo} pertenece a otra transferencia vigente.'
-                    )
-
-                asignaciones = list(
-                    in_det_asig.objects.filter(
-                        nro_activo_id=nro,
-                        cod_asig__estado='A'
-                    ).select_related('cod_asig')
-                )
-
-                if len(asignaciones) != 1:
-                    raise Exception(
-                        f'El activo {activo.cod_activo} debe tener una asignacion vigente.'
-                    )
-
-                detalle = asignaciones[0]
-                origen = detalle.cod_asig
-
-                clave = (
-                    origen.cod_ofic_id,
-                    origen.cod_asig
-                )
-
-                grupos.setdefault(clave, []).append(nro)
-
-            resultado = CrearAsignacion.mutate(
-                root,
-                info,
-                tipo_asig=1,
-                tipo_resp=1,
-                cod_resp=cod_resp,
-                cod_ofic=cod_ofi_dest,
-                fecha_asig=fecha_transf
-            )
-
-            destino = resultado.asignado
-
-            transferencias = []
-
-            for (oficina, asignacion), numeros in grupos.items():
-
-                resultado = CrearTransferencia.mutate(
-                    root,
-                    info,
-                    tipo_transf='T',
-                    cod_ofi_rem=oficina,
-                    cod_ofi_dest=cod_ofi_dest,
-                    fecha_transf=fecha_transf,
-                    cod_asig_or=asignacion,
-                    cod_asig_de=destino.cod_asig
-                )
-
-                transferencia = resultado.transferido
-
-                for nro in numeros:
-                    AgregarActivoTransferencia.mutate(
-                        root,
-                        info,
-                        cod_transf=transferencia.cod_transf,
-                        nro_activo=nro,
-                        cantidad=1
-                    )
-
-                transferencias.append(transferencia)
-
-        return CrearTransferenciasAtomicas(
-            transferencias=transferencias
-        )
 class EditarTransferencia(graphene.Mutation):
     class Arguments:
         cod_transf = graphene.Int(required=True)
@@ -2351,13 +2213,6 @@ class EditarTransferencia(graphene.Mutation):
 
     def mutate(root, info, cod_transf, estado=None, cod_ofi_dest=None):
         from django.db import transaction
-        from activo.schema.auth_helper import get_authenticated_user
-        usuario = get_authenticated_user(info)
-        if not usuario:
-            raise Exception('Usuario no autenticado.')
-        if usuario.correo != 'admin@activo.com' and not usuario.roles_permisos.filter(estado=True, id_permiso__nombre='autorizar_transferencia').exists():
-            raise Exception('No tiene permiso para autorizar transferencias.')
-
 
         with transaction.atomic():
             obj = in_transferido.objects.select_for_update().get(
@@ -2376,7 +2231,7 @@ class EditarTransferencia(graphene.Mutation):
                     )
 
             transiciones = {
-                'P': ('C', 'R'),
+                'P': ('A', 'R'),
                 'A': ('C',),
             }
 
@@ -2529,177 +2384,11 @@ class AnularTransferencia(graphene.Mutation):
         cod_transf = graphene.Int(required=True)
     transferido = graphene.Field(InTransferidoType)
     def mutate(root, info, cod_transf):
-        from django.db import transaction
-        from activo.schema.auth_helper import get_authenticated_user
-        usuario = get_authenticated_user(info)
-        if not usuario:
-            raise Exception('Usuario no autenticado.')
-        if usuario.correo != 'admin@activo.com' and not usuario.roles_permisos.filter(estado=True, id_permiso__nombre='solicitar_transferencia').exists():
-            raise Exception('No tiene permiso para anular transferencias.')
-
-        with transaction.atomic():
-            obj = in_transferido.objects.select_for_update().get(pk=cod_transf)
-            if obj.estado != 'P':
-                raise Exception('Solo se pueden anular transferencias pendientes.')
-            obj.estado = 'B'
-            obj.save(update_fields=['estado'])
+        obj = in_transferido.objects.get(pk=cod_transf)
+        obj.estado = 'B'
+        obj.save()
         return AnularTransferencia(transferido=obj)
 
-class EditarTransferenciaPendiente(graphene.Mutation):
-    class Arguments:
-        cod_transf = graphene.Int(required=True)
-        cod_ofi_dest = graphene.Int(required=True)
-        cod_resp = graphene.Int(required=True)
-        fecha_transf = graphene.Date(required=True)
-        activos = graphene.List(
-            graphene.NonNull(graphene.Int),
-            required=True
-        )
-
-    transferido = graphene.Field(InTransferidoType)
-
-    def mutate(root, info, cod_transf, cod_ofi_dest,
-               cod_resp, fecha_transf, activos):
-
-        from django.db import transaction
-        from activo.schema.auth_helper import get_authenticated_user
-
-        usuario = get_authenticated_user(info)
-
-        if not usuario:
-            raise Exception('Usuario no autenticado.')
-
-        es_admin = usuario.correo == 'admin@activo.com'
-
-        tiene_permiso = usuario.roles_permisos.filter(
-            estado=True,
-            id_permiso__nombre='solicitar_transferencia'
-        ).exists()
-
-        if not (es_admin or tiene_permiso):
-            raise Exception('No tiene permiso para editar transferencias.')
-
-        with transaction.atomic():
-
-            obj = in_transferido.objects.select_for_update().get(
-                pk=cod_transf
-            )
-
-            if obj.estado != 'P':
-                raise Exception(
-                    'Solo se pueden editar transferencias pendientes.'
-                )
-
-            if not activos:
-                raise Exception('Debe seleccionar al menos un activo.')
-
-            if len(activos) != len(set(activos)):
-                raise Exception('Existen activos duplicados.')
-
-            if not in_oficina.objects.filter(
-                pk=cod_ofi_dest, nivel=3
-            ).exists():
-                raise Exception('La oficina destino debe ser de nivel 3.')
-
-            if not in_responsable.objects.filter(
-                pk=cod_resp
-            ).exclude(a_b='B').exists():
-                raise Exception('Responsable no disponible.')
-
-            if not obj.cod_asig_or:
-                raise Exception('No existe asignacion de origen.')
-
-            for nro in sorted(activos):
-
-                activo = in_activo.objects.select_for_update().get(
-                    pk=nro
-                )
-
-                if activo.a_b == 'B':
-                    raise Exception('El activo esta dado de baja.')
-
-                if activo.estado_registro != 'APROBADO':
-                    raise Exception('El activo no esta aprobado.')
-
-                asignaciones = list(
-                    in_det_asig.objects.filter(
-                        nro_activo_id=nro,
-                        cod_asig__estado='A'
-                    ).select_related('cod_asig')
-                )
-
-                if len(asignaciones) != 1:
-                    raise Exception(
-                        'El activo debe tener una asignacion vigente.'
-                    )
-
-                detalle = asignaciones[0]
-
-                if (
-                    detalle.cod_asig_id != obj.cod_asig_or
-                    or detalle.cod_asig.cod_ofic_id != obj.cod_ofi_rem_id
-                ):
-                    raise Exception(
-                        'El activo no pertenece a la asignacion de origen.'
-                    )
-
-                if in_det_tranf.objects.filter(
-                    nro_activo_id=nro,
-                    cod_transf__estado__in=['P', 'A']
-                ).exclude(cod_transf_id=cod_transf).exists():
-                    raise Exception(
-                        'El activo pertenece a otra transferencia vigente.'
-                    )
-
-            destino = in_asignado.objects.filter(
-                pk=obj.cod_asig_de,
-                cod_ofic_id=cod_ofi_dest,
-                cod_resp=cod_resp,
-                tipo_resp=1,
-                estado='A'
-            ).first()
-
-            if destino is None:
-                resultado = CrearAsignacion.mutate(
-                    root, info,
-                    tipo_asig=1,
-                    tipo_resp=1,
-                    cod_resp=cod_resp,
-                    cod_ofic=cod_ofi_dest,
-                    fecha_asig=fecha_transf
-                )
-                destino = resultado.asignado
-
-            if destino.cod_asig == obj.cod_asig_or:
-                raise Exception(
-                    'La asignacion de destino coincide con el origen.'
-                )
-
-            obj.cod_ofi_dest_id = cod_ofi_dest
-            obj.cod_asig_de = destino.cod_asig
-            obj.fecha_transf = fecha_transf
-            obj.save()
-
-            in_det_tranf.objects.filter(
-                cod_transf_id=cod_transf
-            ).exclude(nro_activo_id__in=activos).delete()
-
-            for nro in activos:
-                in_det_tranf.objects.get_or_create(
-                    cod_transf_id=cod_transf,
-                    nro_activo_id=nro,
-                    defaults={
-                        'cantidad': 1,
-                        'tipo_trans': 0,
-                        'cod_trans': 0
-                    }
-                )
-
-            in_det_tranf.objects.filter(
-                cod_transf_id=cod_transf
-            ).update(fecha_trans=fecha_transf)
-
-        return EditarTransferenciaPendiente(transferido=obj)
 class AgregarActivoTransferencia(graphene.Mutation):
     class Arguments:
         cod_transf = graphene.Int(required=True)
@@ -2709,14 +2398,7 @@ class AgregarActivoTransferencia(graphene.Mutation):
     def mutate(root, info, cod_transf, nro_activo, cantidad=1):
         from django.db import transaction
         with transaction.atomic():
-            transf = in_transferido.objects.select_for_update().get(pk=cod_transf)
-            if transf.estado != 'P':
-                raise Exception('Solo se pueden modificar transferencias pendientes.')
-            if in_det_tranf.objects.filter(cod_transf_id=cod_transf, nro_activo_id=nro_activo).exists():
-                raise Exception('El activo ya pertenece a esta transferencia.')
-            in_activo.objects.select_for_update().get(pk=nro_activo)
-            if in_det_tranf.objects.filter(nro_activo_id=nro_activo, cod_transf__estado__in=['P','A']).exists():
-                raise Exception('El activo pertenece a otra transferencia vigente.')
+            transf = in_transferido.objects.get(pk=cod_transf)
             fecha_mov = transf.fecha_transf or timezone.now().date()
             obj = in_det_tranf.objects.create(
                 cod_transf_id=cod_transf,
@@ -2726,6 +2408,26 @@ class AgregarActivoTransferencia(graphene.Mutation):
                 cod_trans=0,
                 fecha_trans=fecha_mov
             )
+            if transf.cod_asig_de:
+                in_det_asig.objects.get_or_create(
+                    cod_asig_id=transf.cod_asig_de,
+                    nro_activo_id=nro_activo,
+                    defaults={'cantidad': cantidad, 'fecha_trans': fecha_mov}
+                )
+            if transf.cod_asig_or and transf.cod_asig_or != transf.cod_asig_de:
+                tiene_otros = in_det_asig.objects.filter(
+                    cod_asig_id=transf.cod_asig_or
+                ).exclude(nro_activo_id=nro_activo).exists()
+                if tiene_otros:
+                    in_det_asig.objects.filter(
+                        cod_asig_id=transf.cod_asig_or,
+                        nro_activo_id=nro_activo
+                    ).delete()
+                else:
+                    in_asignado.objects.filter(pk=transf.cod_asig_or).update(
+                        estado='B',
+                        fecha_fin=fecha_mov
+                    )
         return AgregarActivoTransferencia(det_tranf=obj)
 
 class EditarDetTranf(graphene.Mutation):
@@ -2912,10 +2614,11 @@ class RegistrarEmpleadoUsuario(graphene.Mutation):
         contrasena = graphene.String(required=True)
         procedencia = graphene.String()
         cargo = graphene.String()
+        cod_ofic = graphene.Int(name="codOfic")
 
     usuario = graphene.Field(InUsuarioType)
 
-    def mutate(self, info, nombre, apellido, numero_documento, tipo_documento, fecha_ingreso, salario, correo, contrasena, procedencia=None, cargo=None):
+    def mutate(self, info, nombre, apellido, numero_documento, tipo_documento, fecha_ingreso, salario, correo, contrasena, procedencia=None, cargo=None, cod_ofic=None):
         if in_usuario.objects.filter(correo=correo).exists():
             raise Exception("El correo ya se encuentra registrado")
         if in_empleado.objects.filter(numero_documento=numero_documento).exists():
@@ -2929,7 +2632,8 @@ class RegistrarEmpleadoUsuario(graphene.Mutation):
             fecha_ingreso=fecha_ingreso,
             salario=salario,
             procedencia=procedencia,
-            cargo=cargo
+            cargo=cargo,
+            cod_ofic_id=cod_ofic
         )
 
         usr = in_usuario.objects.create(
@@ -3029,11 +2733,12 @@ class CrearEmpleado(graphene.Mutation):
         foto = graphene.String()
         fecha_nacimiento = graphene.Date(name="fechaNacimiento")
         id_empleado_jefe = graphene.Int(name="idEmpleadoJefe")
+        cod_ofic = graphene.Int(name="codOfic")
 
     empleado = graphene.Field(InEmpleadoType)
 
     def mutate(self, info, nombre, apellido, numero_documento, tipo_documento, fecha_ingreso, salario,
-               telefono=None, cargo=None, foto=None, fecha_nacimiento=None, id_empleado_jefe=None):
+               telefono=None, cargo=None, foto=None, fecha_nacimiento=None, id_empleado_jefe=None, cod_ofic=None):
         obj = in_empleado.objects.create(
             nombre=nombre,
             apellido=apellido,
@@ -3045,7 +2750,8 @@ class CrearEmpleado(graphene.Mutation):
             cargo=cargo,
             foto=foto,
             fecha_nacimiento=fecha_nacimiento,
-            id_empleado_jefe_id=id_empleado_jefe
+            id_empleado_jefe_id=id_empleado_jefe,
+            cod_ofic_id=cod_ofic
         )
         return CrearEmpleado(empleado=obj)
 
@@ -3064,11 +2770,12 @@ class EditarEmpleado(graphene.Mutation):
         foto = graphene.String()
         fecha_nacimiento = graphene.Date(name="fechaNacimiento")
         id_empleado_jefe = graphene.Int(name="idEmpleadoJefe")
+        cod_ofic = graphene.Int(name="codOfic")
 
     empleado = graphene.Field(InEmpleadoType)
 
     def mutate(self, info, id_empleado, nombre=None, apellido=None, numero_documento=None, tipo_documento=None,
-               fecha_ingreso=None, salario=None, telefono=None, cargo=None, foto=None, fecha_nacimiento=None, id_empleado_jefe=None):
+               fecha_ingreso=None, salario=None, telefono=None, cargo=None, foto=None, fecha_nacimiento=None, id_empleado_jefe=None, cod_ofic=None):
         obj = in_empleado.objects.get(pk=id_empleado)
         if nombre is not None: obj.nombre = nombre
         if apellido is not None: obj.apellido = apellido
@@ -3081,6 +2788,7 @@ class EditarEmpleado(graphene.Mutation):
         if foto is not None: obj.foto = foto
         if fecha_nacimiento is not None: obj.fecha_nacimiento = fecha_nacimiento
         if id_empleado_jefe is not None: obj.id_empleado_jefe_id = id_empleado_jefe
+        if cod_ofic is not None: obj.cod_ofic_id = cod_ofic if cod_ofic > 0 else None
         obj.save()
         return EditarEmpleado(empleado=obj)
 
@@ -3653,6 +3361,8 @@ class Mutation(graphene.ObjectType):
     crear_revaluo        = CrearRevaluo.Field()
     editar_revaluo       = EditarRevaluo.Field()
     anular_revaluo       = AnularRevaluo.Field()
+    crear_funcion_adm    = CrearFuncionAdm.Field()
+    editar_funcion_adm   = EditarFuncionAdm.Field()
 
     # ── Jerarquías ──────────────────────────────────────────────
     crear_grupo          = CrearGrupo.Field()
@@ -3747,9 +3457,7 @@ class Mutation(graphene.ObjectType):
 
     # ── Transferencias ──────────────────────────────────────────
     crear_transferencia          = CrearTransferencia.Field()
-    crear_transferencias_atomicas = CrearTransferenciasAtomicas.Field()
     editar_transferencia         = EditarTransferencia.Field()
-    editar_transferencia_pendiente = EditarTransferenciaPendiente.Field()
     anular_transferencia         = AnularTransferencia.Field()
     agregar_activo_transferencia = AgregarActivoTransferencia.Field()
     editar_det_tranf             = EditarDetTranf.Field()

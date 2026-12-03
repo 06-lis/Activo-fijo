@@ -388,7 +388,8 @@ export const REGISTRAR_EMPLEADO_USUARIO = gql`
     $correo: String!,
     $contrasena: String!,
     $procedencia: String,
-    $cargo: String
+    $cargo: String,
+    $codOfic: Int
   ) {
     registrarEmpleadoUsuario(
       nombre: $nombre,
@@ -400,7 +401,8 @@ export const REGISTRAR_EMPLEADO_USUARIO = gql`
       correo: $correo,
       contrasena: $contrasena,
       procedencia: $procedencia,
-      cargo: $cargo
+      cargo: $cargo,
+      codOfic: $codOfic
     ) {
       usuario {
         idUsuario
@@ -410,6 +412,22 @@ export const REGISTRAR_EMPLEADO_USUARIO = gql`
           nombre
           apellido
           procedencia
+        }
+      }
+    }
+  }
+`;
+
+export const EDITAR_EMPLEADO = gql`
+  mutation EditarEmpleado($idEmpleado: Int!, $cargo: String, $codOfic: Int) {
+    editarEmpleado(idEmpleado: $idEmpleado, cargo: $cargo, codOfic: $codOfic) {
+      empleado {
+        idEmpleado
+        cargo
+        codOfic {
+          codOfic
+          codDpto
+          desDpto
         }
       }
     }

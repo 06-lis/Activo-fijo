@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
 import { useAuth } from '../context/AuthContext';
+import { filtrarResponsablesPorSede } from '../utils/sedeFiltro';
 
 
 // Helper functions to get office codes
@@ -80,6 +81,11 @@ const GET_CATALOGOS = gql`
         nombre
         apellido
         cargo
+        codOfic {
+          codOfic
+          codDpto
+          desDpto
+        }
       }
     }
   }
@@ -158,7 +164,7 @@ export default function Ingresos() {
   const [showDestDropdown, setShowDestDropdown] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_INGRESOS);
-  const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS);
+  const { data: cats } = useQuery(GET_CATALOGOS);
   const [crearIngreso] = useMutation(CREAR_INGRESO);
   const [editarIngreso] = useMutation(EDITAR_INGRESO);
 
@@ -239,7 +245,7 @@ export default function Ingresos() {
         }});
       }
       setShowModal(false);
-      await Promise.all([refetch(), refetchCats()]);
+      refetch();
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -302,12 +308,23 @@ export default function Ingresos() {
     return code.includes(query) || name.includes(query);
   }) || [];
 
-  const filteredResponsiblesDest = cats?.todosResponsables?.filter((r: any) => {
+  const [mostrarTodosRespDest, setMostrarTodosRespDest] = useState(false);
+
+  const oficinaDestObj = cats?.todasOficinas?.find(
+    (o: any) => String(o.codOfic) === String(form.codOficDest)
+  );
+  const {
+    lista: respDestPorSede,
+    filtradoPorSede: destFiltradoPorSede,
+    sedeNombre: sedeDestNombre,
+  } = filtrarResponsablesPorSede(cats?.todosResponsables || [], oficinaDestObj, mostrarTodosRespDest);
+
+  const filteredResponsiblesDest = respDestPorSede.filter((r: any) => {
     const code = r.codEstprog.toLowerCase();
     const name = `${r.codEmp.nombre} ${r.codEmp.apellido}`.toLowerCase();
     const query = destSearch.toLowerCase();
     return code.includes(query) || name.includes(query);
-  }) || [];
+  });
 
   if (error) return <div className="error">Error: {error.message}</div>;
 
@@ -316,6 +333,7 @@ export default function Ingresos() {
       title="Ingresos de Bienes"
       actions={[
         ...(puedeCrear ? [{ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo }] : []),
+        { label: 'Actualizar', icon: '\u21BA', onClick: () => refetch() },
       ]}
     >
 
@@ -537,7 +555,18 @@ export default function Ingresos() {
                 </div>
 
                 <div className="form-group">
-                  <label>Responsable Destino *</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                    <label style={{ margin: 0 }}>Responsable Destino *</label>
+                    {(destFiltradoPorSede || mostrarTodosRespDest) && oficinaDestObj && (
+                      <button
+                        type="button"
+                        onClick={() => setMostrarTodosRespDest(v => !v)}
+                        style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                      >
+                        {mostrarTodosRespDest ? 'Filtrar por sede' : `${sedeDestNombre} · Ver todos`}
+                      </button>
+                    )}
+                  </div>
                   <div className="autocomplete-container">
                     <input
                       type="text"

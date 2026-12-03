@@ -1,7 +1,7 @@
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
-import { REGISTRAR_EMPLEADO_USUARIO } from '../graphql/mutations';
+import { REGISTRAR_EMPLEADO_USUARIO, EDITAR_EMPLEADO } from '../graphql/mutations';
 import { PERMISOS_METADATA } from '../utils/permisosMetadata';
 import { useAuth } from '../context/AuthContext';
 
@@ -24,6 +24,11 @@ const GET_USUARIOS_DATA = gql`
         telefono
         cargo
         procedencia
+        codOfic {
+          codOfic
+          codDpto
+          desDpto
+        }
       }
       rolesPermisos {
         id
@@ -63,6 +68,12 @@ const GET_USUARIOS_DATA = gql`
         idEmpleado
       }
       aB
+    }
+    todasOficinas {
+      codOfic
+      codDpto
+      desDpto
+      nivel
     }
   }
 `;
@@ -128,6 +139,11 @@ export default function Usuarios() {
 
   // UI state
   const [showModal, setShowModal] = useState(false);
+  const [editEmpModal, setEditEmpModal] = useState<{ idEmpleado: number; nombre: string; cargo: string; codOfic: string } | null>(null);
+  const [sedeNewSearch, setSedeNewSearch] = useState('');
+  const [showSedeNewDrop, setShowSedeNewDrop] = useState(false);
+  const [sedeEditSearch, setSedeEditSearch] = useState('');
+  const [showSedeEditDrop, setShowSedeEditDrop] = useState(false);
   const [showRespModal, setShowRespModal] = useState(false);
   const [usuarioSeleccionado, setUsuarioSeleccionado] = useState<any>(null);
   const [empleadoParaResponsable, setEmpleadoParaResponsable] = useState<any>(null);
@@ -146,7 +162,8 @@ export default function Usuarios() {
     hacerResponsable: false,
     codEstprog: '',
     procedencia: '',
-    cargo: ''
+    cargo: '',
+    codOfic: ''
   });
 
   const [formResp, setFormResp] = useState({
@@ -173,6 +190,7 @@ export default function Usuarios() {
   const { data, loading, error, refetch } = useQuery(GET_USUARIOS_DATA);
 
   const [registrarEmpleadoUsuario] = useMutation(REGISTRAR_EMPLEADO_USUARIO);
+  const [editarEmpleado] = useMutation(EDITAR_EMPLEADO);
   const [crearResponsable] = useMutation(CREAR_RESPONSABLE);
   const [darDeBajaResponsable] = useMutation(DAR_DE_BAJA_RESPONSABLE);
   const [editarUsuario] = useMutation(EDITAR_USUARIO);
@@ -229,7 +247,7 @@ export default function Usuarios() {
 
   // Submit new employee + user creation
   const handleRegistrar = async () => {
-    const { nombre, apellido, numeroDocumento, tipoDocumento, fechaIngreso, salario, correo, contrasena, rolId, hacerResponsable, codEstprog, procedencia, cargo } = formUsr;
+    const { nombre, apellido, numeroDocumento, tipoDocumento, fechaIngreso, salario, correo, contrasena, rolId, hacerResponsable, codEstprog, procedencia, cargo, codOfic } = formUsr;
     
     if (!nombre || !apellido || !numeroDocumento || !tipoDocumento || !fechaIngreso || !salario || !correo || !contrasena) {
       alert('Por favor complete todos los campos obligatorios (*).');
@@ -259,7 +277,8 @@ export default function Usuarios() {
           correo,
           contrasena,
           procedencia: procedencia || null,
-          cargo: cargo || null
+          cargo: cargo || null,
+          codOfic: codOfic ? parseInt(codOfic) : null
         }
       });
 
@@ -302,6 +321,7 @@ export default function Usuarios() {
       }
 
       setShowModal(false);
+      setSedeNewSearch('');
       setFormUsr({
         nombre: '',
         apellido: '',
@@ -315,7 +335,8 @@ export default function Usuarios() {
         hacerResponsable: false,
         codEstprog: '',
         procedencia: '',
-        cargo: ''
+        cargo: '',
+        codOfic: ''
       });
       refetch();
       alert('Empleado y usuario registrados exitosamente.');
@@ -554,7 +575,9 @@ export default function Usuarios() {
       actions={
         puedeCrear ? [
           { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: () => setShowModal(true) },
+          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ] : [
+          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ]
       }
     >
@@ -610,7 +633,14 @@ export default function Usuarios() {
                     <td>
                       {u.idEmpleado ? `${u.idEmpleado.nombre} ${u.idEmpleado.apellido}` : '-'}
                     </td>
-                    <td>{u.idEmpleado?.cargo || 'Sin definir'}</td>
+                    <td>
+                      <div style={{ fontWeight: 500 }}>{u.idEmpleado?.cargo || 'Sin definir'}</div>
+                      {u.idEmpleado?.codOfic?.desDpto && (
+                        <div style={{ fontSize: '0.72rem', color: '#0369a1', fontWeight: 600, marginTop: '2px' }}>
+                          {u.idEmpleado.codOfic.desDpto}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       {respObj ? (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -673,17 +703,38 @@ export default function Usuarios() {
                       </select>
                     </td>
                     <td>
-                      <button
-                        className="btn btn-info btn-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setUsuarioSeleccionado(u);
-                          setActiveTab('summary');
-                          setSelectedRolId('');
-                        }}
-                      >
-                        Permisos
-                      </button>
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        {puedeEditar && u.idEmpleado?.idEmpleado && (
+                          <button
+                            className="btn btn-warning btn-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const ofi = u.idEmpleado.codOfic;
+                              setSedeEditSearch(ofi ? `[${ofi.codDpto}] ${ofi.desDpto}` : '');
+                              setShowSedeEditDrop(false);
+                              setEditEmpModal({
+                                idEmpleado: Number(u.idEmpleado.idEmpleado),
+                                nombre: `${u.idEmpleado.nombre} ${u.idEmpleado.apellido}`,
+                                cargo: u.idEmpleado.cargo || '',
+                                codOfic: ofi?.codOfic ? String(ofi.codOfic) : '',
+                              });
+                            }}
+                          >
+                            Editar
+                          </button>
+                        )}
+                        <button
+                          className="btn btn-info btn-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setUsuarioSeleccionado(u);
+                            setActiveTab('summary');
+                            setSelectedRolId('');
+                          }}
+                        >
+                          Permisos
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -1322,6 +1373,60 @@ export default function Usuarios() {
                 />
               </div>
 
+              <div className="form-group">
+                <label>Sede / Facultad (Nivel 1 o 2 - Opcional)</label>
+                <div className="autocomplete-container">
+                  <input
+                    type="text"
+                    value={sedeNewSearch}
+                    placeholder="Buscar Campus (N1) o Facultad (N2)..."
+                    onChange={e => {
+                      setSedeNewSearch(e.target.value);
+                      setFormUsr({ ...formUsr, codOfic: '' });
+                      setShowSedeNewDrop(true);
+                    }}
+                    onFocus={() => setShowSedeNewDrop(true)}
+                    onBlur={() => setTimeout(() => setShowSedeNewDrop(false), 200)}
+                  />
+                  {showSedeNewDrop && (
+                    <ul className="autocomplete-dropdown">
+                      <li
+                        className="autocomplete-item"
+                        onMouseDown={() => {
+                          setFormUsr({ ...formUsr, codOfic: '' });
+                          setSedeNewSearch('');
+                          setShowSedeNewDrop(false);
+                        }}
+                      >
+                        <em>-- Administración Central / General --</em>
+                      </li>
+                      {(data?.todasOficinas || [])
+                        .filter((o: any) => {
+                          if (o.nivel !== 1 && o.nivel !== 2) return false;
+                          const q = sedeNewSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return `${o.codDpto} ${o.desDpto}`.toLowerCase().includes(q);
+                        })
+                        .slice(0, 20)
+                        .map((o: any) => (
+                          <li
+                            key={o.codOfic}
+                            className="autocomplete-item"
+                            onMouseDown={() => {
+                              setFormUsr({ ...formUsr, codOfic: String(o.codOfic) });
+                              setSedeNewSearch(`[${o.codDpto}] ${o.desDpto}`);
+                              setShowSedeNewDrop(false);
+                            }}
+                          >
+                            <strong>[{o.codDpto}]</strong> {o.desDpto}{' '}
+                            <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(N{o.nivel})</span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
               <div className="section-label" style={{ gridColumn: '1 / -1', margin: '0.5rem 0 0.25rem 0' }}>Datos de la Cuenta de Acceso</div>
 
               <div className="form-group">
@@ -1398,6 +1503,107 @@ export default function Usuarios() {
               </button>
               <button className="btn btn-primary" onClick={handleRegistrar}>
                 Registrar Empleado y Cuenta
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== MODAL: EDITAR CARGO Y SEDE ==================== */}
+      {editEmpModal && (
+        <div className="modal-overlay">
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h2 className="modal-title">Editar Datos de Personal</h2>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: '1rem' }}>
+              Funcionario: <strong>{editEmpModal.nombre}</strong>
+            </p>
+            <div className="form-grid">
+              <div className="form-group form-group-full">
+                <label>Cargo Institucional</label>
+                <input
+                  type="text"
+                  value={editEmpModal.cargo}
+                  onChange={e => setEditEmpModal({ ...editEmpModal, cargo: e.target.value })}
+                  placeholder="Ej. Director de Carrera, Decano, Auxiliar..."
+                />
+              </div>
+              <div className="form-group form-group-full">
+                <label>Sede / Facultad (Nivel 1 o 2)</label>
+                <div className="autocomplete-container">
+                  <input
+                    type="text"
+                    value={sedeEditSearch}
+                    placeholder="Buscar Campus (N1) o Facultad (N2)..."
+                    onChange={e => {
+                      setSedeEditSearch(e.target.value);
+                      setEditEmpModal({ ...editEmpModal, codOfic: '' });
+                      setShowSedeEditDrop(true);
+                    }}
+                    onFocus={() => setShowSedeEditDrop(true)}
+                    onBlur={() => setTimeout(() => setShowSedeEditDrop(false), 200)}
+                  />
+                  {showSedeEditDrop && (
+                    <ul className="autocomplete-dropdown">
+                      <li
+                        className="autocomplete-item"
+                        onMouseDown={() => {
+                          setEditEmpModal({ ...editEmpModal, codOfic: '' });
+                          setSedeEditSearch('');
+                          setShowSedeEditDrop(false);
+                        }}
+                      >
+                        <em>-- Administración Central / General --</em>
+                      </li>
+                      {(data?.todasOficinas || [])
+                        .filter((o: any) => {
+                          if (o.nivel !== 1 && o.nivel !== 2) return false;
+                          const q = sedeEditSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return `${o.codDpto} ${o.desDpto}`.toLowerCase().includes(q);
+                        })
+                        .slice(0, 20)
+                        .map((o: any) => (
+                          <li
+                            key={o.codOfic}
+                            className="autocomplete-item"
+                            onMouseDown={() => {
+                              setEditEmpModal({ ...editEmpModal, codOfic: String(o.codOfic) });
+                              setSedeEditSearch(`[${o.codDpto}] ${o.desDpto}`);
+                              setShowSedeEditDrop(false);
+                            }}
+                          >
+                            <strong>[{o.codDpto}]</strong> {o.desDpto}{' '}
+                            <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(N{o.nivel})</span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
+              <button className="btn btn-secondary" onClick={() => setEditEmpModal(null)}>
+                Cancelar
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={async () => {
+                  try {
+                    await editarEmpleado({
+                      variables: {
+                        idEmpleado: editEmpModal.idEmpleado,
+                        cargo: editEmpModal.cargo,
+                        codOfic: editEmpModal.codOfic ? parseInt(editEmpModal.codOfic) : 0,
+                      }
+                    });
+                    setEditEmpModal(null);
+                    refetch();
+                  } catch (err: any) {
+                    alert('Error al guardar cambios: ' + err.message);
+                  }
+                }}
+              >
+                Guardar Cambios
               </button>
             </div>
           </div>

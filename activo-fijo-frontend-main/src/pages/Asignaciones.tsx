@@ -4,6 +4,7 @@ import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import { GET_ASIGNACIONES_PAGINADAS } from '../graphql/queries';
 import { QRCodeImage, Code39Barcode } from '../utils/barcodes';
+import { filtrarResponsablesPorSede } from '../utils/sedeFiltro';
 import { getAssetQrUrl } from '../utils/qrConfig';
 import { agruparActivosPorRango } from '../utils/agruparActivos';
 
@@ -40,6 +41,11 @@ const GET_CATS = gql`
         apellido
         numeroDocumento
         cargo
+        codOfic {
+          codOfic
+          codDpto
+          desDpto
+        }
       }
     }
     todosTiposAsig {
@@ -377,12 +383,23 @@ const {
     setShowRespDropdown(false);
   };
 
-  const filteredResponsiblesModal = cats?.todosResponsables?.filter((r: any) => {
+  const [mostrarTodosResp, setMostrarTodosResp] = useState(false);
+
+  const oficinaModalObj = cats?.todasOficinas?.find(
+    (o: any) => String(o.codOfic) === String(form.codOfic)
+  );
+  const {
+    lista: respModalPorSede,
+    filtradoPorSede: respModalFiltradoPorSede,
+    sedeNombre: sedeModalNombre,
+  } = filtrarResponsablesPorSede(cats?.todosResponsables || [], oficinaModalObj, mostrarTodosResp);
+
+  const filteredResponsiblesModal = respModalPorSede.filter((r: any) => {
     const code = r.codEstprog.toLowerCase();
     const name = `${r.codEmp.nombre} ${r.codEmp.apellido}`.toLowerCase();
     const query = respSearch.toLowerCase();
     return code.includes(query) || name.includes(query);
-  }) || [];
+  });
 
   // 4. Modal Asset Selection Autocomplete
   const handleSelectActivoModal = (a: any) => {
@@ -577,7 +594,8 @@ const handleEditarTipoAsig = async () => {
       });
       setOficinaSearch('');
       setRespSearch('');
-      await Promise.all([refetchAsignacionesActivas(), refetch(), refetchCats()]);
+      await refetchAsignacionesActivas();
+      refetch();
       alert('Asignación creada correctamente.');
     } catch (e: any) {
       setGuardando(false);
@@ -597,7 +615,8 @@ const handleEditarTipoAsig = async () => {
           fechaFin: new Date().toISOString().split('T')[0]
         }
       });
-      await Promise.all([refetchAsignacionesActivas(), refetch(), refetchCats()]);
+      await refetchAsignacionesActivas();
+      refetch();
       alert('Asignación anulada.');
     } catch (e: any) {
       alert('Error al anular: ' + e.message);
@@ -647,6 +666,7 @@ const handleEditarTipoAsig = async () => {
           { label: 'Nueva Asignación', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
           { label: 'Tipos de Asignación', icon: '▤', onClick: () => { setTipoAsigEditando(null); setFormTipoAsig({ tipoAsig: '', des: '', abrev: '' }); setShowTiposModal(true); } }
         ] : []),
+        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
       ]}
     >
       {/* Filtros */}
@@ -1022,7 +1042,18 @@ const handleEditarTipoAsig = async () => {
                   </div>
 
                   <div className="form-group">
-                    <label>Responsable *</label>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <label style={{ margin: 0 }}>Responsable *</label>
+                      {(respModalFiltradoPorSede || mostrarTodosResp) && oficinaModalObj && (
+                        <button
+                          type="button"
+                          onClick={() => setMostrarTodosResp(v => !v)}
+                          style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                        >
+                          {mostrarTodosResp ? 'Filtrar por sede' : `${sedeModalNombre} · Ver todos`}
+                        </button>
+                      )}
+                    </div>
                     <div className="autocomplete-container">
                       <input
                         type="text"

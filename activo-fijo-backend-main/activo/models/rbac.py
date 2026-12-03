@@ -84,6 +84,14 @@ class in_empleado(models.Model):
         related_name='subordinados',
         db_column='id_empleado_jefe'
     )
+    cod_ofic = models.ForeignKey(
+        'in_oficina',
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='empleados',
+        db_column='cod_ofic',
+        verbose_name='Sede / Oficina'
+    )
 
     class Meta:
         db_table = 'in_empleado'
