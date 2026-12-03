@@ -22,8 +22,8 @@ class Command(BaseCommand):
 
             # ACTIVOS
             'ver_activos', 'crear_activo', 'editar_activo', 'eliminar_activo',
-            'solicitar_baja', 'solicitar_reevaluo', 'solicitar_transferencia',
-            'autorizar_baja', 'autorizar_reevaluo', 'autorizar_transferencia',
+            'solicitar_baja', 'solicitar_transferencia',
+            'autorizar_baja', 'autorizar_transferencia',
 
             # ASIGNACIONES
             'ver_asignaciones', 'crear_asignacion', 'editar_asignacion', 'eliminar_asignacion',
@@ -33,8 +33,8 @@ class Command(BaseCommand):
             'ver_motivos_baja', 'crear_motivo_baja', 'editar_motivo_baja', 'eliminar_motivo_baja',
 
             # REEVALÚOS
-            'ver_reevaluos',
-            'ver_tipos_reevaluo', 'crear_tipo_reevaluo', 'editar_tipo_reevaluo', 'eliminar_tipo_reevaluo',
+
+
 
             # TRANSFERENCIAS
             'ver_transferencias',
@@ -62,7 +62,7 @@ class Command(BaseCommand):
             # Garantías
             'ver_garantias', 'crear_garantia', 'editar_garantia', 'eliminar_garantia',
             # Tipo de Cambio
-            'ver_tipo_cambio', 'crear_tipo_cambio', 'editar_tipo_cambio', 'eliminar_tipo_cambio',
+
             # Condición de Activo
             'ver_condicion_activo', 'crear_condicion_activo', 'editar_condicion_activo', 'eliminar_condicion_activo',
             # Estado de Activo
@@ -90,10 +90,10 @@ class Command(BaseCommand):
             'ver_proveedores', 'crear_proveedor', 'editar_proveedor', 'eliminar_proveedor',
 
             # ÓRDENES
-            'ver_ordenes', 'crear_orden', 'autorizar_orden', 'eliminar_orden',
+
 
             # FACTURAS
-            'ver_facturas', 'crear_factura', 'editar_factura', 'eliminar_factura',
+
 
             # UBICACIONES
             'ver_ubicaciones', 'crear_ubicacion', 'editar_ubicacion', 'eliminar_ubicacion',
@@ -106,7 +106,7 @@ class Command(BaseCommand):
             'ver_tipos_ingreso', 'crear_tipo_ingreso', 'editar_tipo_ingreso', 'eliminar_tipo_ingreso',
 
             # DEPRECIACIONES
-            'ver_depreciaciones', 'crear_depreciacion', 'eliminar_depreciacion',
+            'ver_depreciaciones',
 
             # REPORTES
             'ver_reportes', 'exportar_reportes',
@@ -177,11 +177,11 @@ class Command(BaseCommand):
         c = asignar_permisos(supervisor_rol, [
             'ver_dashboard', 'ver_auditoria',
             'ver_activos', 'crear_activo', 'editar_activo',
-            'solicitar_baja', 'solicitar_reevaluo', 'solicitar_transferencia',
-            'autorizar_baja', 'autorizar_reevaluo', 'autorizar_transferencia',
+            'solicitar_baja', 'solicitar_transferencia',
+            'autorizar_baja', 'autorizar_transferencia',
             'ver_asignaciones', 'crear_asignacion', 'editar_asignacion',
             'ver_bajas', 'ver_motivos_baja', 'crear_motivo_baja', 'editar_motivo_baja', 'eliminar_motivo_baja',
-            'ver_reevaluos', 'ver_tipos_reevaluo', 'crear_tipo_reevaluo', 'editar_tipo_reevaluo', 'eliminar_tipo_reevaluo',
+
             'ver_transferencias',
             'ver_vehiculos', 'crear_vehiculo', 'editar_vehiculo',
             'ver_mantenimientos', 'registrar_mantenimiento', 'editar_mantenimiento',
@@ -192,7 +192,7 @@ class Command(BaseCommand):
             'ver_categorias', 'crear_categoria',
             'ver_grupos', 'crear_grupo', 'editar_grupo',
             'ver_garantias', 'crear_garantia', 'editar_garantia',
-            'ver_tipo_cambio', 'crear_tipo_cambio', 'editar_tipo_cambio',
+
             'ver_condicion_activo', 'crear_condicion_activo', 'editar_condicion_activo',
             'ver_estado_activo', 'crear_estado_activo', 'editar_estado_activo',
             'ver_industrias', 'crear_industria', 'editar_industria',
@@ -204,13 +204,13 @@ class Command(BaseCommand):
             'ver_materiales', 'crear_material', 'editar_material',
             'ver_funciones', 'crear_funcion', 'editar_funcion',
             'ver_proveedores', 'crear_proveedor', 'editar_proveedor',
-            'ver_ordenes', 'crear_orden', 'autorizar_orden',
-            'ver_facturas', 'crear_factura', 'editar_factura',
+
+
             'ver_ubicaciones', 'crear_ubicacion', 'editar_ubicacion',
             'ver_responsables', 'crear_responsable', 'editar_responsable',
             'ver_ingresos', 'crear_ingreso', 'editar_ingreso',
             'ver_tipos_ingreso', 'crear_tipo_ingreso', 'editar_tipo_ingreso', 'eliminar_tipo_ingreso',
-            'ver_depreciaciones', 'crear_depreciacion',
+            'ver_depreciaciones',
             'ver_reportes', 'exportar_reportes',
             'gestionar_roles', 'gestionar_permisos',
         ])
@@ -220,10 +220,10 @@ class Command(BaseCommand):
         c = asignar_permisos(operador_rol, [
             'ver_dashboard',
             'ver_activos', 'crear_activo', 'editar_activo',
-            'solicitar_baja', 'solicitar_reevaluo', 'solicitar_transferencia',
+            'solicitar_baja', 'solicitar_transferencia',
             'ver_asignaciones', 'crear_asignacion', 'editar_asignacion',
             'ver_bajas',
-            'ver_reevaluos',
+
             'ver_transferencias',
             'ver_vehiculos', 'crear_vehiculo', 'editar_vehiculo',
             'ver_mantenimientos', 'registrar_mantenimiento', 'editar_mantenimiento',
@@ -233,7 +233,7 @@ class Command(BaseCommand):
             'ver_categorias', 'crear_categoria',
             'ver_grupos', 'crear_grupo', 'editar_grupo',
             'ver_garantias', 'crear_garantia', 'editar_garantia',
-            'ver_tipo_cambio', 'crear_tipo_cambio', 'editar_tipo_cambio',
+
             'ver_condicion_activo', 'crear_condicion_activo', 'editar_condicion_activo',
             'ver_estado_activo', 'crear_estado_activo', 'editar_estado_activo',
             'ver_industrias', 'crear_industria', 'editar_industria',
@@ -245,8 +245,8 @@ class Command(BaseCommand):
             'ver_materiales', 'crear_material', 'editar_material',
             'ver_funciones', 'crear_funcion', 'editar_funcion',
             'ver_proveedores', 'crear_proveedor', 'editar_proveedor',
-            'ver_ordenes', 'crear_orden',
-            'ver_facturas', 'crear_factura', 'editar_factura',
+
+
             'ver_ubicaciones', 'crear_ubicacion', 'editar_ubicacion',
             'ver_responsables', 'crear_responsable', 'editar_responsable',
             'ver_ingresos', 'crear_ingreso', 'editar_ingreso',
@@ -264,7 +264,7 @@ class Command(BaseCommand):
             'ver_mantenimientos', 'registrar_mantenimiento', 'editar_mantenimiento',
             'ver_empleados',
             'ver_marcas', 'ver_modelos', 'ver_categorias', 'ver_grupos',
-            'ver_garantias', 'ver_tipo_cambio', 'ver_condicion_activo',
+            'ver_garantias', 'ver_condicion_activo',
             'ver_estado_activo', 'ver_industrias', 'ver_unidad_medida',
             'ver_gestiones', 'ver_partes', 'ver_atributos', 'ver_tipos', 'ver_materiales', 'ver_funciones',
             'ver_ubicaciones', 'ver_responsables', 'ver_depreciaciones',
@@ -283,12 +283,12 @@ class Command(BaseCommand):
             'ver_activos', 'crear_activo', 'editar_activo',
             'ver_vehiculos', 'crear_vehiculo', 'editar_vehiculo',
             'ver_marcas', 'ver_modelos', 'ver_categorias', 'ver_grupos',
-            'ver_garantias', 'ver_tipo_cambio', 'ver_condicion_activo',
+            'ver_garantias', 'ver_condicion_activo',
             'ver_estado_activo', 'ver_industrias', 'ver_unidad_medida',
             'ver_gestiones', 'ver_partes', 'ver_atributos', 'ver_tipos', 'ver_materiales', 'ver_funciones',
             'ver_ubicaciones', 'crear_ubicacion', 'editar_ubicacion',
             'ver_responsables',
-            'ver_depreciaciones', 'crear_depreciacion',
+            'ver_depreciaciones',
         ])
         self.stdout.write(f'  Inventario: {c} permisos nuevos asignados')
 

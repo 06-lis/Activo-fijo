@@ -1125,6 +1125,9 @@ class EditarIngreso(graphene.Mutation):
     class Arguments:
         nro_ingreso   = graphene.Int(required=True)
         glosa         = graphene.String()
+        estado = graphene.String()
+        nro_factura = graphene.Int()
+        acta_recep = graphene.String()
         cod_ofic_dest = graphene.Int()
         cod_prov      = graphene.Int()
         # ── Mejoras UAGRM: fotografías y visto bueno ─────────────────
@@ -1138,10 +1141,19 @@ class EditarIngreso(graphene.Mutation):
     ingreso = graphene.Field(InIngresoType)
     def mutate(root, info, nro_ingreso, glosa=None, cod_ofic_dest=None, cod_prov=None,
                foto_bien=None, foto_placa=None, vo_bo_nombre=None, vo_bo_cargo=None,
-               vo_bo_fecha=None, vo_bo_aprobado_por=None):
+               vo_bo_fecha=None, vo_bo_aprobado_por=None, estado=None, nro_factura=None, acta_recep=None):
         obj = in_ingreso.objects.get(pk=nro_ingreso)
         if in_activo.objects.filter(nro_ingreso_id=nro_ingreso, a_b='B').exists():
             raise Exception("No se puede editar un ingreso que tiene activos dados de baja.")
+        if estado is not None:
+            if estado not in ('E', 'A', 'C'):
+                raise Exception('Estado de ingreso no valido.')
+            obj.estado = estado
+        if nro_factura is not None: obj.nro_factura = nro_factura
+        if acta_recep is not None:
+            if len(acta_recep) > 20:
+                raise Exception('El acta de recepcion admite hasta 20 caracteres.')
+            obj.acta_recep = acta_recep
         if glosa         is not None: obj.glosa = glosa
         if cod_ofic_dest is not None:
             from activo.models import in_oficina
@@ -3635,9 +3647,6 @@ class Mutation(graphene.ObjectType):
     crear_parte          = CrearParte.Field()
     editar_parte         = EditarParte.Field()
     dar_de_baja_parte    = DarDeBajaParte.Field()
-    crear_revaluo        = CrearRevaluo.Field()
-    editar_revaluo       = EditarRevaluo.Field()
-    anular_revaluo       = AnularRevaluo.Field()
 
     # ── Jerarquías ──────────────────────────────────────────────
     crear_grupo          = CrearGrupo.Field()
@@ -3659,21 +3668,6 @@ class Mutation(graphene.ObjectType):
     dar_de_baja_responsable  = DarDeBajaResponsable.Field()
 
     # ── Compras ─────────────────────────────────────────────────
-    crear_solicitud      = CrearSolicitud.Field()
-    editar_solicitud     = EditarSolicitud.Field()
-    anular_solicitud     = AnularSolicitud.Field()
-    aprobar_solicitud    = AprobarSolicitud.Field()
-    rechazar_solicitud   = RechazarSolicitud.Field()
-    agregar_det_sol      = AgregarDetSol.Field()
-    editar_det_sol       = EditarDetSol.Field()
-    crear_oferta         = CrearOferta.Field()
-    editar_oferta        = EditarOferta.Field()
-    anular_oferta        = AnularOferta.Field()
-    agregar_det_ofer     = AgregarDetOfer.Field()
-    editar_det_ofer      = EditarDetOfer.Field()
-    crear_orden_compra   = CrearOrdenCompra.Field()
-    editar_orden_compra  = EditarOrdenCompra.Field()
-    anular_orden_compra  = AnularOrdenCompra.Field()
 
     # ── Ingreso ─────────────────────────────────────────────────
     crear_ingreso        = CrearIngreso.Field()
@@ -3694,7 +3688,6 @@ class Mutation(graphene.ObjectType):
     crear_pase_salida    = CrearPaseSalida.Field()
     cambiar_estado_pase  = CambiarEstadoPase.Field()
     guardar_inmueble     = GuardarInmueble.Field()
-    guardar_tasa_rev     = GuardarTasaRev.Field()
 
     # ── Asignación ──────────────────────────────────────────────
     crear_asignacion     = CrearAsignacion.Field()
@@ -3706,10 +3699,6 @@ class Mutation(graphene.ObjectType):
     cerrar_encargado     = CerrarEncargado.Field()
 
     # ── Revaluación y depreciación ──────────────────────────────
-    agregar_det_reval_con_depreciacion = AgregarDetRevalConDepreciacion.Field()
-    editar_det_reval                   = EditarDetReval.Field()
-    anular_det_reval                   = AnularDetReval.Field()
-    calcular_depreciacion_masiva       = CalcularDepreciacionMasiva.Field()
 
     # ── Atributos ───────────────────────────────────────────────
     crear_atributo           = CrearAtributo.Field()

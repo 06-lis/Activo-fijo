@@ -44,7 +44,6 @@ export const PERMISOS_METADATA: ModulePermissions[] = [
           { name: 'editar_activo', type: 'editar', label: 'Editar' },
           { name: 'eliminar_activo', type: 'eliminar', label: 'Eliminar' },
           { name: 'solicitar_baja', type: 'otro', label: 'Sol. Baja' },
-          { name: 'solicitar_reevaluo', type: 'otro', label: 'Sol. Revalúo' },
           { name: 'solicitar_transferencia', type: 'otro', label: 'Sol. Transf.' },
         ],
       },
@@ -99,61 +98,6 @@ export const PERMISOS_METADATA: ModulePermissions[] = [
     ],
   },
   {
-    id: 'contabilidad',
-    label: 'Contabilidad',
-    submodules: [
-      {
-        id: 'depreciaciones',
-        label: 'Depreciaciones',
-        actions: [
-          { name: 'ver_depreciaciones', type: 'ver', label: 'Ver' },
-          { name: 'crear_depreciacion', type: 'crear', label: 'Crear' },
-        ],
-      },
-      {
-        id: 'revaluos',
-        label: 'Revalúos',
-        actions: [
-          { name: 'ver_reevaluos', type: 'ver', label: 'Ver' },
-          { name: 'autorizar_reevaluo', type: 'otro', label: 'Aut. Revalúo' },
-          { name: 'ver_tipos_reevaluo', type: 'otro', label: 'Ver Tipos' },
-          { name: 'crear_tipo_reevaluo', type: 'otro', label: 'Crear Tipo' },
-          { name: 'editar_tipo_reevaluo', type: 'otro', label: 'Editar Tipo' },
-          { name: 'eliminar_tipo_reevaluo', type: 'otro', label: 'Eliminar Tipo' },
-        ],
-      },
-      {
-        id: 'ufvs',
-        label: 'Tasas UFV',
-        actions: [
-          { name: 'ver_tipo_cambio', type: 'ver', label: 'Ver' },
-          { name: 'crear_tipo_cambio', type: 'crear', label: 'Crear' },
-          { name: 'editar_tipo_cambio', type: 'editar', label: 'Editar' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'adquisiciones',
-    label: 'Adquisiciones',
-    submodules: [
-      {
-        id: 'adquisiciones',
-        label: 'Adquisiciones',
-        actions: [
-          { name: 'ver_ordenes', type: 'ver', label: 'Ver Órdenes' },
-          { name: 'crear_orden', type: 'crear', label: 'Crear Orden' },
-          { name: 'autorizar_orden', type: 'otro', label: 'Aut. Orden' },
-          { name: 'eliminar_orden', type: 'eliminar', label: 'Eliminar Orden' },
-          { name: 'ver_facturas', type: 'otro', label: 'Ver Facturas' },
-          { name: 'crear_factura', type: 'otro', label: 'Crear Factura' },
-          { name: 'editar_factura', type: 'otro', label: 'Editar Factura' },
-          { name: 'eliminar_factura', type: 'otro', label: 'Eliminar Factura' },
-        ],
-      },
-    ],
-  },
-  {
     id: 'reportes',
     label: 'Reportes y Auditoría',
     submodules: [
@@ -163,6 +107,7 @@ export const PERMISOS_METADATA: ModulePermissions[] = [
         actions: [
           { name: 'ver_reportes', type: 'ver', label: 'Ver' },
           { name: 'exportar_reportes', type: 'otro', label: 'Exportar' },
+          { name: 'ver_depreciaciones', type: 'otro', label: 'Ver depreciaciones' },
         ],
       },
       {

@@ -34,24 +34,6 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: 'contabilidad',
-    label: 'Contabilidad',
-    icon: '≡',
-    items: [
-      { label: 'Depreciaciones',  to: '/depreciaciones', icon: '▽', permission: 'ver_depreciaciones' },
-      { label: 'Revalúos',        to: '/revaluos',       icon: '△', permission: 'ver_reevaluos' },
-      { label: 'Tasas UFV',       to: '/ufvs',           icon: '$', permission: 'ver_tipo_cambio' },
-    ],
-  },
-  {
-    id: 'adquisiciones',
-    label: 'Adquisiciones',
-    icon: '⊕',
-    items: [
-      { label: 'Adquisiciones',   to: '/adquisiciones',  icon: '⊕', permission: 'ver_ordenes' },
-    ],
-  },
-  {
     id: 'reportes',
     label: 'Reportes y Auditoría',
     icon: '▤',
@@ -99,8 +81,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { user } = useAuth();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     gestion: true,
-    contabilidad: false,
-    adquisiciones: false,
     reportes: false,
     admin: false,
     catalogos: false,
@@ -181,7 +161,17 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 <span className="sidebar-group-icon">{group.icon}</span>
                 {!collapsed && (
                   <>
-                    <span className="sidebar-group-label">{group.label}</span>
+                    <span className="sidebar-group-label">
+  <span className="sidebar-group-name">
+    {group.label}
+  </span>
+  <span className="sidebar-group-description">
+    {group.id === 'gestion' && 'Bienes y movimientos'}
+    {group.id === 'reportes' && 'Control y seguimiento'}
+    {group.id === 'admin' && 'Usuarios y permisos'}
+    {group.id === 'catalogos' && 'Registros y parámetros'}
+  </span>
+</span>
                     <span className={`sidebar-group-arrow ${isOpen ? 'open' : ''}`}>›</span>
                   </>
                 )}

@@ -363,6 +363,8 @@ export default function Transferencias() {
   }, []);
   const [reporteTransferencia, setReporteTransferencia] = useState<any>(null);
   const [paginaTransferencias, setPaginaTransferencias] = useState(1);
+  const [busquedaTransferencias, setBusquedaTransferencias] = useState('');
+  const [campoBusqueda, setCampoBusqueda] = useState('nro');
   const registrosPorPagina = 20;
   const [transfCreada, setTransfCreada] = useState<number | null>(null);
   const [form, setForm] = useState({
@@ -392,10 +394,63 @@ export default function Transferencias() {
   const [showActivoExistDropdown, setShowActivoExistDropdown] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_TRANSFERENCIAS);
-  const totalTransferencias = data?.todasTransferencias?.length || 0;
-  const totalPaginas = Math.max(1, Math.ceil(totalTransferencias / registrosPorPagina));
-  const paginaActual = Math.min(paginaTransferencias, totalPaginas);
-  const transferenciasVisibles = [...(data?.todasTransferencias || [])].sort((a: any, b: any) => Number(b.codTransf) - Number(a.codTransf)).slice((paginaActual - 1) * registrosPorPagina, paginaActual * registrosPorPagina);
+  const normalizarBusqueda = (valor: any) =>
+  String(valor ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const consultaTransferencias = normalizarBusqueda(busquedaTransferencias);
+
+const transferenciasFiltradas = (data?.todasTransferencias || []).filter((t: any) => {
+  if (!consultaTransferencias) return true;
+
+  const estados: Record<string, string> = {
+    P: 'Pendiente',
+    A: 'Aprobado',
+    C: 'Completado',
+    R: 'Rechazado',
+    B: 'Anulado'
+  };
+
+  const camposOficina = (o: any) => [
+    o?.codOfic,
+    o?.codDpto,
+    o?.desDpto,
+    o?.codPadre?.codDpto,
+    o?.codPadre?.desDpto,
+    o?.codPadre?.codPadre?.codDpto,
+    o?.codPadre?.codPadre?.desDpto
+  ];
+
+  const origen = [formatOfficeName(t.codOfiRem), ...camposOficina(t.codOfiRem)];
+  const destino = [formatOfficeName(t.codOfiDest), ...camposOficina(t.codOfiDest)];
+  const activos = (t.inDetTranfSet || []).flatMap((d: any) => [d.nroActivo?.codActivo, d.nroActivo?.descripcion, d.nroActivo?.nroSerie]);
+  const coincide = (campos: any[]) => campos.some(c => normalizarBusqueda(c).includes(consultaTransferencias));
+  const numeroBuscado = consultaTransferencias.replace(/^#/, '');
+  switch (campoBusqueda) {
+    case 'nro': return String(t.codTransf).includes(numeroBuscado);
+    case 'origen': return coincide(origen);
+    case 'destino': return coincide(destino);
+    case 'asig': return [t.codAsigOr, t.codAsigDe].some(n => String(n) === numeroBuscado);
+    case 'activo': return coincide(activos);
+    case 'fecha': return String(t.fechaTransf) === consultaTransferencias;
+    case 'estado': return normalizarBusqueda(t.estado) === consultaTransferencias;
+    default: return coincide([t.codTransf, '#'+t.codTransf, t.codAsigOr, t.codAsigDe, t.fechaTransf, estados[t.estado], ...origen, ...destino, ...activos]);
+  }
+});
+
+const totalTransferencias = transferenciasFiltradas.length;
+const totalPaginas = Math.max(1, Math.ceil(totalTransferencias / registrosPorPagina));
+const paginaActual = Math.min(paginaTransferencias, totalPaginas);
+
+const transferenciasVisibles = [...transferenciasFiltradas]
+  .sort((a: any, b: any) => Number(b.codTransf) - Number(a.codTransf))
+  .slice(
+    (paginaActual - 1) * registrosPorPagina,
+    paginaActual * registrosPorPagina
+  );
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATS);
   const [crearTransf] = useMutation(CREAR_TRANSF);
   const [crearTransfAtomicas] = useMutation(CREAR_TRANSF_ATOMICAS);
@@ -801,9 +856,62 @@ export default function Transferencias() {
   return (
     <PageLayout
       title="Transferencias de Activos"
-      actions={[
-        ...(puedeCrear ? [{ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: handleNueva }] : []),
-      ]}
+toolbar={
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+    width: '100%',
+    padding: '6px 4px'
+  }}>
+    <div style={{ display: 'flex', alignItems: 'center', width: '390px', maxWidth: '100%', height: '40px', background: '#ffffff', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }}>
+      <select aria-label='Campo de busqueda' value={campoBusqueda} onChange={e => { setCampoBusqueda(e.target.value); setBusquedaTransferencias(''); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ width: '115px', flexShrink: 0, height: '100%', border: 'none', borderRight: '1px solid #cbd5e1', background: '#f1f5f9', color: '#17365d', fontSize: '13px', fontWeight: 600, padding: '0 8px', cursor: 'pointer' }}>
+        <option value='nro'>Nro.</option>
+        <option value='origen'>Origen</option>
+        <option value='destino'>Destino</option>
+        <option value='asig'>Asignación</option>
+        <option value='activo'>Activo</option>
+        <option value='fecha'>Fecha</option>
+        <option value='estado'>Estado</option>
+        <option value='todos'>Todos</option>
+      </select>
+      {campoBusqueda === 'estado' ? (
+        <select value={busquedaTransferencias} onChange={e => { setBusquedaTransferencias(e.target.value); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ flex: 1, minWidth: 0, height: '100%', border: 'none', background: '#ffffff', padding: '0 10px', fontSize: '13px' }}>
+          <option value=''>Seleccionar estado...</option>
+          <option value='P'>Pendiente</option>
+          <option value='A'>Aprobado</option>
+          <option value='C'>Completado</option>
+          <option value='R'>Rechazado</option>
+          <option value='B'>Anulado</option>
+        </select>
+      ) : (
+        <input autoComplete='off' type={campoBusqueda === 'fecha' ? 'date' : 'text'} placeholder={campoBusqueda === 'nro' ? 'Nro. transferencia...' : campoBusqueda === 'asig' ? 'Nro. asignacion...' : campoBusqueda === 'activo' ? 'Codigo o descripcion...' : 'Buscar...'} value={busquedaTransferencias} onChange={e => { setBusquedaTransferencias(e.target.value); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ flex: 1, minWidth: 0, width: '100%', height: '100%', padding: '0 10px', border: 'none', background: '#ffffff', fontSize: '13px', boxSizing: 'border-box' }} />
+      )}
+      <button type='button' title='Limpiar busqueda' aria-label='Limpiar busqueda' onClick={() => { setBusquedaTransferencias(''); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ width: '32px', height: '100%', flexShrink: 0, border: 'none', background: '#ffffff', color: '#64748b', fontSize: '20px', cursor: 'pointer' }}>&#215;</button>
+    </div>
+
+    {puedeCrear && (
+      <button
+        onClick={handleNueva}
+        style={{
+          marginLeft: 'auto',
+          height: '40px',
+          padding: '0 18px',
+          background: '#1a3c6e',
+          color: '#ffffff',
+          border: '1px solid #1a3c6e',
+          borderRadius: '4px',
+          fontSize: '13px',
+          fontWeight: 700,
+          cursor: 'pointer'
+        }}
+      >
+        + Nuevo
+      </button>
+    )}
+  </div>
+}
     >
       <div className="table-container" style={{ overflowX: 'auto' }}>
         <table>
@@ -835,10 +943,12 @@ export default function Transferencias() {
               ))
             ) : (
               <>
-                {data?.todasTransferencias?.length === 0 && (
+                {transferenciasFiltradas.length === 0 && (
                   <tr>
                     <td colSpan={8} className="empty" style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>
-                      No hay transferencias registradas
+                      {busquedaTransferencias.trim()
+  ? 'No se encontraron transferencias con esa búsqueda'
+  : 'No hay transferencias registradas'}
                     </td>
                   </tr>
                 )}

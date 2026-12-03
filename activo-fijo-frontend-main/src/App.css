@@ -1712,3 +1712,27 @@ tbody td:last-child { border-right: none; }
     display: none !important;
   }
 }
+
+/* Descripciones del menu lateral */
+.sidebar:not(.sidebar-collapsed) .sidebar-group {
+  margin-bottom: 5px;
+}
+
+.sidebar:not(.sidebar-collapsed) .sidebar-group-header {
+  min-height: 48px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-group-name {
+  display: block;
+}
+
+.sidebar-group-description {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #a6c5e7;
+  margin-top: 4px;
+}

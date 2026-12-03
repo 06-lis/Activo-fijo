@@ -202,7 +202,7 @@ export default function Ingresos() {
     try {
       if (editando) {
         await editarIngreso({ variables: {
-          nroIngreso: editando.nroIngreso,
+          nroIngreso: Number(editando.nroIngreso),
           glosa: form.glosa || null,
           estado: form.estado,
           nroFactura: form.nroFactura ? parseInt(form.nroFactura) : null,
@@ -240,6 +240,7 @@ export default function Ingresos() {
       }
       setShowModal(false);
       await Promise.all([refetch(), refetchCats()]);
+      alert(editando ? 'Ingreso actualizado correctamente.' : 'Ingreso registrado con exito.');
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -423,29 +424,27 @@ export default function Ingresos() {
               {!editando && <>
                   <div className="form-group">
                     <label>Gestión (año)</label>
-                    <input 
-                      list="gestiones-lista" 
-                      type="text" 
-                      inputMode="numeric"
-                      value={form.gestion} 
-                      onChange={e => setForm({...form, gestion: e.target.value.replace(/[^0-9]/g, '')})} 
-                      placeholder="Ej. 2026" 
-                    />
-                    <datalist id="gestiones-lista">
-                      {cats?.todasGestiones?.map((g: any) => (
-                        <option key={g.codGest} value={g.gestIni} />
-                      ))}
-                    </datalist>
+<select
+  value={form.gestion}
+  onChange={e => setForm({...form, gestion: e.target.value})}
+>
+  <option value="">Seleccionar gestión...</option>
+  {cats?.todasGestiones?.map((g: any) => (
+    <option key={g.codGest} value={g.gestIni}>
+      {g.gestIni}
+    </option>
+  ))}
+</select>
                   </div>
                 <div className="form-group">
                   <label>Acta de Recepción</label>
-                  <input value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
+                  <input autoComplete="off" value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
                 </div>
               </>}
 
               <div className="form-group form-group-full">
                 <label>Glosa / Descripción</label>
-                <input value={form.glosa} onChange={e => setForm({...form, glosa: e.target.value})} placeholder="Descripción del ingreso" />
+                <input autoComplete="off" value={form.glosa} onChange={e => setForm({...form, glosa: e.target.value})} placeholder="Descripción del ingreso" />
               </div>
 
               {!editando && <>
@@ -463,7 +462,7 @@ export default function Ingresos() {
                 <div className="form-group">
                   <label>Oficina Destino (Nivel 3) *</label>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={oficinaSearch}
                       onChange={e => {
@@ -505,7 +504,7 @@ export default function Ingresos() {
                 <div className="form-group">
                   <label>Responsable que Recepciona *</label>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={recepSearch}
                       onChange={e => {
@@ -539,7 +538,7 @@ export default function Ingresos() {
                 <div className="form-group">
                   <label>Responsable Destino *</label>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={destSearch}
                       onChange={e => {
@@ -573,7 +572,7 @@ export default function Ingresos() {
                 <div className="section-label">Documentos</div>
                 <div className="form-group">
                   <label>Fecha Recepción</label>
-                  <input type="date" value={form.fechaRecep} onChange={e => setForm({...form, fechaRecep: e.target.value})} />
+                  <input autoComplete="off" type="date" value={form.fechaRecep} onChange={e => setForm({...form, fechaRecep: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -585,11 +584,11 @@ export default function Ingresos() {
                       ?
                     </span>
                   </div>
-                  <input type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
+                  <input autoComplete="off" type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <label>Fecha Factura</label>
-                  <input type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
+                  <input autoComplete="off" type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -601,18 +600,18 @@ export default function Ingresos() {
                       ?
                     </span>
                   </div>
-                  <input type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
+                  <input autoComplete="off" type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
                 </div>
               </>}
 
               {editando && <>
                 <div className="form-group">
                   <label>Nro. Factura</label>
-                  <input type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
+                  <input autoComplete="off" type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <label>Acta Recepción</label>
-                  <input value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} />
+                  <input autoComplete="off" value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} />
                 </div>
               </>}
 
@@ -633,19 +632,19 @@ export default function Ingresos() {
               <div className="section-label">Visto Bueno de Autoridad Facultativa</div>
               <div className="form-group">
                 <label>Nombre de la autoridad (Decano / Director)</label>
-                <input value={form.voBoNombre} onChange={e => setForm({...form, voBoNombre: e.target.value})} placeholder="Nombre completo" />
+                <input autoComplete="off" value={form.voBoNombre} onChange={e => setForm({...form, voBoNombre: e.target.value})} placeholder="Nombre completo" />
               </div>
               <div className="form-group">
                 <label>Cargo</label>
-                <input value={form.voBoCargo} onChange={e => setForm({...form, voBoCargo: e.target.value})} placeholder="Ej: Decano de Facultad" />
+                <input autoComplete="off" value={form.voBoCargo} onChange={e => setForm({...form, voBoCargo: e.target.value})} placeholder="Ej: Decano de Facultad" />
               </div>
               <div className="form-group">
                 <label>Fecha de visto bueno</label>
-                <input type="date" value={form.voBoFecha} onChange={e => setForm({...form, voBoFecha: e.target.value})} />
+                <input autoComplete="off" type="date" value={form.voBoFecha} onChange={e => setForm({...form, voBoFecha: e.target.value})} />
               </div>
               <div className="form-group">
                 <label>ID empleado que aprueba</label>
-                <input type="number" value={form.voBoAprobadoPor} onChange={e => setForm({...form, voBoAprobadoPor: e.target.value})} placeholder="ID del empleado autorizador" />
+                <input autoComplete="off" type="number" value={form.voBoAprobadoPor} onChange={e => setForm({...form, voBoAprobadoPor: e.target.value})} placeholder="ID del empleado autorizador" />
               </div>
               {/* ─────────────────────────────────────────────────────── */}
             </div>

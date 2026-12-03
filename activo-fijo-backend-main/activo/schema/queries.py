@@ -85,8 +85,6 @@ class Query(graphene.ObjectType):
     todas_partes        = graphene.List(InParteType, solo_activas=graphene.Boolean())
     parte               = graphene.Field(InParteType, cod_parte=graphene.Int(required=True))
 
-    todos_revaluos      = graphene.List(InRevaluoType, estado=graphene.String())
-    revaluo             = graphene.Field(InRevaluoType, cod_reval=graphene.Int(required=True))
 
 
     # ── Jerarquías ──────────────────────────────────────────────
@@ -112,16 +110,9 @@ class Query(graphene.ObjectType):
 
     # ── Compras ─────────────────────────────────────────────────
     todas_solicitudes      = graphene.List(InSolicitudType, solo_activas=graphene.Boolean())
-    solicitud              = graphene.Field(InSolicitudType, nro_sol=graphene.Int(required=True))
-    det_sol_por_solicitud  = graphene.List(InDetSolType, nro_sol=graphene.Int(required=True))
 
-    todas_ofertas          = graphene.List(InOfertaType, estado=graphene.String())
-    oferta                 = graphene.Field(InOfertaType, nro_oferta=graphene.Int(required=True))
-    ofertas_por_solicitud  = graphene.List(InOfertaType, nro_sol=graphene.Int(required=True))
-    det_ofer_por_oferta    = graphene.List(InDetOferType, nro_oferta=graphene.Int(required=True))
 
     todas_ordenes_compra   = graphene.List(InOrdenCompraType, solo_activas=graphene.Boolean())
-    orden_compra           = graphene.Field(InOrdenCompraType, nro_compra=graphene.Int(required=True))
 
     # ── Ingresos ────────────────────────────────────────────────
     todos_ingresos     = graphene.List(InIngresoType, estado=graphene.String())
@@ -148,7 +139,6 @@ class Query(graphene.ObjectType):
 
     # ── Revaluación y depreciación ──────────────────────────────
     det_revals_por_activo      = graphene.List(InDetRevalType, nro_activo=graphene.Int(required=True))
-    det_revals_por_revaluo     = graphene.List(InDetRevalType, cod_reval=graphene.Int(required=True))
     dep_acumulada_por_activo   = graphene.List(InDepAcumuladaType, nro_activo=graphene.Int(required=True))
     dep_acumulada_por_periodo  = graphene.List(InDepAcumuladaType, gestion=graphene.Int(required=True), periodo=graphene.Int(required=True))
     ultimas_depreciaciones     = graphene.List(InDepAcumuladaType)
@@ -209,7 +199,6 @@ class Query(graphene.ObjectType):
     todas_bajas_detalladas  = graphene.List(InBajaActType)
     todos_vehiculos         = graphene.List(InVehicType)
     vehiculo_por_activo     = graphene.Field(InVehicType, nro_activo=graphene.Int(required=True))
-    todas_tasas_rev         = graphene.List(InTasaRevType)
 
     # ── Logs de auditoría ───────────────────────────────────────
     todos_logs_activos      = graphene.List(InLogActivoType)

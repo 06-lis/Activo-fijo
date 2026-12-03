@@ -57,62 +57,12 @@ export const GET_BAJAS_DATA = gql`
 `;
 
 // ==================== DEPRECIACIONES ====================
-export const GET_DEPRECIACIONES_DATA = gql`
-  query GetDepreciacionesData {
-    todosActivos(soloActivos: true) {
-      nroActivo
-      codActivo
-      descripcion
-      monto
-      fecAdqui
-      codGrupo {
-        codGrupo
-        desGrupo
-        tasaDepreciacion
-        vidaUtilDefault
-      }
-    }
-    ultimasDepreciaciones {
-      nroSerie
-      nroActivo {
-        nroActivo
-        codActivo
-        descripcion
-        monto
-        codGrupo {
-          desGrupo
-        }
-      }
-      depresiacion
-      acumulada
-      valorActual
-      valorRevaluo
-    }
-  }
-`;
 
-export const GET_DEP_ACUMULADA = gql`
-  query GetDepAcumulada($nroActivo: Int!) {
-    depAcumuladaPorActivo(nroActivo: $nroActivo) {
-      nroSerie
-      depresiacion
-      acumulada
-      valorActual
-      valorRevaluo
-    }
-  }
-`;
+
+
 
 // ==================== UFVS ====================
-export const GET_UFVS = gql`
-  query GetUfvs {
-    todasTasasRev {
-      nro
-      fecha
-      ufv
-    }
-  }
-`;
+
 
 // ==================== GRUPOS ====================
 export const GET_GRUPOS = gql`
@@ -173,31 +123,7 @@ export const GET_OFICINAS = gql`
 `;
 
 // ==================== REVALUOS ====================
-export const GET_REVALUOS = gql`
-  query GetRevaluos {
-    todosRevaluos {
-      codReval
-      tipoReval
-      documento
-      fechaIni
-      fechaFin
-      estado
-      inDetRevalSet {
-        vidaUtilMes
-        vidaUtilAno
-        costo
-        fechaReval
-        estado
-        nroActivo {
-          nroActivo
-          codActivo
-          descripcion
-          monto
-        }
-      }
-    }
-  }
-`;
+
 
 export const GET_CATALOGOS = gql`
   query GetCatalogos {
