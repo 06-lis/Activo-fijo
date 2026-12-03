@@ -15,10 +15,19 @@ function getOfficeUnifiedCode(ofic: any): string {
 }
 
 const GET_INGRESOS = gql`
-  query {
-    todosIngresos {
+  query IngresosPaginados(
+    $limit: Int!, $offset: Int!, $search: String, $anio: Int,
+    $mes: Int, $fecha: Date, $tipoIngreso: Int, $estado: String
+  ) {
+    todosIngresosPaginados(
+      limit: $limit, offset: $offset, search: $search, anio: $anio,
+      mes: $mes, fecha: $fecha, tipoIngreso: $tipoIngreso, estado: $estado
+    ) {
+      totalCount
+      results {
       nroIngreso
       gestion
+      tipoIngreso
       actaRecep
       glosa
       estado
@@ -27,11 +36,7 @@ const GET_INGRESOS = gql`
       nroFactura
       fechaFactura
       nroEgreso
-      
-codProv {
-  codProv
-  nombre
-}
+      codProv { codProv nombre }
       codOficDest {
         codOfic
         codDpto
@@ -47,6 +52,7 @@ codProv {
             nivel
           }
         }
+      }
       }
     }
   }
@@ -82,6 +88,12 @@ const GET_CATALOGOS = gql`
         cargo
       }
     }
+    todosEmpleados {
+      idEmpleado
+      nombre
+      apellido
+      cargo
+    }
   }
 `;
 
@@ -112,21 +124,6 @@ const CREAR_INGRESO = gql`
   }
 `;
 
-const EDITAR_INGRESO = gql`
-  mutation EditarIngreso($nroIngreso: Int!, $glosa: String, $estado: String, $nroFactura: Int, $actaRecep: String,
-    $fotoBien: String, $fotoPlaca: String,
-    $voBoNombre: String, $voBoCargo: String, $voBoFecha: Date, $voBoAprobadoPor: Int) {
-    editarIngreso(
-      nroIngreso: $nroIngreso, glosa: $glosa, estado: $estado, nroFactura: $nroFactura, actaRecep: $actaRecep,
-      fotoBien: $fotoBien, fotoPlaca: $fotoPlaca,
-      voBoNombre: $voBoNombre, voBoCargo: $voBoCargo,
-      voBoFecha: $voBoFecha, voBoAprobadoPor: $voBoAprobadoPor
-    ) {
-      ingreso { nroIngreso glosa estado fotoBien fotoPlaca voBoNombre voBoCargo voBoFecha voBoAprobadoPor }
-    }
-  }
-`;
-
 const estadoLabel: Record<string, string> = { 'E': 'Elaborado', 'A': 'Aprobado', 'C': 'Cerrado' };
 const estadoClass: Record<string, string> = { 'E': 'badge-warning', 'A': 'badge-success', 'C': 'badge-info' };
 
@@ -141,13 +138,18 @@ const FORM_VACIO = {
 export default function Ingresos() {
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_ingreso');
-  const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_ingreso');
 
   const [showModal, setShowModal] = useState(false);
-  const [editando, setEditando] = useState<any>(null);
   const [form, setForm] = useState<any>(FORM_VACIO);
+  const [paginaActual, setPaginaActual] = useState(1);
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroGestion, setFiltroGestion] = useState('');
+  const [filtroMes, setFiltroMes] = useState('');
+  const [filtroFecha, setFiltroFecha] = useState('');
+  const [filtroTipo, setFiltroTipo] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState('');
+  const ingresosPorPagina = 15;
 
-  // Autocomplete search states
   const [oficinaSearch, setOficinaSearch] = useState('');
   const [showOficinasDropdown, setShowOficinasDropdown] = useState(false);
 
@@ -157,13 +159,22 @@ export default function Ingresos() {
   const [destSearch, setDestSearch] = useState('');
   const [showDestDropdown, setShowDestDropdown] = useState(false);
 
-  const { data, loading, error, refetch } = useQuery(GET_INGRESOS);
+  const { data, loading, error, refetch } = useQuery(GET_INGRESOS, {
+    variables: {
+      limit: ingresosPorPagina,
+      offset: (paginaActual - 1) * ingresosPorPagina,
+      search: busqueda.trim() || null,
+      anio: filtroGestion ? parseInt(filtroGestion, 10) : null,
+      mes: filtroMes ? parseInt(filtroMes, 10) : null,
+      fecha: filtroFecha || null,
+      tipoIngreso: filtroTipo ? parseInt(filtroTipo, 10) : null,
+      estado: filtroEstado || null,
+    },
+  });
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS);
   const [crearIngreso] = useMutation(CREAR_INGRESO);
-  const [editarIngreso] = useMutation(EDITAR_INGRESO);
 
   const abrirNuevo = () => {
-    setEditando(null);
     setForm(FORM_VACIO);
     setOficinaSearch('');
     setRecepSearch('');
@@ -172,50 +183,19 @@ export default function Ingresos() {
     setShowModal(true);
   };
 
-  const abrirEditar = (i: any) => {
-    if (i.tieneBajas) {
-      alert('No se puede editar un ingreso que tiene activos dados de baja.');
+  const handleSubmit = async () => {
+    if (!form.codProv || !form.codOficDest || !form.codEmpRecep || !form.codEmpDest) {
+      alert('Por favor selecciona un Proveedor, Oficina Destino y ambos Responsables.');
       return;
     }
-    setEditando(i);
-    setForm({ ...FORM_VACIO, glosa: i.glosa || '', estado: i.estado || 'E', nroFactura: i.nroFactura || '', actaRecep: i.actaRecep || '',
-      fotoBien: i.fotoBien || '', fotoPlaca: i.fotoPlaca || '',
-      voBoNombre: i.voBoNombre || '', voBoCargo: i.voBoCargo || '', voBoFecha: i.voBoFecha || '', voBoAprobadoPor: i.voBoAprobadoPor || '' });
-
-    setShowModal(true);
-  };
-
-  const handleSubmit = async () => {
-    if (!editando) {
-      if (!form.codProv || !form.codOficDest || !form.codEmpRecep || !form.codEmpDest) {
-        alert('Por favor selecciona un Proveedor, Oficina Destino y ambos Responsables.');
-        return;
-      }
-      const oficSel = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOficDest));
-      if (!oficSel || Number(oficSel.nivel) !== 3) {
-        alert('La Oficina Destino debe ser obligatoriamente de Nivel 3.');
-        return;
-      }
-
+    const oficSel = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOficDest));
+    if (!oficSel || Number(oficSel.nivel) !== 3) {
+      alert('La Oficina Destino debe ser obligatoriamente de Nivel 3.');
+      return;
     }
 
     try {
-      if (editando) {
-        await editarIngreso({ variables: {
-          nroIngreso: editando.nroIngreso,
-          glosa: form.glosa || null,
-          estado: form.estado,
-          nroFactura: form.nroFactura ? parseInt(form.nroFactura) : null,
-          actaRecep: form.actaRecep || null,
-          fotoBien: form.fotoBien || null,
-          fotoPlaca: form.fotoPlaca || null,
-          voBoNombre: form.voBoNombre || null,
-          voBoCargo: form.voBoCargo || null,
-          voBoFecha: form.voBoFecha || null,
-          voBoAprobadoPor: form.voBoAprobadoPor ? parseInt(form.voBoAprobadoPor) : null,
-        }});
-      } else {
-        await crearIngreso({ variables: {
+      await crearIngreso({ variables: {
           gestion: form.gestion ? parseInt(form.gestion) : null,
           actaRecep: form.actaRecep || null,
           codProv: form.codProv ? parseInt(form.codProv) : null,
@@ -236,8 +216,7 @@ export default function Ingresos() {
           voBoCargo: form.voBoCargo || null,
           voBoFecha: form.voBoFecha || null,
           voBoAprobadoPor: form.voBoAprobadoPor ? parseInt(form.voBoAprobadoPor) : null,
-        }});
-      }
+      }});
       setShowModal(false);
       await Promise.all([refetch(), refetchCats()]);
     } catch (e: any) { alert('Error: ' + e.message); }
@@ -247,19 +226,19 @@ export default function Ingresos() {
   const handleSelectOficina = (o: any) => {
     const unified = getOfficeUnifiedCode(o);
     setForm({ ...form, codOficDest: o.codOfic });
-    setOficinaSearch(`[${unified}] ${o.desDpto}`);
+    setOficinaSearch(unified);
     setShowOficinasDropdown(false);
   };
 
   const handleSelectRecep = (r: any) => {
     setForm({ ...form, codEmpRecep: r.codResp });
-    setRecepSearch(`${r.codEstprog} - ${r.codEmp.nombre} ${r.codEmp.apellido} | ${r.codEmp.cargo}`);
+    setRecepSearch(r.codEstprog);
     setShowRecepDropdown(false);
   };
 
   const handleSelectDest = (r: any) => {
     setForm({ ...form, codEmpDest: r.codResp });
-    setDestSearch(`${r.codEstprog} - ${r.codEmp.nombre} ${r.codEmp.apellido} | ${r.codEmp.cargo}`);
+    setDestSearch(r.codEstprog);
     setShowDestDropdown(false);
   };
 
@@ -276,11 +255,9 @@ export default function Ingresos() {
     const matches = all.filter((o: any) => {
       const fullCode = getOfficeFullCode(o).toLowerCase();
       const unifiedCode = fullCode.replace(/-/g, '');
-      const text = (o.desDpto || '').toLowerCase();
       return (
         fullCode.includes(query) ||
-        unifiedCode.includes(queryNoHyphen) ||
-        text.includes(query)
+        unifiedCode.includes(queryNoHyphen)
       );
     });
 
@@ -296,18 +273,21 @@ export default function Ingresos() {
   }, [cats?.todasOficinas, oficinaSearch]);
 
   const filteredResponsiblesRecep = cats?.todosResponsables?.filter((r: any) => {
-    const code = r.codEstprog.toLowerCase();
-    const name = `${r.codEmp.nombre} ${r.codEmp.apellido}`.toLowerCase();
-    const query = recepSearch.toLowerCase();
-    return code.includes(query) || name.includes(query);
+    return String(r.codEstprog || '').toLowerCase().includes(recepSearch.trim().toLowerCase());
   }) || [];
 
   const filteredResponsiblesDest = cats?.todosResponsables?.filter((r: any) => {
-    const code = r.codEstprog.toLowerCase();
-    const name = `${r.codEmp.nombre} ${r.codEmp.apellido}`.toLowerCase();
-    const query = destSearch.toLowerCase();
-    return code.includes(query) || name.includes(query);
+    return String(r.codEstprog || '').toLowerCase().includes(destSearch.trim().toLowerCase());
   }) || [];
+
+  const ingresos = data?.todosIngresosPaginados?.results || [];
+  const totalIngresos = data?.todosIngresosPaginados?.totalCount || 0;
+  const totalPaginas = Math.ceil(totalIngresos / ingresosPorPagina);
+  const paginaSegura = Math.min(paginaActual, totalPaginas || 1);
+  const actualizarFiltro = (actualizar: () => void) => {
+    actualizar();
+    setPaginaActual(1);
+  };
 
   if (error) return <div className="error">Error: {error.message}</div>;
 
@@ -319,12 +299,51 @@ export default function Ingresos() {
       ]}
     >
 
+      <div className="flex flex-wrap gap-3 mb-4 items-end">
+        <div className="form-group">
+          <label>Buscar por código, Nro., acta, proveedor u oficina</label>
+          <input value={busqueda} onChange={e => actualizarFiltro(() => setBusqueda(e.target.value))} placeholder="Código o texto..." />
+        </div>
+        <div className="form-group">
+          <label>Año</label>
+          <input type="number" value={filtroGestion} onChange={e => actualizarFiltro(() => setFiltroGestion(e.target.value))} placeholder="Gestión" />
+        </div>
+        <div className="form-group">
+          <label>Mes</label>
+          <select value={filtroMes} onChange={e => actualizarFiltro(() => setFiltroMes(e.target.value))}>
+            <option value="">Todos</option>
+            {Array.from({ length: 12 }, (_, index) => (
+              <option key={index + 1} value={index + 1}>{index + 1}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-group">
+          <label>Fecha (recepción, factura o egreso)</label>
+          <input type="date" value={filtroFecha} onChange={e => actualizarFiltro(() => setFiltroFecha(e.target.value))} />
+        </div>
+        <div className="form-group">
+          <label>Tipo de ingreso (código)</label>
+          <input type="number" value={filtroTipo} onChange={e => actualizarFiltro(() => setFiltroTipo(e.target.value))} placeholder="Tipo" />
+        </div>
+        <div className="form-group">
+          <label>Estado</label>
+          <select value={filtroEstado} onChange={e => actualizarFiltro(() => setFiltroEstado(e.target.value))}>
+            <option value="">Todos</option>
+            <option value="E">Elaborado</option>
+            <option value="A">Aprobado</option>
+            <option value="C">Cerrado</option>
+            <option value="B">Anulado</option>
+          </select>
+        </div>
+      </div>
+
       <div className="table-container">
         <table>
           <thead>
             <tr>
               <th>Nro.</th>
               <th>Gestión</th>
+              <th>Tipo</th>
               <th>Acta Recep.</th>
               <th>Glosa</th>
               <th>Proveedor</th>
@@ -332,7 +351,6 @@ export default function Ingresos() {
               <th>Fecha Recep.</th>
               <th>Nro. Factura</th>
               <th>Estado</th>
-              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -341,6 +359,7 @@ export default function Ingresos() {
                 <tr key={idx} className="animate-pulse border-b border-slate-700/30">
                   <td><div className="h-4 bg-slate-700 rounded w-8"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-12"></div></td>
+                  <td><div className="h-4 bg-slate-700 rounded w-8"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-36"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-28"></div></td>
@@ -348,22 +367,19 @@ export default function Ingresos() {
                   <td><div className="h-4 bg-slate-700 rounded w-20"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
                   <td><div className="h-5 bg-slate-700 rounded-full w-16"></div></td>
-                  <td><div className="h-6 bg-slate-700 rounded w-12 ml-auto"></div></td>
                 </tr>
               ))
             ) : (
               <>
-                {data?.todosIngresos?.length === 0 && (
+                {ingresos.length === 0 && (
                   <tr><td colSpan={10} className="empty">No hay ingresos registrados</td></tr>
                 )}
-                
-{[...(data?.todosIngresos || [])]
-  .sort((a: any, b: any) => Number(a.nroIngreso) - Number(b.nroIngreso))
-  .map((i: any) => (
+                {ingresos.map((i: any) => (
 
                   <tr key={i.nroIngreso} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                     <td><strong>#{i.nroIngreso}</strong></td>
                     <td>{i.gestion || '-'}</td>
+                    <td>{i.tipoIngreso ?? '-'}</td>
                     <td>{i.actaRecep || '-'}</td>
                     <td className="max-w-[200px] truncate" title={i.glosa}>{i.glosa || '-'}</td>
                    <td>{i.codProv?.codProv ?? '-'}</td>
@@ -378,33 +394,9 @@ export default function Ingresos() {
                 <td>{i.fechaRecep || '-'}</td>
                 <td>{i.nroFactura || '-'}</td>
                 <td>
-                  {i.tieneBajas ? (
-                    <span className="badge badge-danger" title="El ingreso tiene activos dados de baja y no puede editarse">
-                      De baja
-                    </span>
-                  ) : (
-                    <span className={`badge ${estadoClass[i.estado] || 'badge-secondary'}`}>
-                      {estadoLabel[i.estado] || i.estado || '-'}
-                    </span>
-                  )}
-                </td>
-                <td>
-                  {puedeEditar && (
-                    <div className="btn-group">
-                      {i.tieneBajas ? (
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          disabled
-                          title="No editable: el ingreso tiene activos dados de baja"
-                          style={{ opacity: 0.55, cursor: 'not-allowed' }}
-                        >
-                          No editable
-                        </button>
-                      ) : (
-                        <button className="btn btn-warning btn-sm" onClick={() => abrirEditar(i)}>Editar</button>
-                      )}
-                    </div>
-                  )}
+                  <span className={`badge ${estadoClass[i.estado] || 'badge-secondary'}`}>
+                    {estadoLabel[i.estado] || i.estado || '-'}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -414,13 +406,25 @@ export default function Ingresos() {
         </table>
       </div>
 
+      <div className="pagination">
+        <span>Página {paginaSegura} de {totalPaginas || 1} — {totalIngresos} registros</span>
+        <div className="pagination-controls">
+          <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.max(1, p - 1))} disabled={paginaSegura === 1}>
+            &laquo; Anterior
+          </button>
+          <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.min(totalPaginas || 1, p + 1))} disabled={paginaSegura >= (totalPaginas || 1)}>
+            Siguiente &raquo;
+          </button>
+        </div>
+      </div>
+
       {showModal && (
         <div className="modal-overlay">
           <div className="modal" style={{ width: '820px', maxWidth: '95vw' }} onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{editando ? 'Editar Ingreso' : 'Registrar Nuevo Ingreso'}</h2>
+            <h2 className="modal-title">Registrar Nuevo Ingreso</h2>
 
             <div className="form-grid">
-              {!editando && <>
+              <>
                   <div className="form-group">
                     <label>Gestión (año)</label>
                     <input 
@@ -441,21 +445,21 @@ export default function Ingresos() {
                   <label>Acta de Recepción</label>
                   <input value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
                 </div>
-              </>}
+              </>
 
               <div className="form-group form-group-full">
                 <label>Glosa / Descripción</label>
                 <input value={form.glosa} onChange={e => setForm({...form, glosa: e.target.value})} placeholder="Descripción del ingreso" />
               </div>
 
-              {!editando && <>
+              <>
                 <div className="section-label">Proveedor y Destino</div>
                 <div className="form-group">
                   <label>Proveedor</label>
                   <select value={form.codProv} onChange={e => setForm({...form, codProv: e.target.value})}>
                     <option value="">Seleccionar...</option>
                     {cats?.todosProvedores?.map((p: any) => (
-                      <option key={p.codProv} value={p.codProv}>{p.nombre}</option>
+                      <option key={p.codProv} value={p.codProv}>[{p.codProv}] {p.nombre}</option>
                     ))}
                   </select>
                 </div>
@@ -477,7 +481,7 @@ export default function Ingresos() {
                         }
                       }}
                       onBlur={() => setTimeout(() => setShowOficinasDropdown(false), 200)}
-                      placeholder="Buscar por código (1-01-01) o nombre..."
+                      placeholder="Buscar por código (1-01-01)..."
                     />
                     {showOficinasDropdown && oficinaSearch.trim().length > 0 && (
                       <ul className="autocomplete-dropdown">
@@ -489,7 +493,7 @@ export default function Ingresos() {
                               className="autocomplete-item"
                               onMouseDown={() => handleSelectOficina(o)}
                             >
-                              [{unified}] {o.desDpto}
+                              {unified}
                             </li>
                           );
                         })}
@@ -503,7 +507,7 @@ export default function Ingresos() {
 
                 <div className="section-label">Responsables</div>
                 <div className="form-group">
-                  <label>Responsable que Recepciona *</label>
+                  <label>Unidad/Administración que Recepciona (código) *</label>
                   <div className="autocomplete-container">
                     <input
                       type="text"
@@ -515,7 +519,7 @@ export default function Ingresos() {
                       }}
                       onFocus={() => setShowRecepDropdown(true)}
                       onBlur={() => setTimeout(() => setShowRecepDropdown(false), 200)}
-                      placeholder="Buscar por código (ej. 1221) o nombre..."
+                      placeholder="Código de unidad (ej. 1221)"
                     />
                     {showRecepDropdown && (
                       <ul className="autocomplete-dropdown">
@@ -525,7 +529,7 @@ export default function Ingresos() {
                             style={{ padding: '0.5rem', cursor: 'pointer', borderBottom: '1px solid #f1f5f9' }}
                             onMouseDown={() => handleSelectRecep(r)}
                           >
-                            {r.codEstprog} - {r.codEmp.nombre} {r.codEmp.apellido} | {r.codEmp.cargo || 'Sin cargo'}
+                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}
                           </li>
                         ))}
                         {filteredResponsiblesRecep.length === 0 && (
@@ -537,7 +541,7 @@ export default function Ingresos() {
                 </div>
 
                 <div className="form-group">
-                  <label>Responsable Destino *</label>
+                  <label>Unidad/Administración de Destino (código) *</label>
                   <div className="autocomplete-container">
                     <input
                       type="text"
@@ -549,7 +553,7 @@ export default function Ingresos() {
                       }}
                       onFocus={() => setShowDestDropdown(true)}
                       onBlur={() => setTimeout(() => setShowDestDropdown(false), 200)}
-                      placeholder="Buscar por código (ej. 1221) o nombre..."
+                      placeholder="Código de unidad (ej. 1221)"
                     />
                     {showDestDropdown && (
                       <ul className="autocomplete-dropdown">
@@ -559,7 +563,7 @@ export default function Ingresos() {
                             style={{ padding: '0.5rem', cursor: 'pointer', borderBottom: '1px solid #f1f5f9' }}
                             onMouseDown={() => handleSelectDest(r)}
                           >
-                            {r.codEstprog} - {r.codEmp.nombre} {r.codEmp.apellido} | {r.codEmp.cargo || 'Sin cargo'}
+                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}
                           </li>
                         ))}
                         {filteredResponsiblesDest.length === 0 && (
@@ -603,57 +607,49 @@ export default function Ingresos() {
                   </div>
                   <input type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
                 </div>
-              </>}
+              </>
 
-              {editando && <>
-                <div className="form-group">
-                  <label>Nro. Factura</label>
-                  <input type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
-                </div>
-                <div className="form-group">
-                  <label>Acta Recepción</label>
-                  <input value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} />
-                </div>
-              </>}
-
-              {editando && (
-                <div className="form-group">
-                  <label>Estado</label>
-                  <select value={form.estado} onChange={e => setForm({...form, estado: e.target.value})}>
-                    <option value="E">Elaborado</option>
-                    <option value="A">Aprobado</option>
-                    <option value="C">Cerrado</option>
-                  </select>
-                </div>
-              )}
-
-
-
-              {/* ── Visto Bueno de autoridad ─────────────────────────── */}
               <div className="section-label">Visto Bueno de Autoridad Facultativa</div>
               <div className="form-group">
-                <label>Nombre de la autoridad (Decano / Director)</label>
-                <input value={form.voBoNombre} onChange={e => setForm({...form, voBoNombre: e.target.value})} placeholder="Nombre completo" />
+                <label>Autoridad facultativa (seleccionar por código)</label>
+                <select
+                  value={form.voBoAprobadoPor}
+                  onChange={e => {
+                    const autoridad = cats?.todosEmpleados?.find((empleado: any) => String(empleado.idEmpleado) === e.target.value);
+                    setForm({
+                      ...form,
+                      voBoAprobadoPor: e.target.value,
+                      voBoNombre: autoridad ? `${autoridad.nombre} ${autoridad.apellido}` : '',
+                      voBoCargo: autoridad?.cargo || '',
+                    });
+                  }}
+                >
+                  <option value="">Seleccionar código...</option>
+                  {cats?.todosEmpleados?.map((empleado: any) => (
+                    <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
+                      {empleado.idEmpleado} — {empleado.nombre} {empleado.apellido}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="form-group">
                 <label>Cargo</label>
-                <input value={form.voBoCargo} onChange={e => setForm({...form, voBoCargo: e.target.value})} placeholder="Ej: Decano de Facultad" />
+                <input value={form.voBoCargo} readOnly placeholder="Se completa según el código seleccionado" />
               </div>
               <div className="form-group">
                 <label>Fecha de visto bueno</label>
                 <input type="date" value={form.voBoFecha} onChange={e => setForm({...form, voBoFecha: e.target.value})} />
               </div>
               <div className="form-group">
-                <label>ID empleado que aprueba</label>
-                <input type="number" value={form.voBoAprobadoPor} onChange={e => setForm({...form, voBoAprobadoPor: e.target.value})} placeholder="ID del empleado autorizador" />
+                <label>Nombre de la autoridad</label>
+                <input value={form.voBoNombre} readOnly placeholder="Se completa según el código seleccionado" />
               </div>
-              {/* ─────────────────────────────────────────────────────── */}
             </div>
 
             <div className="modal-actions">
               <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
               <button className="btn btn-primary" onClick={handleSubmit} >
-                {editando ? 'Guardar Cambios' : 'Registrar Ingreso'}
+                Registrar Ingreso
               </button>
             </div>
           </div>

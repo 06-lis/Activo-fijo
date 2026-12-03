@@ -421,6 +421,8 @@ class CrearGrupo(graphene.Mutation):
         codigo_contable   = graphene.String()
     grupo = graphene.Field(InGrupoType)
     def mutate(root, info, cod_hijo, cod_gest, des_grupo=None, cod_padre=None, cod_tipo=None, vida_util_default=None, codigo_contable=None):
+        if vida_util_default is not None and vida_util_default <= 0:
+            raise Exception('La vida útil debe ser un número entero mayor que cero.')
         nivel_calculado = validar_y_calcular_nivel(cod_hijo, cod_padre, in_grupo)
         obj = in_grupo.objects.create(
             cod_hijo=cod_hijo, des_grupo=des_grupo, cod_padre_id=cod_padre,
@@ -449,6 +451,8 @@ class EditarGrupo(graphene.Mutation):
         codigo_contable   = graphene.String()
     grupo = graphene.Field(InGrupoType)
     def mutate(root, info, cod_grupo, cod_hijo=None, des_grupo=None, cod_padre=None, cod_tipo=None, vida_util_default=None, codigo_contable=None):
+        if vida_util_default is not None and vida_util_default <= 0:
+            raise Exception('La vida útil debe ser un número entero mayor que cero.')
         obj = in_grupo.objects.get(pk=cod_grupo)
         
         if cod_hijo is not None or cod_padre is not None:
@@ -1151,39 +1155,15 @@ class EditarIngreso(graphene.Mutation):
         vo_bo_aprobado_por = graphene.Int()
         # ─────────────────────────────────────────────────────────────
     ingreso = graphene.Field(InIngresoType)
-    def mutate(root, info, nro_ingreso, glosa=None, cod_ofic_dest=None, cod_prov=None,
-               foto_bien=None, foto_placa=None, vo_bo_nombre=None, vo_bo_cargo=None,
-               vo_bo_fecha=None, vo_bo_aprobado_por=None):
-        obj = in_ingreso.objects.get(pk=nro_ingreso)
-        if in_activo.objects.filter(nro_ingreso_id=nro_ingreso, a_b='B').exists():
-            raise Exception("No se puede editar un ingreso que tiene activos dados de baja.")
-        if glosa         is not None: obj.glosa = glosa
-        if cod_ofic_dest is not None:
-            from activo.models import in_oficina
-            if not in_oficina.objects.filter(pk=cod_ofic_dest, nivel=3).exists():
-                raise Exception("Solo se permiten oficinas de destino de nivel 3.")
-            obj.cod_ofic_dest_id = cod_ofic_dest
-        if cod_prov      is not None: obj.cod_prov_id = cod_prov
-        if foto_bien     is not None: obj.foto_bien = foto_bien
-        if foto_placa    is not None: obj.foto_placa = foto_placa
-        if vo_bo_nombre  is not None: obj.vo_bo_nombre = vo_bo_nombre
-        if vo_bo_cargo   is not None: obj.vo_bo_cargo = vo_bo_cargo
-        if vo_bo_fecha   is not None: obj.vo_bo_fecha = vo_bo_fecha
-        if vo_bo_aprobado_por is not None: obj.vo_bo_aprobado_por = vo_bo_aprobado_por
-        obj.save()
-        registrar_log_ingreso(obj, 'U', 2)
-        return EditarIngreso(ingreso=obj)
+    def mutate(root, info, nro_ingreso, **kwargs):
+        raise Exception("Los ingresos registrados no se pueden modificar.")
 
 class AnularIngreso(graphene.Mutation):
     class Arguments:
         nro_ingreso = graphene.Int(required=True)
     ingreso = graphene.Field(InIngresoType)
     def mutate(root, info, nro_ingreso):
-        obj = in_ingreso.objects.get(pk=nro_ingreso)
-        obj.estado = 'B'
-        obj.save()
-        registrar_log_ingreso(obj, 'D', 3)
-        return AnularIngreso(ingreso=obj)
+        raise Exception("Los ingresos registrados no se pueden modificar ni anular.")
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -2123,6 +2103,10 @@ class CrearDetGrp(graphene.Mutation):
         cuenta_presup  = graphene.Int()
     det_grp = graphene.Field(InDetGrpType)
     def mutate(root, info, cod_grupo, vida_util_mes, vida_util_ano, cuenta_cont=0, cuenta_presup=0):
+        if vida_util_ano <= 0:
+            raise Exception('La vida útil debe ser un número entero mayor que cero.')
+        if vida_util_mes < 0:
+            raise Exception('Los meses de vida útil no pueden ser negativos.')
         obj = in_det_grp.objects.create(
             cod_grupo_id=cod_grupo, vida_util_mes=vida_util_mes,
             vida_util_ano=vida_util_ano, cuenta_cont=cuenta_cont, cuenta_presup=cuenta_presup
@@ -2138,6 +2122,10 @@ class EditarDetGrp(graphene.Mutation):
         cuenta_presup  = graphene.Int()
     det_grp = graphene.Field(InDetGrpType)
     def mutate(root, info, id, vida_util_mes=None, vida_util_ano=None, cuenta_cont=None, cuenta_presup=None):
+        if vida_util_ano is not None and vida_util_ano <= 0:
+            raise Exception('La vida útil debe ser un número entero mayor que cero.')
+        if vida_util_mes is not None and vida_util_mes < 0:
+            raise Exception('Los meses de vida útil no pueden ser negativos.')
         obj = in_det_grp.objects.get(pk=id)
         if vida_util_mes  is not None: obj.vida_util_mes = vida_util_mes
         if vida_util_ano  is not None: obj.vida_util_ano = vida_util_ano

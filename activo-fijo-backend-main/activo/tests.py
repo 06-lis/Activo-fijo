@@ -1,5 +1,5 @@
 from django.test import TestCase
-from activo.models import in_grupo, in_oficina, in_gestion, in_tipo
+from activo.models import in_activo, in_estado, in_grupo, in_oficina, in_gestion, in_tipo, in_ingreso
 from activo.schema import schema
 
 class HierarchyValidationTestCase(TestCase):
@@ -107,6 +107,44 @@ class HierarchyValidationTestCase(TestCase):
         self.assertIsNotNone(result.errors)
         self.assertIn("Formato de código inválido", result.errors[0].message)
 
+    def test_rechazar_vida_util_no_valida_al_crear_grupo(self):
+        for vida_util in (0, -1):
+            with self.subTest(vida_util=vida_util):
+                query = '''
+                    mutation {
+                        crearGrupo(
+                            codHijo: "10"
+                            codGest: %s
+                            desGrupo: "Grupo con vida útil inválida"
+                            vidaUtilDefault: %s
+                        ) {
+                            grupo { codGrupo }
+                        }
+                    }
+                ''' % (self.gestion.cod_gest, vida_util)
+                result = schema.execute(query)
+                self.assertIsNotNone(result.errors)
+                self.assertIn("vida útil", result.errors[0].message.lower())
+
+    def test_rechazar_vida_util_no_valida_al_editar_grupo(self):
+        grupo = in_grupo.objects.create(
+            cod_hijo="10",
+            nivel=1,
+            cod_gest=self.gestion,
+            cod_tipo=self.tipo,
+            a_b='A'
+        )
+        query = '''
+            mutation {
+                editarGrupo(codGrupo: %s, vidaUtilDefault: 0) {
+                    grupo { codGrupo vidaUtilDefault }
+                }
+            }
+        ''' % grupo.cod_grupo
+        result = schema.execute(query)
+        self.assertIsNotNone(result.errors)
+        self.assertIn("vida útil", result.errors[0].message.lower())
+
     def test_crear_grupo_con_detalles(self):
         # Create group with inline details
         query = '''
@@ -161,7 +199,6 @@ class HierarchyValidationTestCase(TestCase):
         self.assertEqual(edit_data['tasaDepreciacion'], 20.0)
         self.assertEqual(edit_data['codigoContable'], "1102")
 
-
     def test_dar_de_baja_blocking(self):
         # Create parent and child
         p1 = in_grupo.objects.create(cod_hijo="01", nivel=1, cod_gest=self.gestion, cod_tipo=self.tipo, a_b='A')
@@ -191,6 +228,127 @@ class HierarchyValidationTestCase(TestCase):
         result = schema.execute(query_baja)
         self.assertIsNone(result.errors)
         self.assertEqual(result.data['darDeBajaGrupo']['grupo']['aB'], "B")
+
+class IngresoImmutabilityTestCase(TestCase):
+    def test_ingresos_paginados_filtran_por_anio_y_mes(self):
+        from datetime import date
+
+        for index in range(18):
+            in_ingreso.objects.create(
+                gestion=2026,
+                tipo_ingreso=4,
+                fecha_recep=date(2026, 5, index + 1),
+                glosa=f"Registro {index}",
+                estado="A",
+            )
+
+        first_page = schema.execute('''
+            query {
+                todosIngresosPaginados(limit: 15, offset: 0, anio: 2026, mes: 5) {
+                    totalCount
+                    results { nroIngreso }
+                }
+            }
+        ''')
+        self.assertIsNone(first_page.errors)
+        self.assertEqual(first_page.data['todosIngresosPaginados']['totalCount'], 18)
+        self.assertEqual(len(first_page.data['todosIngresosPaginados']['results']), 15)
+
+        second_page = schema.execute('''
+            query {
+                todosIngresosPaginados(limit: 15, offset: 15, anio: 2026, mes: 5) {
+                    totalCount
+                    results { nroIngreso }
+                }
+            }
+        ''')
+        self.assertIsNone(second_page.errors)
+        self.assertEqual(len(second_page.data['todosIngresosPaginados']['results']), 3)
+
+        filtered = schema.execute('''
+            query {
+                todosIngresosPaginados(limit: 15, offset: 0, tipoIngreso: 99) {
+                    totalCount
+                }
+            }
+        ''')
+        self.assertIsNone(filtered.errors)
+        self.assertEqual(filtered.data['todosIngresosPaginados']['totalCount'], 0)
+
+    def test_registered_ingreso_cannot_be_edited_or_annulled(self):
+        ingreso = in_ingreso.objects.create(gestion=2026, glosa="Ingreso protegido", estado="A")
+
+        for mutation, expected_message in (
+            (
+                f'mutation {{ editarIngreso(nroIngreso: {ingreso.nro_ingreso}, glosa: "Cambio") {{ ingreso {{ nroIngreso }} }} }}',
+                "Los ingresos registrados no se pueden modificar.",
+            ),
+            (
+                f'mutation {{ anularIngreso(nroIngreso: {ingreso.nro_ingreso}) {{ ingreso {{ nroIngreso }} }} }}',
+                "Los ingresos registrados no se pueden modificar ni anular.",
+            ),
+        ):
+            result = schema.execute(mutation)
+            self.assertIsNotNone(result.errors)
+            self.assertEqual(result.errors[0].message, expected_message)
+
+        ingreso.refresh_from_db()
+        self.assertEqual(ingreso.glosa, "Ingreso protegido")
+        self.assertEqual(ingreso.estado, "A")
+
+
+class ActivoListadoTestCase(TestCase):
+    def setUp(self):
+        self.gestion = in_gestion.objects.create(gest_ini=2026, gest_fin=2026, a_b='A')
+        self.tipo = in_tipo.objects.create(cod_tipo=1, des_tipo="Tipo Test", a_b='A')
+        self.grupo = in_grupo.objects.create(
+            cod_hijo="01", des_grupo="Sillas", nivel=1, cod_gest=self.gestion,
+            cod_tipo=self.tipo, a_b='A'
+        )
+        self.estado = in_estado.objects.create(cod_estado=1, des_estado="ACTIVO")
+        self.ingreso = in_ingreso.objects.create(gestion=2026, estado="A")
+
+    def test_paginated_assets_can_be_scoped_to_generation_and_searched(self):
+        generado = in_activo.objects.create(
+            cod_gest=self.gestion, cod_activo="UCHAIR0001", cod_grupo=self.grupo,
+            cod_estado=self.estado, nro_ingreso=self.ingreso,
+            descripcion="Silla de generación actual", a_b="A"
+        )
+        in_activo.objects.create(
+            cod_gest=self.gestion, cod_activo="UCHAIR0002", cod_grupo=self.grupo,
+            cod_estado=self.estado, nro_ingreso=self.ingreso,
+            descripcion="Silla anterior", a_b="A"
+        )
+
+        result = schema.execute(f'''
+            query {{
+                todosActivosPaginados(limit: 15, offset: 0, nrosActivos: [{generado.nro_activo}]) {{
+                    totalCount
+                    results {{ nroActivo codActivo descripcion }}
+                }}
+            }}
+        ''')
+        self.assertIsNone(result.errors)
+        self.assertEqual(result.data['todosActivosPaginados']['totalCount'], 1)
+        self.assertEqual(
+            result.data['todosActivosPaginados']['results'][0]['nroActivo'],
+            str(generado.nro_activo)
+        )
+
+        search_result = schema.execute('''
+            query {
+                todosActivosPaginados(limit: 15, offset: 0, search: "generación actual") {
+                    totalCount
+                    results { codActivo }
+                }
+            }
+        ''')
+        self.assertIsNone(search_result.errors)
+        self.assertEqual(search_result.data['todosActivosPaginados']['totalCount'], 1)
+        self.assertEqual(
+            search_result.data['todosActivosPaginados']['results'][0]['codActivo'],
+            "UCHAIR0001"
+        )
 
 
 class AuthenticationRBACTestCase(TestCase):

@@ -42,7 +42,7 @@ from .types import (
     InActivoPaginatedType, InVehicPaginatedType, InAsignadoPaginatedType,
     InLogActivoPaginatedType, InLogIngresoPaginatedType, InLogAsignadoPaginatedType,
     InLogDetAsigPaginatedType, InLogOficinaPaginatedType, InLogDetRevalPaginatedType,
-    InLogBajaActPaginatedType
+    InLogBajaActPaginatedType, InIngresoPaginatedType
 )
 
 from .dashboard import DashboardResumenType, resolver_dashboard_resumen
@@ -125,6 +125,17 @@ class Query(graphene.ObjectType):
 
     # ── Ingresos ────────────────────────────────────────────────
     todos_ingresos     = graphene.List(InIngresoType, estado=graphene.String())
+    todos_ingresos_paginados = graphene.Field(
+        InIngresoPaginatedType,
+        limit=graphene.Int(default_value=15),
+        offset=graphene.Int(default_value=0),
+        search=graphene.String(),
+        anio=graphene.Int(),
+        mes=graphene.Int(),
+        fecha=graphene.Date(),
+        tipo_ingreso=graphene.Int(),
+        estado=graphene.String(),
+    )
     ingreso            = graphene.Field(InIngresoType, nro_ingreso=graphene.Int(required=True))
     ingresos_por_prov  = graphene.List(InIngresoType, cod_prov=graphene.Int(required=True))
 
@@ -226,6 +237,7 @@ class Query(graphene.ObjectType):
         limit=graphene.Int(default_value=15),
         offset=graphene.Int(default_value=0),
         search=graphene.String(),
+        nros_activos=graphene.List(graphene.Int),
         solo_activos=graphene.Boolean(default_value=True),
         solo_aprobados=graphene.Boolean(default_value=False),
         solo_pendientes=graphene.Boolean(default_value=False)
@@ -460,6 +472,64 @@ class Query(graphene.ObjectType):
         if estado:
             qs = qs.filter(estado=estado)
         return qs
+    def resolve_todos_ingresos_paginados(
+        root, info, limit=15, offset=0, search=None, anio=None,
+        mes=None, fecha=None, tipo_ingreso=None, estado=None
+    ):
+        from django.db.models import Q
+
+        limit = min(max(limit, 1), 100)
+        offset = max(offset, 0)
+        qs = in_ingreso.objects.select_related('cod_prov', 'cod_ofic_dest')
+        if anio is not None:
+            qs = qs.filter(
+                Q(gestion=anio)
+                | Q(fecha_recep__year=anio)
+                | Q(fecha_factura__year=anio)
+                | Q(fecha_egreso__year=anio)
+            )
+        if mes is not None:
+            qs = qs.filter(
+                Q(fecha_recep__month=mes)
+                | Q(fecha_factura__month=mes)
+                | Q(fecha_egreso__month=mes)
+            )
+        if fecha is not None:
+            qs = qs.filter(
+                Q(fecha_recep=fecha)
+                | Q(fecha_factura=fecha)
+                | Q(fecha_egreso=fecha)
+            )
+        if tipo_ingreso is not None:
+            qs = qs.filter(tipo_ingreso=tipo_ingreso)
+        if estado:
+            qs = qs.filter(estado=estado)
+        if search:
+            q_obj = (
+                Q(glosa__icontains=search)
+                | Q(acta_recep__icontains=search)
+                | Q(cod_prov__nombre__icontains=search)
+                | Q(cod_ofic_dest__cod_dpto__icontains=search)
+                | Q(cod_ofic_dest__des_dpto__icontains=search)
+            )
+            if search.isdigit():
+                value = int(search)
+                q_obj |= (
+                    Q(nro_ingreso=value)
+                    | Q(gestion=value)
+                    | Q(tipo_ingreso=value)
+                    | Q(nro_factura=value)
+                    | Q(nro_egreso=value)
+                    | Q(cod_prov_id=value)
+                    | Q(cod_ofic_dest_id=value)
+                    | Q(cod_emp_recep=value)
+                    | Q(cod_emp_dest=value)
+                )
+            qs = qs.filter(q_obj)
+
+        total_count = qs.count()
+        results = qs.order_by('nro_ingreso')[offset:offset + limit]
+        return InIngresoPaginatedType(total_count=total_count, results=results)
     def resolve_ingreso(root, info, nro_ingreso):
         return in_ingreso.objects.get(pk=nro_ingreso)
     def resolve_ingresos_por_prov(root, info, cod_prov):
@@ -751,11 +821,16 @@ class Query(graphene.ObjectType):
         return in_log_baja_act.objects.all().order_by('pk').order_by('-id')
 
     # ── Resolvers de consultas paginadas ────────────────────────
-    def resolve_todos_activos_paginados(root, info, limit=15, offset=0, search=None, solo_activos=True, solo_aprobados=False, solo_pendientes=False):
+    def resolve_todos_activos_paginados(
+        root, info, limit=15, offset=0, search=None, nros_activos=None,
+        solo_activos=True, solo_aprobados=False, solo_pendientes=False
+    ):
         qs = in_activo.objects.select_related(
             'cod_gest', 'cod_grupo', 'cod_unidad', 'cod_marca',
             'cod_modelo', 'cod_prove', 'cod_cond', 'cod_estado', 'nro_ingreso'
         )
+        if nros_activos is not None:
+            qs = qs.filter(nro_activo__in=nros_activos)
         if solo_activos:
             qs = qs.exclude(a_b='B')
         if solo_aprobados:
@@ -764,9 +839,34 @@ class Query(graphene.ObjectType):
             qs = qs.filter(estado_registro='ELABORADO')
         if search:
             from django.db.models import Q
-            q_obj = Q(descripcion__icontains=search) | Q(cod_activo__icontains=search) | Q(nro_serie__icontains=search)
+            q_obj = (
+                Q(cod_activo__icontains=search)
+                | Q(descripcion__icontains=search)
+                | Q(nro_serie__icontains=search)
+                | Q(cod_rube__icontains=search)
+                | Q(nro_convenio__icontains=search)
+                | Q(cod_grupo__des_grupo__icontains=search)
+                | Q(cod_unidad__des_unidad__icontains=search)
+                | Q(cod_marca__des_marca__icontains=search)
+                | Q(cod_modelo__des_modelo__icontains=search)
+                | Q(cod_prove__nombre__icontains=search)
+                | Q(cod_cond__des_cond__icontains=search)
+                | Q(cod_estado__des_estado__icontains=search)
+            )
             if search.isdigit():
-                q_obj |= Q(nro_activo=int(search))
+                value = int(search)
+                q_obj |= (
+                    Q(nro_activo=value)
+                    | Q(cod_gest__gest_ini=value)
+                    | Q(cod_grupo_id=value)
+                    | Q(cod_unidad_id=value)
+                    | Q(cod_marca_id=value)
+                    | Q(cod_modelo_id=value)
+                    | Q(cod_prove_id=value)
+                    | Q(cod_cond_id=value)
+                    | Q(cod_estado_id=value)
+                    | Q(nro_ingreso_id=value)
+                )
             qs = qs.filter(q_obj)
         total_count = qs.count()
         results = qs.order_by('-nro_activo')[offset:offset+limit]

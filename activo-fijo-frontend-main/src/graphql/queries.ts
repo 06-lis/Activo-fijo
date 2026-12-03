@@ -394,8 +394,8 @@ export const GET_CATALOGOS_ACTIVOS = gql`
 // ==================== PAGINATED QUERIES ====================
 
 export const GET_ACTIVOS_PAGINADOS = gql`
-  query GetActivosPaginados($limit: Int, $offset: Int, $search: String, $soloActivos: Boolean, $soloAprobados: Boolean, $soloPendientes: Boolean) {
-    todosActivosPaginados(limit: $limit, offset: $offset, search: $search, soloActivos: $soloActivos, soloAprobados: $soloAprobados, soloPendientes: $soloPendientes) {
+  query GetActivosPaginados($limit: Int, $offset: Int, $search: String, $nrosActivos: [Int], $soloActivos: Boolean, $soloAprobados: Boolean, $soloPendientes: Boolean) {
+    todosActivosPaginados(limit: $limit, offset: $offset, search: $search, nrosActivos: $nrosActivos, soloActivos: $soloActivos, soloAprobados: $soloAprobados, soloPendientes: $soloPendientes) {
       totalCount
       results {
         nroActivo
@@ -756,7 +756,21 @@ export const GET_ASIGNACIONES_PAGINADAS = gql`  query GetAsignacionesPaginadas($
             codActivo
             descripcion
             monto
+            nroSerie
             aB
+            codUnidad {
+              desUnidad
+            }
+            codMarca {
+              desMarca
+            }
+            codModelo {
+              desModelo
+            }
+            codEstado {
+              codEstado
+              desEstado
+            }
             codGrupo {
               desGrupo
               vidaUtilDefault
