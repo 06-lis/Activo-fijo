@@ -213,6 +213,13 @@ export default function Grupos() {
 
   const handleSubmit = async () => {
     if (!form.codHijo) { alert('El código es obligatorio'); return; }
+    if (form.vidaUtilDefault !== '') {
+      const vidaUtil = parseInt(form.vidaUtilDefault, 10);
+      if (!Number.isInteger(vidaUtil) || vidaUtil <= 0) {
+        alert('La vida útil debe ser un número entero mayor que cero.');
+        return;
+      }
+    }
     try {
       const variables: any = {
         codHijo: form.codHijo,
@@ -518,6 +525,8 @@ export default function Grupos() {
                 <label>Vida Útil (Años)</label>
                 <input
                   type="number"
+                  min="1"
+                  step="1"
                   value={form.vidaUtilDefault}
                   onChange={e => setForm({...form, vidaUtilDefault: e.target.value})}
                   placeholder="Ej: 5"

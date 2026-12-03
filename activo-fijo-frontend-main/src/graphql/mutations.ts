@@ -129,11 +129,27 @@ export const ELIMINAR_GRUPO = gql`
 
 // ==================== OFICINAS ====================
 export const CREAR_OFIC = gql`
-  mutation CrearOficina($codDpto: String!, $desDpto: String!, $codGest: Int!, $codPadre: Int) {
-    crearOficina(codDpto: $codDpto, desDpto: $desDpto, codGest: $codGest, codPadre: $codPadre) {
+  mutation CrearOficina($codDpto: String!, $desDpto: String!, $codGest: Int!, $codPadre: Int, $latitud: Float, $longitud: Float) {
+    crearOficina(codDpto: $codDpto, desDpto: $desDpto, codGest: $codGest, codPadre: $codPadre, latitud: $latitud, longitud: $longitud) {
       oficina {
         codOfic
         desDpto
+        latitud
+        longitud
+      }
+    }
+  }
+`;
+
+export const EDITAR_OFIC = gql`
+  mutation EditarOficina($codOfic: Int!, $codDpto: String, $desDpto: String, $codPadre: Int, $latitud: Float, $longitud: Float, $aB: String) {
+    editarOficina(codOfic: $codOfic, codDpto: $codDpto, desDpto: $desDpto, codPadre: $codPadre, latitud: $latitud, longitud: $longitud, aB: $aB) {
+      oficina {
+        codOfic
+        desDpto
+        latitud
+        longitud
+        aB
       }
     }
   }

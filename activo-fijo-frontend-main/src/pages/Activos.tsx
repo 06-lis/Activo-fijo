@@ -274,6 +274,7 @@ export default function Activos() {
   const [busqueda, setBusqueda] = useState('');
   const [debouncedBusqueda, setDebouncedBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
+  const [activosGenerados, setActivosGenerados] = useState<number[] | null>(null);
   const [selectedActivoSpecs, setSelectedActivoSpecs] = useState<any>(null);
   const [showSpecsModal, setShowSpecsModal] = useState(false);
   const [showVehiculoModal, setShowVehiculoModal] = useState(false);
@@ -315,11 +316,18 @@ export default function Activos() {
   const [creandoLote, setCreandoLote] = useState(false);
   const [progresoLote, setProgresoLote] = useState({ actual: 0, total: 0 });
 
+  const busquedaActiva = Boolean(debouncedBusqueda.trim());
+  const filtroActivo = busquedaActiva || soloPendientes;
+  const nrosActivosFiltro = filtroActivo ? null : activosGenerados;
+  const listadoIniciado = filtroActivo || activosGenerados !== null;
+
   const { data, loading, error: queryError, refetch } = useQuery(GET_ACTIVOS_PAGINADOS, {
+    skip: !listadoIniciado,
     variables: {
       limit: ITEMS_POR_PAGINA,
       offset: (paginaActual - 1) * ITEMS_POR_PAGINA,
       search: debouncedBusqueda.trim() || "",
+      nrosActivos: nrosActivosFiltro,
       soloActivos: false,
       soloPendientes: soloPendientes
     }
@@ -534,6 +542,7 @@ export default function Activos() {
     let exitos = 0;
     let fallos = 0;
     let errorMsg = '';
+    const nrosGenerados: number[] = [];
 
     const prefix = form.codActivo.length > 4 ? form.codActivo.substring(0, form.codActivo.length - 4) : form.codActivo;
     const lastDigits = form.codActivo.slice(-4);
@@ -543,7 +552,7 @@ export default function Activos() {
       const seqStr = (startSeq + i).toString().padStart(4, '0');
       const codigoCompleto = cantidad === 1 ? form.codActivo : `${prefix}${seqStr}`;
       try {
-        await crearActivo({
+        const resultado = await crearActivo({
           variables: {
             codGest: parseInt(form.codGest),
             codActivo: codigoCompleto,
@@ -564,6 +573,11 @@ export default function Activos() {
             nroConvenio: form.nroConvenio || null,
           }
         });
+        const nroActivo = resultado.data?.crearActivo?.activo?.nroActivo;
+        if (!nroActivo) {
+          throw new Error(`No se recibió el identificador de ${codigoCompleto}.`);
+        }
+        nrosGenerados.push(parseInt(String(nroActivo), 10));
         exitos++;
       } catch (err: any) {
         fallos++;
@@ -575,6 +589,14 @@ export default function Activos() {
 
     setTimeout(() => {
       setCreandoLote(false);
+      if (nrosGenerados.length > 0) {
+        setActivosGenerados(nrosGenerados);
+        setBusqueda('');
+        setDebouncedBusqueda('');
+        setPaginaActual(1);
+        setSoloPendientes(false);
+        refetchCats();
+      }
       if (fallos > 0) {
         setModalError(`Lote interrumpido. ${exitos} creados. ${errorMsg}`);
         setError(`Lote interrumpido. ${exitos} creados. ${errorMsg}`);
@@ -586,8 +608,6 @@ export default function Activos() {
         setGrupoSelDes('');
         setGrupoSearch('');
         setIngresoSearch('');
-        refetch();
-        refetchCats();
         setTimeout(() => setMensaje(''), 4000);
       }
     }, 500);
@@ -694,7 +714,7 @@ export default function Activos() {
     }
 
     try {
-      await crearActivo({
+      const resultado = await crearActivo({
         variables: {
           codGest: parseInt(form.codGest),
           codActivo: form.codActivo,
@@ -715,12 +735,20 @@ export default function Activos() {
           nroConvenio: form.nroConvenio || null,
         }
       });
+      const nroActivo = resultado.data?.crearActivo?.activo?.nroActivo;
+      if (!nroActivo) {
+        throw new Error('No se recibió el identificador del activo creado.');
+      }
+      setActivosGenerados([parseInt(String(nroActivo), 10)]);
+      setBusqueda('');
+      setDebouncedBusqueda('');
+      setPaginaActual(1);
+      setSoloPendientes(false);
       showToast('Activo creado correctamente', 'success');
       cerrarModal();
       setForm(FORM_VACIO);
       setGrupoSelDes('');
       setGrupoSearch('');
-      refetch();
       refetchCats();
       setTimeout(() => setMensaje(''), 3000);
     } catch (e: any) {
@@ -729,7 +757,7 @@ export default function Activos() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -772,7 +800,7 @@ toolbar={
       autoComplete="off"
       type="text"
       className="search-input"
-      placeholder="Buscar por código, descripción o serie..."
+      placeholder="Buscar por código, descripción, serie, marca, grupo o proveedor..."
       value={busqueda}
       onChange={e => {
         setBusqueda(e.target.value);
@@ -931,8 +959,11 @@ toolbar={
               ))
             ) : (
               <>
-                {activosPaginados.length === 0 && (
-                  <tr><td colSpan={10} className="table-empty">No hay activos registrados</td></tr>
+                {!listadoIniciado && (
+                  <tr><td colSpan={10} className="table-empty">Use la búsqueda para consultar activos o genere activos para ver solo los registros de esa operación.</td></tr>
+                )}
+                {listadoIniciado && activosPaginados.length === 0 && (
+                  <tr><td colSpan={10} className="table-empty">No se encontraron activos</td></tr>
                 )}
                 {activosPaginados.map((a: any) => {
                   const esBaja = a.aB === 'B';
@@ -1229,8 +1260,28 @@ toolbar={
           </div>
 
           <div className="form-group form-group-full">
-            <label>Descripción *</label>
-            <input autoComplete="off" name="descripcion" value={form.descripcion} onChange={handleChange} placeholder="Descripción del activo" style={modalError && !form.descripcion ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+              <label style={{ margin: 0 }}>Descripción *</label>
+              <span
+                style={{
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  width: '15px', height: '15px', borderRadius: '50%',
+                  background: '#e2e8f0', color: '#475569', fontSize: '0.68rem',
+                  fontWeight: 'bold', cursor: 'help'
+                }}
+                title="Incluya aquí las características o especificaciones técnicas del bien (ej: material, color, capacidad, procesador, etc.)."
+              >
+                ?
+              </span>
+            </div>
+            <textarea autoComplete="off"
+              name="descripcion"
+              rows={2}
+              value={form.descripcion}
+              onChange={handleChange}
+              placeholder="Descripción del activo (material, color, capacidad, etc.)"
+              style={modalError && !form.descripcion ? { borderColor: '#ef4444', borderWidth: '1.5px', resize: 'vertical' } : { resize: 'vertical' }}
+            />
           </div>
 
           <div className="form-grid">

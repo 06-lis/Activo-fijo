@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import Login from './Login';
+import MapPicker from '../components/ui/MapPicker';
 
 const GET_ACTIVO_CONSULTA = gql`
   query GetActivoConsulta($codActivo: String!) {
@@ -70,10 +71,16 @@ const GET_ACTIVO_CONSULTA = gql`
           codOfic {
             codOfic
             desDpto
+            latitud
+            longitud
             codPadre {
               desDpto
+              latitud
+              longitud
               codPadre {
                 desDpto
+                latitud
+                longitud
               }
             }
           }
@@ -423,6 +430,7 @@ export default function ConsultaActivo() {
 
   const [mostrarMapa, setMostrarMapa] = useState<boolean>(false);
   const [mostrarHistorialCustodia, setMostrarHistorialCustodia] = useState<boolean>(false);
+  const [abriendoRuta, setAbriendoRuta] = useState<boolean>(false);
 
   const { data, loading, error, refetch } = useQuery(GET_ACTIVO_CONSULTA, {
     variables: { codActivo: codActivo || '' },
@@ -470,7 +478,50 @@ export default function ConsultaActivo() {
   };
 
   const ubicacionTexto = buildUbicacion();
-  const sedeInfo = detectarSedeUbicacion(ubicacionTexto);
+  const baseSedeInfo = detectarSedeUbicacion(ubicacionTexto);
+  const exactLat =
+    oficina?.latitud ?? oficina?.codPadre?.latitud ?? oficina?.codPadre?.codPadre?.latitud ?? null;
+  const exactLng =
+    oficina?.longitud ?? oficina?.codPadre?.longitud ?? oficina?.codPadre?.codPadre?.longitud ?? null;
+  const tieneCoordsExactas = exactLat !== null && exactLng !== null;
+  const sedeInfo = tieneCoordsExactas
+    ? { ...baseSedeInfo, lat: Number(exactLat), lng: Number(exactLng) }
+    : baseSedeInfo;
+
+  const handleComoLlegar = () => {
+    const fallbackUrl = `https://www.openstreetmap.org/directions?to=${sedeInfo.lat}%2C${sedeInfo.lng}`;
+    if (!navigator.geolocation) {
+      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const win = window.open('about:blank', '_blank');
+    setAbriendoRuta(true);
+    let terminado = false;
+
+    const abrirUrl = (url: string) => {
+      if (terminado) return;
+      terminado = true;
+      setAbriendoRuta(false);
+      if (win) win.location.href = url;
+      else window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    const timer = setTimeout(() => abrirUrl(fallbackUrl), 2500);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        clearTimeout(timer);
+        const myLat = pos.coords.latitude;
+        const myLng = pos.coords.longitude;
+        abrirUrl(`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${myLat}%2C${myLng}%3B${sedeInfo.lat}%2C${sedeInfo.lng}`);
+      },
+      () => {
+        clearTimeout(timer);
+        abrirUrl(fallbackUrl);
+      },
+      { enableHighAccuracy: false, maximumAge: 60000, timeout: 2500 }
+    );
+  };
 
 
 
@@ -701,19 +752,39 @@ export default function ConsultaActivo() {
                 </div>
               </div>
 
-              {/* Botones de acción rápida: Cómo llegar */}
-              <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(sedeInfo.searchQuery || `${sedeInfo.lat},${sedeInfo.lng}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {/* Botones de acción rápida: Cómo llegar, App GPS y Ver Mapa */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '2px' }}>
+                <button
+                  type="button"
+                  onClick={handleComoLlegar}
+                  disabled={abriendoRuta}
                   style={{
                     flex: 1,
+                    minWidth: '130px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
                     background: '#1a3c6e',
+                    color: '#ffffff',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    fontSize: '11.5px',
+                    textAlign: 'center'
+                  }}
+                >
+                  {abriendoRuta ? 'Abriendo ruta...' : 'Cómo llegar'}
+                </button>
+
+                <a
+                  href={`geo:${sedeInfo.lat},${sedeInfo.lng}?q=${sedeInfo.lat},${sedeInfo.lng}(${encodeURIComponent(oficina?.desDpto || sedeInfo.campus)})`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: '#0f766e',
                     color: '#ffffff',
                     padding: '8px 10px',
                     borderRadius: '6px',
@@ -722,8 +793,9 @@ export default function ConsultaActivo() {
                     fontSize: '11.5px',
                     textAlign: 'center'
                   }}
+                  title="Abrir en Organic Maps u otra app GPS del celular para iniciar trayecto"
                 >
-                  Cómo llegar (GPS)
+                  App GPS (Móvil)
                 </a>
 
                 <button
@@ -733,7 +805,6 @@ export default function ConsultaActivo() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '4px',
                     background: mostrarMapa ? '#e2e8f0' : '#ffffff',
                     color: '#1e293b',
                     border: '1px solid #cbd5e1',
@@ -748,26 +819,28 @@ export default function ConsultaActivo() {
                 </button>
               </div>
 
-              {/* Mapa embebido OpenStreetMap */}
+              {/* Mapa interactivo Leaflet (Calles OSM / Satélite) */}
               {mostrarMapa && (
-                <div style={{ marginTop: '4px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #cbd5e1' }}>
-                  <iframe
-                    title="Ubicación Sede UAGRM"
-                    width="100%"
-                    height="200"
-                    style={{ border: 0 }}
-                    loading="lazy"
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${sedeInfo.lng - 0.007}%2C${sedeInfo.lat - 0.005}%2C${sedeInfo.lng + 0.007}%2C${sedeInfo.lat + 0.005}&layer=mapnik&marker=${sedeInfo.lat}%2C${sedeInfo.lng}`}
+                <div style={{ marginTop: '4px' }}>
+                  <MapPicker
+                    lat={sedeInfo.lat}
+                    lng={sedeInfo.lng}
+                    interactive={false}
+                    height={210}
+                    label={oficina?.desDpto || sedeInfo.campus}
                   />
-                  <div style={{ background: '#f1f5f9', padding: '6px 10px', fontSize: '10px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>Coordenadas: {sedeInfo.lat}, {sedeInfo.lng}</span>
+                  <div style={{ background: '#f1f5f9', padding: '6px 10px', fontSize: '10px', color: '#64748b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '0 0 8px 8px', border: '1px solid #cbd5e1', borderTop: 'none' }}>
+                    <span>
+                      Coordenadas: {sedeInfo.lat.toFixed(6)}, {sedeInfo.lng.toFixed(6)}
+                      {tieneCoordsExactas ? ' (Exacta)' : ' (Referencial)'}
+                    </span>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${sedeInfo.lat},${sedeInfo.lng}`}
+                      href={`https://www.openstreetmap.org/?mlat=${sedeInfo.lat}&mlon=${sedeInfo.lng}#map=18/${sedeInfo.lat}/${sedeInfo.lng}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: '#0284c7', fontWeight: 700, textDecoration: 'none' }}
                     >
-                      Abrir en Google Maps
+                      Abrir en OpenStreetMap
                     </a>
                   </div>
                 </div>

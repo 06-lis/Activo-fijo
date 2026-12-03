@@ -1,73 +1,27 @@
 import PageLayout from '../components/ui/PageLayout';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_OFICINAS } from '../graphql/queries';
-import { CREAR_OFIC, ELIMINAR_OFIC } from '../graphql/mutations';
+import { CREAR_OFIC, EDITAR_OFIC } from '../graphql/mutations';
 import { useAuth } from '../context/AuthContext';
-
-const buildTree = (oficinas: any[]) => {
-  const map: Record<number, any> = {};
-  const roots: any[] = [];
-  oficinas.forEach(o => { map[o.codOfic] = { ...o, children: [] }; });
-  oficinas.forEach(o => {
-    if (o.codPadre) {
-      map[o.codPadre.codOfic]?.children.push(map[o.codOfic]);
-    } else {
-      roots.push(map[o.codOfic]);
-    }
-  });
-  return roots;
-};
-
-const getSugerenciaCodigo = (oficinas: any[], nivel: number, codPadreId: number | null) => {
-  if (nivel > 1 && !codPadreId) return ''; // No sugerir si falta padre
-
-  const hermanas = oficinas.filter(o => 
-    o.nivel === nivel && (codPadreId ? String(o.codPadre?.codOfic) === String(codPadreId) : !o.codPadre)
-  );
-  
-  const codigosOcupados = new Set(hermanas.map(o => {
-    if (!o.codDpto) return '';
-    const parts = o.codDpto.split('-');
-    return parts[parts.length - 1].toUpperCase();
-  }));
-
-  let secuencia: string[] = [];
-  if (nivel === 1) {
-    for (let i = 1; i <= 9; i++) secuencia.push(i.toString());
-    for (let i = 65; i <= 90; i++) secuencia.push(String.fromCharCode(i));
-  } else {
-    for (let i = 1; i <= 200; i++) secuencia.push(i.toString().padStart(2, '0'));
-  }
-
-  let nextSufijo = '';
-  for (const cod of secuencia) {
-    if (!codigosOcupados.has(cod)) {
-      nextSufijo = cod;
-      break;
-    }
-  }
-
-  if (nivel > 1 && codPadreId) {
-    const padre = oficinas.find(o => String(o.codOfic) === String(codPadreId));
-    if (padre && padre.codDpto) {
-      return `${padre.codDpto}-${nextSufijo}`;
-    }
-  }
-
-  return nextSufijo;
-};
+import MapPicker from '../components/ui/MapPicker';
 
 // Componente para búsqueda con autocompletado
 const SearchableSelect = ({ options, value, onChange, placeholder }: any) => {
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const prevValueRef = React.useRef(value);
 
   useEffect(() => {
-    const selected = options.find((o: any) => String(o.value) === String(value));
-    if (selected) setSearch(`[${selected.code}] ${selected.label}`);
-    else setSearch('');
-  }, [value, options]);
+    if (value) {
+      const selected = options.find((o: any) => String(o.value) === String(value));
+      if (selected) setSearch(`[${selected.code}] ${selected.label}`);
+    } else if (prevValueRef.current) {
+      setSearch('');
+    }
+    prevValueRef.current = value;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
   const filtered = options.filter((o: any) => 
     o.label.toLowerCase().includes(search.toLowerCase()) || 
@@ -113,104 +67,204 @@ const SearchableSelect = ({ options, value, onChange, placeholder }: any) => {
   );
 };
 
+const flattenTree = (oficinas: any[]): any[] => {
+  const map: Record<number, any> = {};
+  const roots: any[] = [];
+  oficinas.forEach(o => { map[o.codOfic] = { ...o, children: [] }; });
+  oficinas.forEach(o => {
+    if (o.codPadre && map[o.codPadre.codOfic]) {
+      map[o.codPadre.codOfic].children.push(map[o.codOfic]);
+    } else {
+      roots.push(map[o.codOfic]);
+    }
+  });
+  const cmp = (a: any, b: any) =>
+    String(a.codDpto || '').localeCompare(String(b.codDpto || ''), undefined, { numeric: true, sensitivity: 'base' });
+  const result: any[] = [];
+  const walk = (nodes: any[]) => {
+    nodes.sort(cmp);
+    nodes.forEach(n => {
+      result.push(n);
+      if (n.children.length > 0) walk(n.children);
+    });
+  };
+  walk(roots);
+  return result;
+};
+
 const nivelNombre: Record<number, string> = {
   1: 'Campus / Institución',
   2: 'Edificio / Facultad',
   3: 'Unidad / Departamento',
 };
 
-const OficinFila = ({ oficina, onEliminar }: { oficina: any; onEliminar: (id: number) => void }) => {
-  const { user } = useAuth();
-  const puedeEliminar = user?.esAdmin || user?.permisos.includes('eliminar_ubicacion');
-
-  const [expandido, setExpandido] = useState(false);
-  const tieneHijos = Boolean(oficina.children?.length);
-  const sangria = ((oficina.nivel || 1) - 1) * 28;
-  const prefijos = ['', '├─ ', '└── '];
-  const prefijo = prefijos[Math.min((oficina.nivel || 1) - 1, 2)];
-
-  return (
-    <>
-      <tr style={{ backgroundColor: oficina.nivel === 1 ? '#f0f4ff' : oficina.nivel === 2 ? '#f8fff8' : 'white' }}>
-        <td>
-          <div style={{ paddingLeft: sangria, fontWeight: oficina.nivel === 1 ? 700 : 400, color: oficina.nivel === 1 ? '#1a3c6e' : oficina.nivel === 2 ? '#2d6a4f' : '#333' }}>
-            <span style={{ color: '#bbb', marginRight: 4 }}>{prefijo}</span>
-            {tieneHijos ? (
-              <button type="button" aria-expanded={expandido} onClick={() => setExpandido(v => !v)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: 'inherit', textAlign: 'left' }}>
-                {expandido ? '\u25BC' : '\u25B6'} {oficina.desDpto}
-              </button>
-            ) : oficina.desDpto}
-          </div>
-        </td>
-        <td>{oficina.codDpto}</td>
-        <td>
-          <span className={`badge ${oficina.nivel === 1 ? 'badge-info' : oficina.nivel === 2 ? 'badge-success' : 'badge-secondary'}`}>
-            {nivelNombre[oficina.nivel] || `Nivel ${oficina.nivel}`}
-          </span>
-        </td>
-        <td><span className={`badge ${oficina.aB === 'A' ? 'badge-success' : 'badge-danger'}`}>{oficina.aB === 'A' ? 'Activo' : 'Baja'}</span></td>
-        <td>
-          {puedeEliminar && <button className="btn btn-danger btn-sm" onClick={() => onEliminar(oficina.codOfic)}>Eliminar</button>}
-        </td>
-      </tr>
-      {expandido && oficina.children?.map((hijo: any) => (
-        <OficinFila key={hijo.codOfic} oficina={hijo} onEliminar={onEliminar} />
-      ))}
-    </>
-  );
-};
+const ITEMS_POR_PAGINA = 15;
 
 export default function Oficinas() {
-  const [busqueda, setBusqueda] = useState('');
-  const [filtroNivel, setFiltroNivel] = useState(0);
-  const [pagina, setPagina] = useState(1);
-  const [porPagina, setPorPagina] = useState(30);
   const [showModal, setShowModal] = useState(false);
-  const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A' });
+  const [editId, setEditId] = useState<number | null>(null);
+  const [pasteCoords, setPasteCoords] = useState('');
+  const [codigoError, setCodigoError] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [paginaActual, setPaginaActual] = useState(1);
+  const [focusCodigo, setFocusCodigo] = useState<string | null>(null);
+  const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
 
   const { data, loading, error, refetch } = useQuery(GET_OFICINAS);
   const [crearOfic] = useMutation(CREAR_OFIC);
-  const [eliminarOfic] = useMutation(ELIMINAR_OFIC);
+  const [editarOfic] = useMutation(EDITAR_OFIC);
 
-  useEffect(() => {
-    if (showModal && data?.todasOficinas) {
-      const nivelInt = parseInt(form.nivel);
-      const padreInt = form.codPadre ? parseInt(form.codPadre) : null;
-      const sugerencia = getSugerenciaCodigo(data.todasOficinas, nivelInt, padreInt);
-      
-      setForm(prev => ({ ...prev, codDpto: sugerencia }));
+  const parsearCoordenadas = (texto: string) => {
+    setPasteCoords(texto);
+    if (!texto.trim()) {
+      setForm(prev => ({ ...prev, latitud: '', longitud: '' }));
+      return;
     }
-  }, [form.nivel, form.codPadre, showModal, data]);
-
-  const handleSubmit = async () => {
-    if (!form.codDpto) { alert('El código es obligatorio'); return; }
-    try {
-      await crearOfic({ variables: {
-        codDpto: form.codDpto, desDpto: form.desDpto, codGest: 1,
-        codPadre: form.codPadre ? parseInt(form.codPadre) : null
-      }});
-      setShowModal(false); setForm({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A' }); refetch();
-    } catch (e: any) { alert('Error: ' + e.message); }
+    // 1. Priorizar pin exacto en URL de Google Maps (!3dLAT!4dLNG)
+    const pinMatch = texto.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i);
+    if (pinMatch) {
+      setForm(prev => ({ ...prev, latitud: pinMatch[1], longitud: pinMatch[2] }));
+      return;
+    }
+    // 2. Pin en URL de OpenStreetMap (mlat=...&mlon=...)
+    const mlatMatch = texto.match(/mlat=(-?\d+(?:\.\d+)?)/i);
+    const mlonMatch = texto.match(/mlon=(-?\d+(?:\.\d+)?)/i);
+    if (mlatMatch && mlonMatch) {
+      setForm(prev => ({ ...prev, latitud: mlatMatch[1], longitud: mlonMatch[1] }));
+      return;
+    }
+    // 3. Par directo "-17.775234, -63.195812"
+    const pairMatch = texto.match(/(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+    if (pairMatch) {
+      setForm(prev => ({ ...prev, latitud: pairMatch[1], longitud: pairMatch[2] }));
+    }
   };
 
-  const handleEliminar = async (codOfic: number) => {
-    if (!window.confirm('¿Eliminar esta oficina?')) return;
-    await eliminarOfic({ variables: { codOfic: Number(codOfic) } }); refetch();
+  const abrirNuevo = () => {
+    setEditId(null);
+    setPasteCoords('');
+    setCodigoError('');
+    setForm({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
+    setShowModal(true);
+  };
+
+  const abrirEditar = (o: any) => {
+    setEditId(Number(o.codOfic));
+    setCodigoError('');
+    setPasteCoords(o.latitud != null && o.longitud != null ? `${o.latitud}, ${o.longitud}` : '');
+    setForm({
+      codDpto: o.codDpto || '',
+      desDpto: o.desDpto || '',
+      codPadre: o.codPadre?.codOfic ? String(o.codPadre.codOfic) : '',
+      nivel: String(o.nivel || 1),
+      aB: o.aB || 'A',
+      latitud: o.latitud != null ? String(o.latitud) : '',
+      longitud: o.longitud != null ? String(o.longitud) : '',
+    });
+    setShowModal(true);
+  };
+
+  const codigoLimpio = form.codDpto.trim().toLowerCase();
+  const codigoDuplicado = Boolean(
+    codigoLimpio &&
+    data?.todasOficinas?.some(
+      (o: any) =>
+        String(o.codDpto || '').trim().toLowerCase() === codigoLimpio &&
+        (editId === null || Number(o.codOfic) !== editId)
+    )
+  );
+
+  const handleSubmit = async () => {
+    setCodigoError('');
+    if (!form.codDpto.trim()) {
+      setCodigoError('El código es obligatorio.');
+      return;
+    }
+    if (codigoDuplicado) {
+      setCodigoError(`El código '${form.codDpto.trim()}' ya existe, ingrese otro código distinto.`);
+      return;
+    }
+    const esNivel3 = parseInt(form.nivel) === 3;
+    const latNum = esNivel3 && form.latitud.trim() !== '' ? parseFloat(form.latitud) : null;
+    const lngNum = esNivel3 && form.longitud.trim() !== '' ? parseFloat(form.longitud) : null;
+    if ((latNum !== null && isNaN(latNum)) || (lngNum !== null && isNaN(lngNum))) {
+      alert('Las coordenadas de latitud/longitud no son válidas.');
+      return;
+    }
+    try {
+      if (editId !== null) {
+        await editarOfic({ variables: {
+          codOfic: editId,
+          codDpto: form.codDpto.trim(),
+          desDpto: form.desDpto,
+          codPadre: form.codPadre ? parseInt(form.codPadre) : null,
+          latitud: latNum,
+          longitud: lngNum,
+          aB: form.aB,
+        }});
+      } else {
+        await crearOfic({ variables: {
+          codDpto: form.codDpto.trim(), desDpto: form.desDpto, codGest: 1,
+          codPadre: form.codPadre ? parseInt(form.codPadre) : null,
+          latitud: latNum,
+          longitud: lngNum,
+        }});
+      }
+      const codigoGuardado = form.codDpto.trim();
+      setShowModal(false);
+      setEditId(null);
+      setPasteCoords('');
+      setCodigoError('');
+      setBusqueda('');
+      setFocusCodigo(codigoGuardado);
+      setForm({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
+      await refetch();
+    } catch (e: any) {
+      const msg = e?.message || 'Error al guardar';
+      if (msg.toLowerCase().includes('código') || msg.toLowerCase().includes('jerarquía') || msg.toLowerCase().includes('formato')) {
+        setCodigoError(msg);
+      } else {
+        alert('Error: ' + msg);
+      }
+    }
   };
 
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_ubicacion');
+  const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_ubicacion') || user?.permisos.includes('crear_ubicacion');
 
-  const oficinas = data?.todasOficinas || [];
-  const normalizar = (v: any) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const consulta = normalizar(busqueda.trim());
-  const arbol = buildTree(oficinas);
-  const aplanar = (nodos: any[]): any[] => nodos.flatMap(n => [n, ...aplanar(n.children || [])]);
-  const todas = aplanar(arbol);
-  const filtradas = todas.filter(o => (filtroNivel === 0 || Number(o.nivel) === filtroNivel) && (normalizar(o.desDpto).includes(consulta) || normalizar(o.codDpto).includes(consulta)));
-  const totalPaginas = Math.max(1, Math.ceil(filtradas.length / porPagina));
-  const paginaActual = Math.min(pagina, totalPaginas);
-  const tree = filtradas.slice((paginaActual - 1) * porPagina, paginaActual * porPagina).map(o => ({ ...o, children: filtroNivel === 0 || consulta ? [] : o.children }));
+  const oficinasOrdenadas = useMemo(() => {
+    if (!data?.todasOficinas) return [];
+    return flattenTree(data.todasOficinas);
+  }, [data?.todasOficinas]);
+
+  const oficinasFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return oficinasOrdenadas;
+    return oficinasOrdenadas.filter((o: any) =>
+      String(o.codDpto || '').toLowerCase().includes(q) ||
+      String(o.desDpto || '').toLowerCase().includes(q)
+    );
+  }, [oficinasOrdenadas, busqueda]);
+
+  useEffect(() => {
+    if (!focusCodigo || oficinasFiltradas.length === 0) return;
+    const idx = oficinasFiltradas.findIndex(
+      (o: any) => String(o.codDpto || '').trim().toLowerCase() === focusCodigo.toLowerCase()
+    );
+    if (idx !== -1) {
+      setPaginaActual(Math.floor(idx / ITEMS_POR_PAGINA) + 1);
+      setFocusCodigo(null);
+    }
+  }, [focusCodigo, oficinasFiltradas]);
+
+  const totalRegistros = oficinasFiltradas.length;
+  const totalPaginas = Math.max(1, Math.ceil(totalRegistros / ITEMS_POR_PAGINA));
+  const paginaSegura = Math.min(paginaActual, totalPaginas);
+  const oficinasPaginadas = useMemo(() => {
+    const inicio = (paginaSegura - 1) * ITEMS_POR_PAGINA;
+    return oficinasFiltradas.slice(inicio, inicio + ITEMS_POR_PAGINA);
+  }, [oficinasFiltradas, paginaSegura]);
 
   if (loading) return <div className="loading">Cargando oficinas...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -223,104 +277,38 @@ export default function Oficinas() {
   };
 
   return (
-<PageLayout title="Oficinas / Unidades">
-
-  <div style={{
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: '10px',
-    padding: '12px',
-    background: '#f8fafc',
-    borderBottom: '1px solid #cbd5e1'
-  }}>
-    <input
-      type="text"
-      value={busqueda}
-      onChange={e => {
-        setBusqueda(e.target.value);
-        setPagina(1);
-      }}
-      placeholder="Buscar oficina por nombre o código..."
-      style={{
-        flex: '1 1 260px',
-        minWidth: 0,
-        padding: '10px 12px',
-        border: '1px solid #cbd5e1',
-        borderRadius: '5px'
-      }}
-    />
-
-    <button
-      className="btn btn-secondary"
-      onClick={() => {
-        setBusqueda('');
-        setFiltroNivel(0);
-        setPagina(1);
-      }}
+    <PageLayout
+      title="Oficinas / Unidades"
+      actions={
+        puedeCrear ? [
+          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
+        ] : [
+          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
+        ]
+      }
+      toolbar={
+        <input
+          type="text"
+          className="search-input"
+          value={busqueda}
+          onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
+          placeholder="Buscar oficina por código o nombre..."
+          style={{ maxWidth: '340px' }}
+        />
+      }
+      footer={
+        totalPaginas > 1 ? (
+          <div className="pagination">
+            <span>Página {paginaSegura} de {totalPaginas} ({totalRegistros} registros)</span>
+            <div className="pagination-controls">
+              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.max(1, p - 1))} disabled={paginaSegura === 1}>&laquo; Anterior</button>
+              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))} disabled={paginaSegura === totalPaginas}>Siguiente &raquo;</button>
+            </div>
+          </div>
+        ) : undefined
+      }
     >
-      Limpiar
-    </button>
-
-    <span style={{
-      color: '#64748b',
-      fontSize: '0.8rem'
-    }}>
-      {filtradas.length} de {oficinas.length} oficinas
-    </span>
-
-    {puedeCrear && (
-      <button
-        className="btn btn-primary"
-        onClick={() => {
-          setForm({
-            codDpto: '',
-            desDpto: '',
-            codPadre: '',
-            nivel: '1',
-            aB: 'A'
-          });
-          setShowModal(true);
-        }}
-      >
-        + Nuevo
-      </button>
-    )}
-  </div>
-
-
-<div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-  {[
-    { nivel: 1, clase: 'badge-info', nombre: 'Nivel 1 — Campus / Institución' },
-    { nivel: 2, clase: 'badge-success', nombre: 'Nivel 2 — Edificio / Facultad' },
-    { nivel: 3, clase: 'badge-secondary', nombre: 'Nivel 3 — Unidad / Departamento' }
-  ].map(n => (
-    <button
-      key={n.nivel}
-      type="button"
-      className={`badge ${n.clase}`}
-      aria-pressed={filtroNivel === n.nivel}
-      onClick={() => {
-        setFiltroNivel(filtroNivel === n.nivel ? 0 : n.nivel);
-        setPagina(1);
-      }}
-      style={{
-        cursor: 'pointer',
-        outline: filtroNivel === n.nivel
-          ? '2px solid #1a3c6e'
-          : 'none',
-        outlineOffset: '2px',
-        padding: '5px 10px',
-        fontSize: '0.75rem',
-        borderRadius: '2px',
-        minHeight: '26px'
-      }}
-    >
-      {n.nombre}
-    </button>
-  ))}
-</div>
-
       <div className="table-container">
         <table>
           <thead>
@@ -333,110 +321,63 @@ export default function Oficinas() {
             </tr>
           </thead>
           <tbody>
-            {tree.length === 0 && <tr><td colSpan={5} className="empty">No hay oficinas registradas</td></tr>}
-            {tree.map((o: any) => <OficinFila key={o.codOfic} oficina={o} onEliminar={handleEliminar} />)}
+            {oficinasPaginadas.length === 0 && <tr><td colSpan={5} className="empty">No hay oficinas registradas</td></tr>}
+            {oficinasPaginadas.map((o: any) => {
+              const sangria = ((o.nivel || 1) - 1) * 28;
+              const prefijos = ['', '├─ ', '└── '];
+              const prefijo = prefijos[Math.min((o.nivel || 1) - 1, 2)];
+              return (
+              <tr key={o.codOfic} style={{ backgroundColor: o.nivel === 1 ? '#f0f4ff' : o.nivel === 2 ? '#f8fff8' : 'white' }}>
+                <td>
+                  <div style={{ paddingLeft: sangria, fontWeight: o.nivel === 1 ? 700 : 400, color: o.nivel === 1 ? '#1a3c6e' : o.nivel === 2 ? '#2d6a4f' : '#333' }}>
+                    <span style={{ color: '#bbb', marginRight: 4 }}>{prefijo}</span>
+                    {o.desDpto}
+                    {o.latitud != null && o.longitud != null && (
+                      <span
+                        title={`Ubicación exacta: ${o.latitud}, ${o.longitud}`}
+                        style={{
+                          marginLeft: '8px',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          background: '#e0f2fe',
+                          color: '#0369a1',
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          border: '1px solid #bae6fd'
+                        }}
+                      >
+                        GPS
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>{o.codDpto}</td>
+                <td>
+                  <span className={`badge ${o.nivel === 1 ? 'badge-info' : o.nivel === 2 ? 'badge-success' : 'badge-secondary'}`}>
+                    {nivelNombre[o.nivel] || `Nivel ${o.nivel}`}
+                  </span>
+                </td>
+                <td><span className={`badge ${o.aB === 'A' ? 'badge-success' : 'badge-danger'}`}>{o.aB === 'A' ? 'Activo' : 'Baja'}</span></td>
+                <td>
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    {puedeEditar && <button className="btn btn-warning btn-sm" onClick={() => abrirEditar(o)}>Editar</button>}
+                  </div>
+                </td>
+              </tr>
+              );
+            })}
           </tbody>
         </table>
-      </div>
-
-      {/* Paginacion de oficinas */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-        padding: '12px',
-        background: '#f8fafc',
-        borderTop: '1px solid #cbd5e1'
-      }}>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px'
-        }}>
-          <span>
-            Página {paginaActual} de {totalPaginas}
-          </span>
-
-          <select
-            value={porPagina}
-            onChange={e => {
-              setPorPagina(Number(e.target.value));
-              setPagina(1);
-            }}
-          >
-            <option value={30}>30 registros</option>
-            <option value={50}>50 registros</option>
-          </select>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '5px'
-        }}>
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === 1}
-            onClick={() => setPagina(paginaActual - 1)}
-          >
-            Anterior
-          </button>
-
-          {Array.from({ length: totalPaginas }, (_, i) => i + 1)
-            .filter(n => Math.abs(n - paginaActual) <= 2)
-            .map(n => (
-              <button
-                key={n}
-                className={n === paginaActual
-                  ? 'btn btn-primary'
-                  : 'btn btn-secondary'}
-                onClick={() => setPagina(n)}
-              >
-                {n}
-              </button>
-            ))}
-
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPagina(paginaActual + 1)}
-          >
-            Siguiente
-          </button>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <span>Ir a:</span>
-
-          <select
-            value={paginaActual}
-            onChange={e => setPagina(Number(e.target.value))}
-          >
-            {Array.from({ length: totalPaginas }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                Página {i + 1}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {showModal && (
         <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">Nueva Oficina / Unidad</h2>
+            <h2 className="modal-title">{editId !== null ? 'Editar Oficina / Unidad' : 'Nueva Oficina / Unidad'}</h2>
             <div className="form-grid">
               <div className="form-group">
                 <label>Nivel *</label>
-                <select value={form.nivel} onChange={e => setForm({...form, nivel: e.target.value, codPadre: ''})}>
+                <select value={form.nivel} onChange={e => setForm({...form, nivel: e.target.value, codPadre: ''})} disabled={editId !== null}>
                   <option value="1">Nivel 1 — Campus / Institución</option>
                   <option value="2">Nivel 2 — Edificio / Facultad</option>
                   <option value="3">Nivel 3 — Unidad / Departamento</option>
@@ -444,7 +385,28 @@ export default function Oficinas() {
               </div>
               <div className="form-group">
                 <label>Código *</label>
-                <input value={form.codDpto} onChange={e => setForm({...form, codDpto: e.target.value})} placeholder="Ej: 01" />
+                <input
+                  value={form.codDpto}
+                  onChange={e => {
+                    setCodigoError('');
+                    setForm({...form, codDpto: e.target.value});
+                  }}
+                  style={(codigoDuplicado || codigoError) ? { borderColor: '#dc2626', borderWidth: '1.5px' } : undefined}
+                  placeholder={
+                    form.nivel === '1'
+                      ? 'Ej: 1'
+                      : form.codPadre
+                        ? `Ej: ${data?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codPadre))?.codDpto || '1'}-01`
+                        : (form.nivel === '2' ? 'Ej: 1-01' : 'Ej: 1-01-01')
+                  }
+                />
+                {(codigoDuplicado || codigoError) && (
+                  <span style={{ display: 'block', marginTop: '4px', fontSize: '0.75rem', fontWeight: 700, color: '#dc2626' }}>
+                    {codigoDuplicado
+                      ? `El código '${form.codDpto.trim()}' ya existe, ingrese otro código distinto.`
+                      : codigoError}
+                  </span>
+                )}
               </div>
               <div className="form-group form-group-full">
                 <label>Descripción *</label>
@@ -468,6 +430,34 @@ export default function Oficinas() {
                   <option value="B">Baja</option>
                 </select>
               </div>
+              {parseInt(form.nivel) === 3 && (
+                <>
+                  <div className="form-group form-group-full">
+                    <label>Ubicación GPS / Coordenadas (Opcional)</label>
+                    <input
+                      value={pasteCoords}
+                      onChange={e => parsearCoordenadas(e.target.value)}
+                      placeholder="Ej: -17.775234, -63.195812 (o haz clic en el mapa)"
+                    />
+                  </div>
+                  <div className="form-group form-group-full">
+                    <MapPicker
+                      lat={parseFloat(form.latitud) || -17.7760}
+                      lng={parseFloat(form.longitud) || -63.1955}
+                      interactive={true}
+                      height={220}
+                      onSelect={(newLat, newLng) => {
+                        setForm(prev => ({
+                          ...prev,
+                          latitud: String(newLat),
+                          longitud: String(newLng),
+                        }));
+                        setPasteCoords(`${newLat}, ${newLng}`);
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
             <div className="modal-actions">
               <button className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>

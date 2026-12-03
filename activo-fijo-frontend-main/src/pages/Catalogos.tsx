@@ -4,14 +4,12 @@ import PageLayout from '../components/ui/PageLayout';
 import Condiciones from './Condiciones';
 import Estados from './Estados';
 import Tipos from './Tipos';
-import Atributos from './Atributos';
 import Gestiones from './Gestiones';
 
 const CATALOGOS_ITEMS = [
   { id: 'condiciones', label: 'Condición Física', component: <Condiciones embedded={true} /> },
   { id: 'estados',     label: 'Estado Operativo', component: <Estados embedded={true} /> },
   { id: 'tipos',       label: 'Tipos de Activo',  component: <Tipos embedded={true} /> },
-  { id: 'atributos',   label: 'Atributos Técnicos', component: <Atributos embedded={true} /> },
   { id: 'gestiones',   label: 'Gestiones Fiscales', component: <Gestiones embedded={true} /> },
 ];
 
@@ -23,7 +21,7 @@ export default function Catalogos() {
   return (
     <PageLayout
       title="Otros Catálogos y Parámetros"
-      subtitle="Administración directa de estados, condiciones, atributos técnicos y parámetros institucionales"
+      subtitle="Administración directa de estados, condiciones, tipos de activo, gestiones fiscales y parámetros institucionales"
     >
       <div className="tabs" style={{ marginBottom: '16px', flexWrap: 'wrap' }}>
         {CATALOGOS_ITEMS.map(item => (
