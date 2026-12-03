@@ -107,8 +107,6 @@ export default function Roles() {
   const [isSaving, setIsSaving] = useState(false);
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
     gestion: true,
-    contabilidad: true,
-    adquisiciones: true,
     reportes: true,
     admin: true,
     catalogos: false, // Default catalogs collapsed

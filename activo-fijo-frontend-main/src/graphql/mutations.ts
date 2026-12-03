@@ -88,28 +88,10 @@ export const ELIMINAR_MOTIVO_BAJA = gql`
 
 
 // ==================== UFVS ====================
-export const GUARDAR_TASA_REV = gql`
-  mutation GuardarTasaRev($nro: Int, $fecha: Date!, $ufv: Float!) {
-    guardarTasaRev(nro: $nro, fecha: $fecha, ufv: $ufv) {
-      tasaRev {
-        nro
-        fecha
-        ufv
-      }
-    }
-  }
-`;
+
 
 // ==================== DEPRECIACIONES ====================
-export const CALCULAR_DEP_MASIVA = gql`
-  mutation CalcularDepreciacionMasiva($gestion: Int!, $periodo: Int!) {
-    calcularDepreciacionMasiva(gestion: $gestion, periodo: $periodo) {
-      procesados
-      omitidos
-      errores
-    }
-  }
-`;
+
 
 // ==================== GRUPOS ====================
 export const CREAR_GRUPO = gql`
@@ -185,84 +167,15 @@ export const ELIMINAR_OFIC = gql`
 `;
 
 // ==================== REVALUOS ====================
-export const CREAR_REVALUO = gql`
-  mutation CrearRevaluo($tipoReval: Int!, $documento: String, $fechaIni: Date!) {
-    crearRevaluo(tipoReval: $tipoReval, documento: $documento, fechaIni: $fechaIni) {
-      revaluo {
-        codReval
-        tipoReval
-        fechaIni
-        estado
-      }
-    }
-  }
-`;
 
-export const EDITAR_REVALUO = gql`
-  mutation EditarRevaluo($codReval: Int!, $documento: String, $fechaFin: Date, $estado: String) {
-    editarRevaluo(codReval: $codReval, documento: $documento, fechaFin: $fechaFin, estado: $estado) {
-      revaluo {
-        codReval
-        documento
-        estado
-      }
-    }
-  }
-`;
 
-export const ANULAR_REVALUO = gql`
-  mutation AnularRevaluo($codReval: Int!) {
-    anularRevaluo(codReval: $codReval) {
-      revaluo {
-        codReval
-        estado
-      }
-    }
-  }
-`;
 
-export const AGREGAR_DET_REVAL = gql`
-  mutation AgregarDetRevalConDepreciacion(
-    $codReval: Int!,
-    $nroActivo: Int!,
-    $vidaUtilMes: Int!,
-    $vidaUtilAno: Int!,
-    $costo: Decimal!,
-    $fechaReval: Date!,
-    $nroSerie: Int!
-  ) {
-    agregarDetRevalConDepreciacion(
-      codReval: $codReval,
-      nroActivo: $nroActivo,
-      vidaUtilMes: $vidaUtilMes,
-      vidaUtilAno: $vidaUtilAno,
-      costo: $costo,
-      fechaReval: $fechaReval,
-      nroSerie: $nroSerie
-    ) {
-      detReval {
-        vidaUtilAno
-        costo
-        fechaReval
-      }
-      depAcumulada {
-        depresiacion
-        acumulada
-        valorActual
-      }
-    }
-  }
-`;
 
-export const ANULAR_DET_REVAL = gql`
-  mutation AnularDetReval($codReval: Int!, $nroActivo: Int!) {
-    anularDetReval(codReval: $codReval, nroActivo: $nroActivo) {
-      detReval {
-        estado
-      }
-    }
-  }
-`;
+
+
+
+
+
 
 // ==================== ACTIVO ====================
 export const CREAR_ACTIVO = gql`

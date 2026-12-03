@@ -12,7 +12,6 @@ import Activos from './pages/Activos';
 import Vehiculos from './pages/Vehiculos';
 import Asignaciones from './pages/Asignaciones';
 import Transferencias from './pages/Transferencias';
-import Revaluos from './pages/Revaluos';
 import Bajas from './pages/Bajas';
 import Inmuebles from './pages/Inmuebles';
 import Proveedores from './pages/Proveedores';
@@ -30,12 +29,9 @@ import Roles from './pages/Roles';
 import Tipos from './pages/Tipos';
 import Materiales from './pages/Materiales';
 import Estados from './pages/Estados';
-import Adquisiciones from './pages/Adquisiciones';
 import Atributos from './pages/Atributos';
-import Depreciaciones from './pages/Depreciaciones';
 import Reportes from './pages/Reportes';
 import Logs from './pages/Logs';
-import Ufvs from './pages/Ufvs';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import MiCuenta from './pages/MiCuenta';
@@ -186,7 +182,6 @@ function AppInner() {
             <Route path="/bajas"         element={<ProtectedRoute element={<Bajas />} requiredPermission="ver_bajas" />} />
 
             {/* Other System Modules (Protected) */}
-            <Route path="/revaluos"      element={<ProtectedRoute element={<Revaluos />} requiredPermission="ver_reevaluos" />} />
             <Route path="/proveedores"   element={<ProtectedRoute element={<Proveedores />} requiredPermission="ver_proveedores" />} />
             <Route path="/especificaciones" element={<ProtectedRoute element={<Especificaciones />} />} />
             <Route path="/catalogos"     element={<ProtectedRoute element={<Catalogos />} />} />
@@ -202,12 +197,9 @@ function AppInner() {
             <Route path="/tipos"         element={<ProtectedRoute element={<Tipos />} requiredPermission="ver_tipos" />} />
             <Route path="/materiales"    element={<ProtectedRoute element={<Materiales />} requiredPermission="ver_materiales" />} />
             <Route path="/estados"       element={<ProtectedRoute element={<Estados />} requiredPermission="ver_estado_activo" />} />
-            <Route path="/adquisiciones" element={<ProtectedRoute element={<Adquisiciones />} requiredPermission="ver_ordenes" />} />
-            <Route path="/depreciaciones"element={<ProtectedRoute element={<Depreciaciones />} requiredPermission="ver_depreciaciones" />} />
             <Route path="/reportes"      element={<ProtectedRoute element={<Reportes />} requiredPermission="ver_reportes" />} />
             <Route path="/logs"          element={<ProtectedRoute element={<Logs />} requiredPermission="ver_auditoria" />} />
             <Route path="/atributos"     element={<ProtectedRoute element={<Atributos />} requiredPermission="ver_atributos" />} />
-            <Route path="/ufvs"          element={<ProtectedRoute element={<Ufvs />} requiredPermission="ver_tipo_cambio" />} />
 
             {/* Mis Activos / Portal del funcionario */}
             <Route path="/mis-activos"                    element={<ProtectedRoute element={<MisActivos />} />} />

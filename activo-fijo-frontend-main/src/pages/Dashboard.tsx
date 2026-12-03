@@ -553,8 +553,6 @@ export default function Dashboard() {
                         bajas={statsBajas?.impacto || 0}
                         onBarClick={(label) => {
                           if (label === 'Val. Inicial') navigate('/activos');
-                          if (label === 'Dep. Acum.') navigate('/depreciaciones');
-                          if (label === 'Valor Neto') navigate('/depreciaciones');
                           if (label === 'Imp. Bajas') navigate('/bajas');
                         }}
                       />

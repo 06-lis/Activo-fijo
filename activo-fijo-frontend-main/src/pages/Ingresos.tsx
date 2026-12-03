@@ -224,7 +224,8 @@ export default function Ingresos() {
           voBoAprobadoPor: form.voBoAprobadoPor ? parseInt(form.voBoAprobadoPor) : null,
       }});
       setShowModal(false);
-      refetch();
+      await Promise.all([refetch(), refetchCats()]);
+      alert('Ingreso registrado con exito.');
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -448,29 +449,27 @@ export default function Ingresos() {
               <>
                   <div className="form-group">
                     <label>Gestión (año)</label>
-                    <input 
-                      list="gestiones-lista" 
-                      type="text" 
-                      inputMode="numeric"
-                      value={form.gestion} 
-                      onChange={e => setForm({...form, gestion: e.target.value.replace(/[^0-9]/g, '')})} 
-                      placeholder="Ej. 2026" 
-                    />
-                    <datalist id="gestiones-lista">
-                      {cats?.todasGestiones?.map((g: any) => (
-                        <option key={g.codGest} value={g.gestIni} />
-                      ))}
-                    </datalist>
+<select
+  value={form.gestion}
+  onChange={e => setForm({...form, gestion: e.target.value})}
+>
+  <option value="">Seleccionar gestión...</option>
+  {cats?.todasGestiones?.map((g: any) => (
+    <option key={g.codGest} value={g.gestIni}>
+      {g.gestIni}
+    </option>
+  ))}
+</select>
                   </div>
                 <div className="form-group">
                   <label>Acta de Recepción</label>
-                  <input value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
+                  <input autoComplete="off" value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
                 </div>
               </>
 
               <div className="form-group form-group-full">
                 <label>Glosa / Descripción</label>
-                <input value={form.glosa} onChange={e => setForm({...form, glosa: e.target.value})} placeholder="Descripción del ingreso" />
+                <input autoComplete="off" value={form.glosa} onChange={e => setForm({...form, glosa: e.target.value})} placeholder="Descripción del ingreso" />
               </div>
 
               <>
@@ -488,7 +487,7 @@ export default function Ingresos() {
                 <div className="form-group">
                   <label>Oficina Destino (Nivel 3) *</label>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={oficinaSearch}
                       onChange={e => {
@@ -530,7 +529,7 @@ export default function Ingresos() {
                 <div className="form-group">
                   <label>Unidad/Administración que Recepciona (código) *</label>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={recepSearch}
                       onChange={e => {
@@ -575,7 +574,7 @@ export default function Ingresos() {
                     )}
                   </div>
                   <div className="autocomplete-container">
-                    <input
+                    <input autoComplete="off"
                       type="text"
                       value={destSearch}
                       onChange={e => {
@@ -609,7 +608,7 @@ export default function Ingresos() {
                 <div className="section-label">Documentos</div>
                 <div className="form-group">
                   <label>Fecha Recepción</label>
-                  <input type="date" value={form.fechaRecep} onChange={e => setForm({...form, fechaRecep: e.target.value})} />
+                  <input autoComplete="off" type="date" value={form.fechaRecep} onChange={e => setForm({...form, fechaRecep: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -621,11 +620,11 @@ export default function Ingresos() {
                       ?
                     </span>
                   </div>
-                  <input type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
+                  <input autoComplete="off" type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <label>Fecha Factura</label>
-                  <input type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
+                  <input autoComplete="off" type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
                 </div>
                 <div className="form-group">
                   <div className="flex items-center gap-1.5 mb-1.5">
@@ -637,7 +636,7 @@ export default function Ingresos() {
                       ?
                     </span>
                   </div>
-                  <input type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
+                  <input autoComplete="off" type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
                 </div>
               </>
 
@@ -670,7 +669,7 @@ export default function Ingresos() {
               </div>
               <div className="form-group">
                 <label>Fecha de visto bueno</label>
-                <input type="date" value={form.voBoFecha} onChange={e => setForm({...form, voBoFecha: e.target.value})} />
+                <input autoComplete="off" type="date" value={form.voBoFecha} onChange={e => setForm({...form, voBoFecha: e.target.value})} />
               </div>
               <div className="form-group">
                 <label>Nombre de la autoridad</label>

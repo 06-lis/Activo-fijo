@@ -1144,6 +1144,9 @@ class EditarIngreso(graphene.Mutation):
     class Arguments:
         nro_ingreso   = graphene.Int(required=True)
         glosa         = graphene.String()
+        estado = graphene.String()
+        nro_factura = graphene.Int()
+        acta_recep = graphene.String()
         cod_ofic_dest = graphene.Int()
         cod_prov      = graphene.Int()
         # ── Mejoras UAGRM: fotografías y visto bueno ─────────────────
@@ -3346,11 +3349,6 @@ class Mutation(graphene.ObjectType):
     crear_parte          = CrearParte.Field()
     editar_parte         = EditarParte.Field()
     dar_de_baja_parte    = DarDeBajaParte.Field()
-    crear_revaluo        = CrearRevaluo.Field()
-    editar_revaluo       = EditarRevaluo.Field()
-    anular_revaluo       = AnularRevaluo.Field()
-    crear_funcion_adm    = CrearFuncionAdm.Field()
-    editar_funcion_adm   = EditarFuncionAdm.Field()
 
     # ── Jerarquías ──────────────────────────────────────────────
     crear_grupo          = CrearGrupo.Field()
@@ -3372,21 +3370,6 @@ class Mutation(graphene.ObjectType):
     dar_de_baja_responsable  = DarDeBajaResponsable.Field()
 
     # ── Compras ─────────────────────────────────────────────────
-    crear_solicitud      = CrearSolicitud.Field()
-    editar_solicitud     = EditarSolicitud.Field()
-    anular_solicitud     = AnularSolicitud.Field()
-    aprobar_solicitud    = AprobarSolicitud.Field()
-    rechazar_solicitud   = RechazarSolicitud.Field()
-    agregar_det_sol      = AgregarDetSol.Field()
-    editar_det_sol       = EditarDetSol.Field()
-    crear_oferta         = CrearOferta.Field()
-    editar_oferta        = EditarOferta.Field()
-    anular_oferta        = AnularOferta.Field()
-    agregar_det_ofer     = AgregarDetOfer.Field()
-    editar_det_ofer      = EditarDetOfer.Field()
-    crear_orden_compra   = CrearOrdenCompra.Field()
-    editar_orden_compra  = EditarOrdenCompra.Field()
-    anular_orden_compra  = AnularOrdenCompra.Field()
 
     # ── Ingreso ─────────────────────────────────────────────────
     crear_ingreso        = CrearIngreso.Field()
@@ -3407,7 +3390,6 @@ class Mutation(graphene.ObjectType):
     crear_pase_salida    = CrearPaseSalida.Field()
     cambiar_estado_pase  = CambiarEstadoPase.Field()
     guardar_inmueble     = GuardarInmueble.Field()
-    guardar_tasa_rev     = GuardarTasaRev.Field()
 
     # ── Asignación ──────────────────────────────────────────────
     crear_asignacion     = CrearAsignacion.Field()
@@ -3419,10 +3401,6 @@ class Mutation(graphene.ObjectType):
     cerrar_encargado     = CerrarEncargado.Field()
 
     # ── Revaluación y depreciación ──────────────────────────────
-    agregar_det_reval_con_depreciacion = AgregarDetRevalConDepreciacion.Field()
-    editar_det_reval                   = EditarDetReval.Field()
-    anular_det_reval                   = AnularDetReval.Field()
-    calcular_depreciacion_masiva       = CalcularDepreciacionMasiva.Field()
 
     # ── Atributos ───────────────────────────────────────────────
     crear_atributo           = CrearAtributo.Field()

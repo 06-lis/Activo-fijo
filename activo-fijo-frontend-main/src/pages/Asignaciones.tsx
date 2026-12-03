@@ -666,71 +666,134 @@ const handleEditarTipoAsig = async () => {
   return (
     <PageLayout
       title="Asignación de Activos"
-      actions={[
-        ...(puedeCrear ? [
-          { label: 'Nueva Asignación', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
-          { label: 'Tipos de Asignación', icon: '▤', onClick: () => { setTipoAsigEditando(null); setFormTipoAsig({ tipoAsig: '', des: '', abrev: '' }); setShowTiposModal(true); } }
-        ] : []),
-        { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-      ]}
-    >
-      {/* Filtros */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 mb-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex-1 autocomplete-container" style={{ width: '100%', minWidth: '350px' }}>
-            <input
-              type="text"
-              placeholder="Filtrar por oficina..."
-              value={oficinaFilterSearch}
-              onChange={e => {
-                setOficinaFilterSearch(e.target.value);
-                if (!e.target.value) setOficinaFilterObj(null);
-                setShowOficinaFilterDropdown(true);
-              }}
-              onFocus={() => {
-                if (oficinaFilterSearch.trim().length > 0) {
-                  setShowOficinaFilterDropdown(true);
-                }
-              }}
-              onBlur={() => setTimeout(() => setShowOficinaFilterDropdown(false), 200)}
-              className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-sm"
-           style={{
-  width: '100%',
-  minWidth: '350px',
-  height: '42px',
-  padding: '10px 14px',
-  borderRadius: '8px',
-  boxSizing: 'border-box'
-}}
-/>
-            {showOficinaFilterDropdown && oficinaFilterSearch.trim().length > 0 && (
-              <ul className="autocomplete-dropdown" style={{ background: '#ffffff', borderColor: '#e2e8f0' }}>
-                {filteredOficinasFilter.slice(0, 20).map((o: any) => {
-                  const unified = getOfficeUnifiedCode(o);
-                  return (
-                    <li
-                      key={o.codOfic}
-                      className="autocomplete-item hover:bg-slate-50 text-slate-700 border-slate-100"
-                      onClick={() => handleSelectOficinaFilter(o)}
-                    >
-                      [{unified}] {o.desDpto}
-                    </li>
-                  );
-                })}
-                {filteredOficinasFilter.length === 0 && (
-                  <li className="autocomplete-no-results text-slate-500">No se encontraron oficinas</li>
-                )}
-              </ul>
-            )}
-          </div>
-          {oficinaFilterObj && (
-            <button className="btn btn-secondary px-3 py-2 text-xs" onClick={clearOficinaFilter}>
-              Limpiar Filtro
-            </button>
-          )}
-        </div>
-      </div>
+      toolbar={
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+    width: '100%',
+    padding: '6px 4px'
+  }}>
+    <div className="autocomplete-container" style={{
+      flex: '0 1 450px',
+      width: '450px',
+      maxWidth: '100%',
+      minWidth: 0
+    }}>
+      <input
+        autoComplete="off"
+        type="text"
+        placeholder="Filtrar por oficina..."
+        value={oficinaFilterSearch}
+        onChange={e => {
+          setOficinaFilterSearch(e.target.value);
+          if (!e.target.value) {
+            setOficinaFilterObj(null);
+            setPaginaActual(1);
+          }
+          setShowOficinaFilterDropdown(true);
+        }}
+        onFocus={() => {
+          if (oficinaFilterSearch.trim().length > 0) {
+            setShowOficinaFilterDropdown(true);
+          }
+        }}
+        onBlur={() => setTimeout(() => setShowOficinaFilterDropdown(false), 200)}
+        style={{
+          width: '100%',
+          height: '40px',
+          padding: '0 12px',
+          fontSize: '14px',
+          border: '1px solid #94a9bf',
+          borderRadius: '4px',
+          boxSizing: 'border-box'
+        }}
+      />
 
+      {showOficinaFilterDropdown && oficinaFilterSearch.trim().length > 0 && (
+        <ul className="autocomplete-dropdown" style={{
+          background: '#ffffff',
+          borderColor: '#e2e8f0'
+        }}>
+          {filteredOficinasFilter.slice(0, 20).map((o: any) => (
+            <li
+              key={o.codOfic}
+              className="autocomplete-item"
+              onClick={() => handleSelectOficinaFilter(o)}
+            >
+              [{getOfficeUnifiedCode(o)}] {o.desDpto}
+            </li>
+          ))}
+
+          {filteredOficinasFilter.length === 0 && (
+            <li className="autocomplete-no-results">
+              No se encontraron oficinas
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+
+    {oficinaFilterObj && (
+      <button
+        className="btn btn-secondary"
+        onClick={clearOficinaFilter}
+      >
+        Limpiar Filtro
+      </button>
+    )}
+
+    {puedeCrear && (
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 10,
+        marginLeft: 'auto'
+      }}>
+        <button
+          onClick={abrirNuevo}
+          style={{
+            height: '40px',
+            padding: '0 18px',
+            background: '#1a3c6e',
+            color: '#ffffff',
+            border: '1px solid #1a3c6e',
+            borderRadius: '4px',
+            fontSize: '13px',
+            fontWeight: 700,
+            cursor: 'pointer'
+          }}
+        >
+          + Nueva Asignación
+        </button>
+
+        <button
+          onClick={() => {
+            setTipoAsigEditando(null);
+            setFormTipoAsig({ tipoAsig: '', des: '', abrev: '' });
+            setShowTiposModal(true);
+          }}
+          style={{
+            height: '40px',
+            padding: '0 18px',
+            background: '#ffffff',
+            color: '#1a3c6e',
+            border: '1px solid #94a9bf',
+            borderRadius: '4px',
+            fontSize: '13px',
+            fontWeight: 700,
+            cursor: 'pointer'
+          }}
+        >
+          ▤ Tipos de Asignación
+        </button>
+      </div>
+    )}
+  </div>
+}
+>
       {/* Listado agrupado por Oficina */}
       <div className="space-y-6">
         {loading ? (

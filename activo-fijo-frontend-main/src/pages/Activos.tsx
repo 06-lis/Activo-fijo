@@ -1,3 +1,4 @@
+import { showToast } from '../utils/toast';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { GET_ACTIVOS_PAGINADOS, GET_CATALOGOS_ACTIVOS } from '../graphql/queries';
@@ -256,7 +257,7 @@ const FORM_VACIO = {
 
 const ITEMS_POR_PAGINA = 20;
 
-export default function Activos() {  
+export default function Activos() {
   // ==================== PERMISOS ====================
   const { user } = useAuth();
   const puedeVer = user?.esAdmin || user?.permisos.includes('ver_activos');
@@ -288,7 +289,7 @@ export default function Activos() {
 
   // Estado para filtro de pendientes
   const [soloPendientes, setSoloPendientes] = useState(false);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number, right: number } | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number, right: number, abrirArriba: boolean } | null>(null);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -300,7 +301,7 @@ export default function Activos() {
   useEffect(() => {
     const closeDropdown = () => setOpenDropdownId(null);
     window.addEventListener('click', closeDropdown);
-    return () => window.removeEventListener('click', closeDropdown);
+    window.addEventListener('scroll', closeDropdown, true); window.addEventListener('resize', closeDropdown); return () => { window.removeEventListener('click', closeDropdown); window.removeEventListener('scroll', closeDropdown, true); window.removeEventListener('resize', closeDropdown); };
   }, []);
 
   // Autocomplete search states for grupos
@@ -343,7 +344,7 @@ export default function Activos() {
   // Clasificación ética institucional: solo bienes terminales (hojas) agrupados por Rubro
   const groupedLeaves = React.useMemo(() => {
     if (!cats?.todosGrupos) return [];
-    
+
     // Identificar qué grupos son padres (tienen subcategorías que dependen de ellos)
     const parentIds = new Set<string>();
     cats.todosGrupos.forEach((g: any) => {
@@ -445,11 +446,11 @@ export default function Activos() {
     if (!nroIngresoVal || !codGrupoVal || !cats?.todosIngresos || !cats?.todosGrupos) return '';
     const selectedIngreso = cats.todosIngresos.find((i: any) => String(i.nroIngreso) === String(nroIngresoVal));
     const selectedGroup = cats.todosGrupos.find((g: any) => String(g.codGrupo) === String(codGrupoVal));
-    
+
     if (selectedIngreso?.codOficDest && selectedGroup) {
       const officeCode = getOfficeUnifiedCode(selectedIngreso.codOficDest);
       const groupCode = getGroupUnifiedCode(selectedGroup);
-      
+
       let combined = (officeCode + groupCode).replace(/[^0-9A-Z]/gi, '');
       if (combined.length > 8) {
         combined = combined.substring(0, 8);
@@ -521,7 +522,7 @@ export default function Activos() {
       setModalError('No tienes permiso para crear activos');
       return;
     }
-    
+
     const cantidad = cantidadLote || 1;
     if (cantidad < 1) {
       setModalError('La cantidad debe ser al menos 1');
@@ -599,8 +600,9 @@ export default function Activos() {
       if (fallos > 0) {
         setModalError(`Lote interrumpido. ${exitos} creados. ${errorMsg}`);
         setError(`Lote interrumpido. ${exitos} creados. ${errorMsg}`);
+        showToast(`Lote interrumpido. ${exitos} creados. ${errorMsg}`, 'error');
       } else {
-        setMensaje(`Lote completado: ${exitos} creados exitosamente.`);
+        showToast(`Lote completado: ${exitos} creados exitosamente.`, 'success');
         cerrarModal();
         setForm(FORM_VACIO);
         setGrupoSelDes('');
@@ -653,10 +655,11 @@ export default function Activos() {
       await aprobarActivo({
         variables: { nroActivo: parseInt(String(nroActivo)) }
       });
-      setMensaje('Activo aprobado con éxito.');
+      showToast('Activo aprobado con éxito.', 'success');
       refetch();
     } catch (e: any) {
       setError('Error al aprobar activo: ' + e.message);
+      showToast('Error al aprobar activo: ' + e.message, 'error');
     }
   };
 
@@ -685,7 +688,7 @@ export default function Activos() {
             nroConvenio: form.nroConvenio || null,
           }
         });
-        setMensaje('Activo editado correctamente');
+        showToast('Activo editado correctamente', 'success');
         cerrarModal();
         setForm(FORM_VACIO);
         setGrupoSelDes('');
@@ -694,6 +697,7 @@ export default function Activos() {
         setTimeout(() => setMensaje(''), 3000);
       } catch (e: any) {
         setModalError('Error al editar activo: ' + e.message);
+        showToast('Error al editar activo: ' + e.message, 'error');
       }
       return;
     }
@@ -740,7 +744,7 @@ export default function Activos() {
       setDebouncedBusqueda('');
       setPaginaActual(1);
       setSoloPendientes(false);
-      setMensaje('Activo creado correctamente');
+      showToast('Activo creado correctamente', 'success');
       cerrarModal();
       setForm(FORM_VACIO);
       setGrupoSelDes('');
@@ -749,6 +753,7 @@ export default function Activos() {
       setTimeout(() => setMensaje(''), 3000);
     } catch (e: any) {
       setModalError('Error al registrar activo: ' + e.message);
+      showToast('Error al registrar activo: ' + e.message, 'error');
     }
   };
 
@@ -782,43 +787,138 @@ export default function Activos() {
   return (
     <PageLayout
       title="Activos Fijos"
-      actions={acciones}
-      toolbar={
-        <>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Buscar por código, descripción, serie, marca, grupo o proveedor..."
-            value={busqueda}
-            onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
-            style={{ maxWidth: '300px' }}
-          />
-          <label className="flex items-center gap-2 text-sm text-slate-300 ml-4 cursor-pointer">
-            <input 
-              type="checkbox" 
-              checked={soloPendientes}
-              onChange={(e) => {
-                setSoloPendientes(e.target.checked);
-                setPaginaActual(1);
-              }}
-              className="form-checkbox h-4 w-4 text-blue-600 rounded bg-slate-800 border-slate-600"
-            />
-            Ver Solo Pendientes
-          </label>
-          {/* Botones masivos movidos a la lista de acciones laterales */}
-        </>
-      }
-      footer={
-        totalPaginas > 1 ? (
-          <div className="pagination">
-            <span>Pagina {paginaActualSegura} de {totalPaginas} ({totalCount} registros)</span>
-            <div className="pagination-controls">
-              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.max(1, p - 1))} disabled={paginaActualSegura === 1}>&laquo; Anterior</button>
-              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))} disabled={paginaActualSegura === totalPaginas}>Siguiente &raquo;</button>
-            </div>
-          </div>
-        ) : undefined
-      }
+toolbar={
+  <div style={{
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+    width: '100%',
+    padding: '6px 4px'
+  }}>
+    <input
+      autoComplete="off"
+      type="text"
+      className="search-input"
+      placeholder="Buscar por código, descripción, serie, marca, grupo o proveedor..."
+      value={busqueda}
+      onChange={e => {
+        setBusqueda(e.target.value);
+        setPaginaActual(1);
+      }}
+      style={{
+        width: '450px',
+        maxWidth: '100%',
+        flex: '0 1 450px',
+        height: '40px',
+        padding: '0 12px',
+        fontSize: '14px',
+        border: '1px solid #94a9bf',
+        borderRadius: '4px',
+        boxSizing: 'border-box'
+      }}
+    />
+
+    <label style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      cursor: 'pointer',
+      fontSize: '13px',
+      whiteSpace: 'nowrap'
+    }}>
+      <input
+        type="checkbox"
+        checked={soloPendientes}
+        onChange={e => {
+          setSoloPendientes(e.target.checked);
+          setPaginaActual(1);
+        }}
+      />
+      Ver Solo Pendientes
+    </label>
+
+    <button
+      disabled={acciones[0].disabled}
+      onClick={acciones[0].onClick}
+      style={{
+        marginLeft: 'auto',
+        height: '40px',
+        padding: '0 18px',
+        background: '#1a3c6e',
+        color: '#ffffff',
+        border: '1px solid #1a3c6e',
+        borderRadius: '4px',
+        fontSize: '13px',
+        fontWeight: 700,
+        cursor: puedeCrear ? 'pointer' : 'not-allowed',
+        opacity: puedeCrear ? 1 : 0.5,
+        whiteSpace: 'nowrap'
+      }}
+    >
+      + Nuevo
+    </button>
+  </div>
+}
+  footer={
+  totalPaginas > 1 ? (
+    <div className="pagination" style={{ flexWrap: 'wrap', gap: 8, width: '100%', position: 'relative', boxSizing: 'border-box' }}>
+      <span>
+        Página {paginaActualSegura} de {totalPaginas} — {totalCount} registros
+      </span>
+
+      <div className="pagination-controls" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 4, justifyContent: 'center', flex: 1, paddingRight: '180px' }}>
+
+        <button
+          className="pagination-btn"
+          onClick={() => setPaginaActual(1)}
+          disabled={paginaActualSegura === 1}
+        >« Primera</button>
+
+        <button
+          className="pagination-btn"
+          onClick={() => setPaginaActual(Math.max(1, paginaActualSegura - 1))}
+          disabled={paginaActualSegura === 1}
+        >Anterior</button>
+
+        {Array.from({ length: totalPaginas }, (_, i) => i + 1)
+          .filter(n => Math.abs(n - paginaActualSegura) <= 2)
+          .map(n => (
+            <button
+              key={n}
+              className={`pagination-btn ${n === paginaActualSegura ? 'active' : ''}`}
+              onClick={() => setPaginaActual(n)}
+            >{n}</button>
+          ))}
+
+        <button
+          className="pagination-btn"
+          onClick={() => setPaginaActual(Math.min(totalPaginas, paginaActualSegura + 1))}
+          disabled={paginaActualSegura === totalPaginas}
+        >Siguiente</button>
+
+        <button
+          className="pagination-btn"
+          onClick={() => setPaginaActual(totalPaginas)}
+          disabled={paginaActualSegura === totalPaginas}
+        >Última »</button>
+
+        <span style={{ marginLeft: 10 }}>Ir a:</span>
+
+        <select
+          value={paginaActualSegura}
+          onChange={e => setPaginaActual(Number(e.target.value))}
+          style={{ width: 65, padding: '3px 6px' }}
+        >
+          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(n => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+
+      </div>
+    </div>
+  ) : undefined
+}
     >
       {/* Mensajes */}
       {mensaje && <div className="alert alert-success">{mensaje}</div>}
@@ -874,7 +974,7 @@ export default function Activos() {
                     style={esBaja ? {
                       backgroundColor: 'rgba(127, 29, 29, 0.18)',
                       borderLeft: '3px solid #ef4444',
-                      opacity: 0.82
+                      opacity: 1
                     } : undefined}
                   >
                     <td><strong style={{ fontFamily: 'monospace', color: 'var(--primary)' }}>{a.codActivo}</strong></td>
@@ -926,7 +1026,7 @@ export default function Activos() {
                         } else {
                           const rect = e.currentTarget.getBoundingClientRect();
                           setDropdownPos({
-                            top: rect.bottom,
+                            top: window.innerHeight - rect.bottom < 180 ? rect.top : rect.bottom, abrirArriba: window.innerHeight - rect.bottom < 180,
                             right: window.innerWidth - rect.right
                           });
                           setOpenDropdownId(String(a.nroActivo));
@@ -941,7 +1041,7 @@ export default function Activos() {
                         style={{
                           position: 'fixed',
                           right: dropdownPos.right,
-                          top: dropdownPos.top + 4,
+                          top: dropdownPos.abrirArriba ? dropdownPos.top - 4 : dropdownPos.top + 4, transform: dropdownPos.abrirArriba ? 'translateY(-100%)' : 'none',
                           background: '#ffffff',
                           border: '1px solid #cbd5e1',
                           borderRadius: '8px',
@@ -1013,30 +1113,12 @@ export default function Activos() {
         </table>
       </div>
 
-      {/* Paginación */}
-      {totalPaginas > 1 && (
-        <div className="pagination">
-          <span>Página {paginaActualSegura} de {totalPaginas} — {totalCount} registros</span>
-          <div className="pagination-controls">
-            <button
-              className="pagination-btn"
-              onClick={() => setPaginaActual(p => Math.max(1, p - 1))}
-              disabled={paginaActualSegura === 1}
-            >Anterior</button>
-            <button
-              className="pagination-btn"
-              onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))}
-              disabled={paginaActualSegura === totalPaginas}
-            >Siguiente</button>
-          </div>
-        </div>
-      )}
 
       {/* Modal */}
 {showModal && (
   <div className="modal-overlay">
     <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
-      
+
       {/* Header */}
       <div className="modal-title">
         <span>{editId ? 'EDITAR ACTIVO' : 'REGISTRAR ACTIVO'}</span>
@@ -1048,14 +1130,14 @@ export default function Activos() {
       {/* Body */}
       <div className="modal-body">
         {modalError && (
-          <div 
-            style={{ 
-              background: '#fef2f2', 
-              border: '1.5px solid #ef4444', 
-              borderRadius: '6px', 
-              padding: '12px 16px', 
-              marginBottom: '1rem', 
-              color: '#991b1b', 
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1.5px solid #ef4444',
+              borderRadius: '6px',
+              padding: '12px 16px',
+              marginBottom: '1rem',
+              color: '#991b1b',
               fontSize: '0.875rem',
               fontWeight: 600,
               display: 'flex',
@@ -1076,8 +1158,8 @@ export default function Activos() {
                 </span>
               </div>
             </div>
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => setModalError('')}
               style={{ background: 'transparent', border: 'none', color: '#991b1b', fontSize: '1.2rem', cursor: 'pointer', lineHeight: 1, padding: 0 }}
               title="Cerrar advertencia"
@@ -1149,12 +1231,12 @@ export default function Activos() {
 
           <div className="form-group form-group-full">
             <label>Código Activo (Autogenerado automáticamente por el Sistema)</label>
-            <input 
-              name="codActivo" 
-              value={form.codActivo || ''} 
+            <input autoComplete="off"
+              name="codActivo"
+              value={form.codActivo || ''}
               readOnly={true}
               disabled={true}
-              placeholder="Codigo autogenerado" 
+              placeholder="Codigo autogenerado"
               style={{
                 backgroundColor: '#f1f5f9',
                 color: form.codActivo ? '#1a3c6e' : '#94a3b8',
@@ -1192,7 +1274,7 @@ export default function Activos() {
                 ?
               </span>
             </div>
-            <textarea
+            <textarea autoComplete="off"
               name="descripcion"
               rows={2}
               value={form.descripcion}
@@ -1206,7 +1288,7 @@ export default function Activos() {
             <div className="form-group">
               <label>Grupo *</label>
               <div className="autocomplete-container">
-                <input
+                <input autoComplete="off"
                   type="text"
                   value={grupoSearch}
                   style={modalError && !form.codGrupo ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}
@@ -1254,11 +1336,11 @@ export default function Activos() {
           <div className="form-grid">
             <div className="form-group">
               <label>Monto (Bs.)</label>
-              <input type="number" name="monto" value={form.monto} onChange={handleChange} placeholder="0.00" disabled={editId !== null && form.estadoRegistro === 'APROBADO'} />
+              <input autoComplete="off" type="number" name="monto" value={form.monto} onChange={handleChange} placeholder="0.00" disabled={editId !== null && form.estadoRegistro === 'APROBADO'} />
             </div>
             <div className="form-group">
               <label>Fecha Adquisición</label>
-              <input type="date" name="fecAdqui" value={form.fecAdqui} onChange={handleChange} disabled={editId !== null && form.estadoRegistro === 'APROBADO'} />
+              <input autoComplete="off" type="date" name="fecAdqui" value={form.fecAdqui} onChange={handleChange} disabled={editId !== null && form.estadoRegistro === 'APROBADO'} />
             </div>
           </div>
 
@@ -1304,31 +1386,31 @@ export default function Activos() {
             <div className="form-group">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <label className="mb-0">Organismo Financiador</label>
-                <span 
+                <span
                   className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
                   title="Código de la fuente de financiamiento del bien (ej. 11: TGN, 41: Transferencias)."
                 >
                   ?
                 </span>
               </div>
-              <input type="number" name="organismoFinanciador" value={form.organismoFinanciador} onChange={handleChange} placeholder="Ej: 11" />
+              <input autoComplete="off" type="number" name="organismoFinanciador" value={form.organismoFinanciador} onChange={handleChange} placeholder="Ej: 11" />
             </div>
             <div className="form-group">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <label className="mb-0">Código RUBE</label>
-                <span 
+                <span
                   className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
                   title="Código de Registro Único de Bienes del Estado asignado por el MEFP."
                 >
                   ?
                 </span>
               </div>
-              <input type="text" name="codRube" value={form.codRube} onChange={handleChange} placeholder="Ej: R-1234" />
+              <input autoComplete="off" type="text" name="codRube" value={form.codRube} onChange={handleChange} placeholder="Ej: R-1234" />
             </div>
           </div>
           <div className="form-group form-group-full">
             <label>Nro. Convenio</label>
-            <input type="text" name="nroConvenio" value={form.nroConvenio} onChange={handleChange} placeholder="Ej: Conv. MEFP-2026" />
+            <input autoComplete="off" type="text" name="nroConvenio" value={form.nroConvenio} onChange={handleChange} placeholder="Ej: Conv. MEFP-2026" />
           </div>
 
           <div className="section-bar" style={{ margin: '1rem 0 0.5rem' }}>Marca, Modelo y Datos Técnicos</div>
@@ -1356,19 +1438,19 @@ export default function Activos() {
           {!esSimple && (
             <div className="form-group form-group-full">
               <label>Nro. Serie</label>
-              <input name="nroSerie" value={form.nroSerie} onChange={handleChange} placeholder="Número de serie" />
+              <input autoComplete="off" name="nroSerie" value={form.nroSerie} onChange={handleChange} placeholder="Número de serie" />
             </div>
           )}
 
           {editId === null && (
             <div className="form-group form-group-full">
               <label>Cantidad a crear</label>
-              <input 
-                type="number" 
-                min="1" 
-                value={String(cantidadLote)} 
-                onChange={e => setCantidadLote(parseInt(e.target.value) || 1)} 
-                placeholder="1" 
+              <input autoComplete="off"
+                type="number"
+                min="1"
+                value={String(cantidadLote)}
+                onChange={e => setCantidadLote(parseInt(e.target.value) || 1)}
+                placeholder="1"
               />
               {creandoLote && (
                 <div style={{ marginTop: '0.5rem', background: 'var(--blue-pale)', border: '1px solid var(--border)', padding: '0.5rem', textAlign: 'center' }}>
@@ -1382,14 +1464,14 @@ export default function Activos() {
           )}
 
           {modalError && (
-            <div style={{ 
-              background: '#fef2f2', 
-              borderLeft: '4px solid #ef4444', 
-              padding: '8px 12px', 
-              marginBottom: '0.75rem', 
-              color: '#b91c1c', 
-              fontSize: '0.85rem', 
-              fontWeight: 600 
+            <div style={{
+              background: '#fef2f2',
+              borderLeft: '4px solid #ef4444',
+              padding: '8px 12px',
+              marginBottom: '0.75rem',
+              color: '#b91c1c',
+              fontSize: '0.85rem',
+              fontWeight: 600
             }}>
               ⚠️ {modalError}
             </div>
@@ -1475,7 +1557,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
   const [tempValues, setTempValues] = useState<Record<number, { codDetAtrib: string; valor: string }>>({});
   const [savingAtribId, setSavingAtribId] = useState<number | null>(null);
   const [creatingOptionAtribId, setCreatingOptionAtribId] = useState<number | null>(null);
-  
+
   // State for new option modal
   const [showNewOptionModal, setShowNewOptionModal] = useState<{ atribId: number, options: any[] } | null>(null);
   const [newOptionDes, setNewOptionDes] = useState('');
@@ -1495,7 +1577,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
     try {
       await Promise.all(activos.map(async (act) => {
         const currentNroActivo = act.nroActivo;
-        
+
         // Check if there is already an active assignment for this specific detail on the base ref
         // We assume existing logic roughly applies: we re-assign everything selected to the whole array
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1558,19 +1640,19 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
       const nextNroStr = String(maxNro + 1).padStart(2, '0');
 
       const { data } = await crearDetAtrib({
-        variables: { 
-          codAtrib: parseInt(atribId.toString(), 10), 
-          nroAtrib: nextNroStr, 
-          des: newOptionDes.trim() 
+        variables: {
+          codAtrib: parseInt(atribId.toString(), 10),
+          nroAtrib: nextNroStr,
+          des: newOptionDes.trim()
         }
       });
-      
+
       const newCodDetAtrib = data?.crearDetAtrib?.detAtrib?.codDetAtrib;
       if (newCodDetAtrib) {
         setTempValues({ ...tempValues, [atribId]: { ...tempValues[atribId], codDetAtrib: String(newCodDetAtrib) } });
         await refetch();
       }
-      
+
       setShowNewOptionModal(null);
       setNewOptionDes('');
     } catch (e: any) {
@@ -1620,7 +1702,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
                     <div className="form-group" style={{ flex: 1, minWidth: '150px', margin: 0 }}>
                       <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span>Opción *</span>
-                        <button 
+                        <button
                           onClick={() => {
                             setShowNewOptionModal({ atribId: atrib.codAtrib, options });
                             setNewOptionDes('');
@@ -1638,7 +1720,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
                     </div>
                     <div className="form-group" style={{ flex: 1, minWidth: '150px', margin: 0 }}>
                       <label>Valor / Unidad</label>
-                      <input type="text" placeholder="Ej: 16 GB, Intel i7..." value={currentVal.valor} onChange={e => setTempValues({ ...tempValues, [atrib.codAtrib]: { ...currentVal, valor: e.target.value } })} />
+                      <input autoComplete="off" type="text" placeholder="Ej: 16 GB, Intel i7..." value={currentVal.valor} onChange={e => setTempValues({ ...tempValues, [atrib.codAtrib]: { ...currentVal, valor: e.target.value } })} />
                     </div>
                     <button className="btn btn-primary btn-sm" disabled={savingAtribId === atrib.codAtrib} onClick={() => handleSave(atrib.codAtrib, currentVal.codDetAtrib, currentVal.valor)}>
                       {savingAtribId === atrib.codAtrib ? '...' : 'Guardar'}
@@ -1670,19 +1752,19 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
             <div className="modal-body">
               <div className="form-group">
                 <label>Nombre de la Opción *</label>
-                <input 
-                  type="text" 
-                  value={newOptionDes} 
-                  onChange={e => setNewOptionDes(e.target.value)} 
+                <input autoComplete="off"
+                  type="text"
+                  value={newOptionDes}
+                  onChange={e => setNewOptionDes(e.target.value)}
                   autoFocus
                   placeholder="Ej. Core i9"
                 />
               </div>
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', justifyContent: 'flex-end' }}>
                 <button className="btn btn-secondary" onClick={() => setShowNewOptionModal(null)}>Cancelar</button>
-                <button 
-                  className="btn btn-primary" 
-                  onClick={saveNewOption} 
+                <button
+                  className="btn btn-primary"
+                  onClick={saveNewOption}
                   disabled={!newOptionDes.trim() || creatingOptionAtribId !== null}
                 >
                   {creatingOptionAtribId !== null ? 'Guardando...' : 'Guardar'}
@@ -1927,21 +2009,21 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
           <div style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>Cargando datos del vehículo...</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            
+
             <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 2.5fr', gap: '1.5rem' }}>
               {/* Imagen del Vehículo */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'center', background: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Foto Vehículo</span>
                 <div style={{ width: '100%', height: '140px', background: '#f1f5f9', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #cbd5e1', position: 'relative' }}>
                   {form.imagen ? (
-                    <img 
-                      src={`http://localhost:8000${form.imagen}`} 
-                      alt="Vehículo" 
+                    <img
+                      src={`http://localhost:8000${form.imagen}`}
+                      alt="Vehículo"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       onError={(e) => {
                         const img = e.currentTarget;
                         if (img.src.includes('http://localhost:8000/media/')) {
-                          img.src = form.imagen; 
+                          img.src = form.imagen;
                         }
                       }}
                     />
@@ -1956,7 +2038,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                 </div>
                 <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', textAlign: 'center', width: '100%', display: 'block' }}>
                   {form.imagen ? 'Cambiar Foto' : 'Subir Vehículo'}
-                  <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
+                  <input autoComplete="off" type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
                 </label>
               </div>
 
@@ -1965,14 +2047,14 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                 <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>Foto Encargado</span>
                 <div style={{ width: '100%', height: '140px', background: '#f1f5f9', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #cbd5e1', position: 'relative' }}>
                   {form.fotoConductor ? (
-                    <img 
-                      src={`http://localhost:8000${form.fotoConductor}`} 
-                      alt="Conductor" 
+                    <img
+                      src={`http://localhost:8000${form.fotoConductor}`}
+                      alt="Conductor"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       onError={(e) => {
                         const img = e.currentTarget;
                         if (img.src.includes('http://localhost:8000/media/')) {
-                          img.src = form.fotoConductor; 
+                          img.src = form.fotoConductor;
                         }
                       }}
                     />
@@ -1987,7 +2069,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                 </div>
                 <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', textAlign: 'center', width: '100%', display: 'block' }}>
                   {form.fotoConductor ? 'Cambiar Foto' : 'Subir Encargado'}
-                  <input type="file" accept="image/*" onChange={handleConductorUpload} style={{ display: 'none' }} />
+                  <input autoComplete="off" type="file" accept="image/*" onChange={handleConductorUpload} style={{ display: 'none' }} />
                 </label>
               </div>
 
@@ -1995,27 +2077,27 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div className="form-group">
                   <label>Tipo de Vehículo</label>
-                  <input type="text" name="tipo" value={form.tipo} onChange={handleChange} placeholder="Ej: Camioneta, Sedan" />
+                  <input autoComplete="off" type="text" name="tipo" value={form.tipo} onChange={handleChange} placeholder="Ej: Camioneta, Sedan" />
                 </div>
                 <div className="form-group">
                   <label>Placa</label>
-                  <input type="text" name="placa" value={form.placa} onChange={handleChange} placeholder="Ej: 1234ABC" />
+                  <input autoComplete="off" type="text" name="placa" value={form.placa} onChange={handleChange} placeholder="Ej: 1234ABC" />
                 </div>
                 <div className="form-group">
                   <label>Marca</label>
-                  <input type="text" name="marca" value={form.marca} onChange={handleChange} placeholder="Ej: Toyota" />
+                  <input autoComplete="off" type="text" name="marca" value={form.marca} onChange={handleChange} placeholder="Ej: Toyota" />
                 </div>
                 <div className="form-group">
                   <label>Gestión SOAT (Año)</label>
-                  <input type="number" name="fechaVencimientoSoat" value={form.fechaVencimientoSoat} onChange={handleChange} placeholder="Ej: 2026" style={{ borderColor: 'var(--primary)', borderWidth: '2px' }} />
+                  <input autoComplete="off" type="number" name="fechaVencimientoSoat" value={form.fechaVencimientoSoat} onChange={handleChange} placeholder="Ej: 2026" style={{ borderColor: 'var(--primary)', borderWidth: '2px' }} />
                 </div>
                 <div className="form-group">
                   <label>Modelo</label>
-                  <input type="text" name="modelo" value={form.modelo} onChange={handleChange} placeholder="Ej: Hilux" />
+                  <input autoComplete="off" type="text" name="modelo" value={form.modelo} onChange={handleChange} placeholder="Ej: Hilux" />
                 </div>
                 <div className="form-group">
                   <label>Año</label>
-                  <input type="number" name="anio" value={form.anio} onChange={handleChange} placeholder="Ej: 2020" />
+                  <input autoComplete="off" type="number" name="anio" value={form.anio} onChange={handleChange} placeholder="Ej: 2020" />
                 </div>
               </div>
             </div>
@@ -2026,27 +2108,27 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
               <div className="form-group">
                 <label>Motor</label>
-                <input type="text" name="motor" value={form.motor} onChange={handleChange} placeholder="Nro de Motor" />
+                <input autoComplete="off" type="text" name="motor" value={form.motor} onChange={handleChange} placeholder="Nro de Motor" />
               </div>
               <div className="form-group">
                 <label>Chasis</label>
-                <input type="text" name="chasis" value={form.chasis} onChange={handleChange} placeholder="Nro de Chasis" />
+                <input autoComplete="off" type="text" name="chasis" value={form.chasis} onChange={handleChange} placeholder="Nro de Chasis" />
               </div>
               <div className="form-group">
                 <label>Cilindrada (cc)</label>
-                <input type="number" name="cilindrada" value={form.cilindrada} onChange={handleChange} placeholder="Ej: 2400" />
+                <input autoComplete="off" type="number" name="cilindrada" value={form.cilindrada} onChange={handleChange} placeholder="Ej: 2400" />
               </div>
               <div className="form-group">
                 <label>Industria</label>
-                <input type="text" name="industria" value={form.industria} onChange={handleChange} placeholder="Ej: Japón, Brasil" />
+                <input autoComplete="off" type="text" name="industria" value={form.industria} onChange={handleChange} placeholder="Ej: Japón, Brasil" />
               </div>
               <div className="form-group">
                 <label>RUAT</label>
-                <input type="text" name="ruat" value={form.ruat} onChange={handleChange} placeholder="Nro RUAT" />
+                <input autoComplete="off" type="text" name="ruat" value={form.ruat} onChange={handleChange} placeholder="Nro RUAT" />
               </div>
               <div className="form-group">
                 <label>Carnet Propietario</label>
-                <input type="text" name="carnetProp" value={form.carnetProp} onChange={handleChange} placeholder="Nro CRP" />
+                <input autoComplete="off" type="text" name="carnetProp" value={form.carnetProp} onChange={handleChange} placeholder="Nro CRP" />
               </div>
             </div>
 
@@ -2056,47 +2138,47 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
               <div className="form-group">
                 <label>Póliza</label>
-                <input type="text" name="poliza" value={form.poliza} onChange={handleChange} placeholder="Nro de Póliza" />
+                <input autoComplete="off" type="text" name="poliza" value={form.poliza} onChange={handleChange} placeholder="Nro de Póliza" />
               </div>
               <div className="form-group">
                 <label>Factura</label>
-                <input type="number" name="factura" value={form.factura} onChange={handleChange} placeholder="Nro de Factura" />
+                <input autoComplete="off" type="number" name="factura" value={form.factura} onChange={handleChange} placeholder="Nro de Factura" />
               </div>
               <div className="form-group">
                 <label>Res. Ministerial</label>
-                <input type="text" name="resMin" value={form.resMin} onChange={handleChange} placeholder="Resolución Min." />
+                <input autoComplete="off" type="text" name="resMin" value={form.resMin} onChange={handleChange} placeholder="Resolución Min." />
               </div>
               <div className="form-group">
                 <label>Res. Administrativa</label>
-                <input type="text" name="resAdm" value={form.resAdm} onChange={handleChange} placeholder="Resolución Adm." />
+                <input autoComplete="off" type="text" name="resAdm" value={form.resAdm} onChange={handleChange} placeholder="Resolución Adm." />
               </div>
               <div className="form-group">
                 <label>Informe Técnico</label>
-                <input type="text" name="infTec" value={form.infTec} onChange={handleChange} placeholder="Informe Técnico" />
+                <input autoComplete="off" type="text" name="infTec" value={form.infTec} onChange={handleChange} placeholder="Informe Técnico" />
               </div>
               <div className="form-group">
                 <label>Ley del Estado</label>
-                <input type="text" name="leyEstado" value={form.leyEstado} onChange={handleChange} placeholder="Ley del Estado" />
+                <input autoComplete="off" type="text" name="leyEstado" value={form.leyEstado} onChange={handleChange} placeholder="Ley del Estado" />
               </div>
               <div className="form-group">
                 <label>D.S. (Decreto Supremo)</label>
-                <input type="text" name="ds" value={form.ds} onChange={handleChange} placeholder="Decreto Supremo" />
+                <input autoComplete="off" type="text" name="ds" value={form.ds} onChange={handleChange} placeholder="Decreto Supremo" />
               </div>
               <div className="form-group">
                 <label>Doc. Transferencia</label>
-                <input type="text" name="docTransf" value={form.docTransf} onChange={handleChange} placeholder="Doc. Transferencia" />
+                <input autoComplete="off" type="text" name="docTransf" value={form.docTransf} onChange={handleChange} placeholder="Doc. Transferencia" />
               </div>
               <div className="form-group">
                 <label>Minuta</label>
-                <input type="text" name="minuta" value={form.minuta} onChange={handleChange} placeholder="Minuta de Compra/Venta" />
+                <input autoComplete="off" type="text" name="minuta" value={form.minuta} onChange={handleChange} placeholder="Minuta de Compra/Venta" />
               </div>
               <div className="form-group">
                 <label>Doc. Compra Venta</label>
-                <input type="text" name="docCompVen" value={form.docCompVen} onChange={handleChange} placeholder="Doc. Compra/Venta" />
+                <input autoComplete="off" type="text" name="docCompVen" value={form.docCompVen} onChange={handleChange} placeholder="Doc. Compra/Venta" />
               </div>
               <div className="form-group" style={{ gridColumn: 'span 2' }}>
                 <label>Acta Compra Venta</label>
-                <input type="text" name="actaCoVe" value={form.actaCoVe} onChange={handleChange} placeholder="Acta de Compra/Venta" />
+                <input autoComplete="off" type="text" name="actaCoVe" value={form.actaCoVe} onChange={handleChange} placeholder="Acta de Compra/Venta" />
               </div>
             </div>
 
@@ -2111,7 +2193,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
               <div className="form-group">
                 <label>Nombre del Chofer Oficial</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="nombreChofer"
                   value={form.nombreChofer}
@@ -2122,7 +2204,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Licencia de Conducir / Categoría</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="licenciaConducir"
                   value={form.licenciaConducir}
@@ -2133,7 +2215,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Teléfono Chofer</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="telefonoChofer"
                   value={form.telefonoChofer}
@@ -2144,7 +2226,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Kilometraje Actual (km)</label>
-                <input
+                <input autoComplete="off"
                   type="number"
                   name="kilometrajeActual"
                   value={form.kilometrajeActual}
@@ -2164,7 +2246,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Código Registro SIPAP</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="codigoSipap"
                   value={form.codigoSipap}
@@ -2175,7 +2257,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>N° Póliza / Roseta SOAT</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="soatNro"
                   value={form.soatNro}
@@ -2186,7 +2268,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Aseguradora SOAT</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="soatAseguradora"
                   value={form.soatAseguradora}
@@ -2197,7 +2279,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Fecha Vencimiento SOAT</label>
-                <input
+                <input autoComplete="off"
                   type="date"
                   name="fechaVencimientoSoat"
                   value={form.fechaVencimientoSoat}
@@ -2207,7 +2289,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>Gestión Inspección Técnica (ITV)</label>
-                <input
+                <input autoComplete="off"
                   type="number"
                   name="itvGestion"
                   value={form.itvGestion}
@@ -2227,7 +2309,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
 
               <div className="form-group">
                 <label>N° Certificado ITV</label>
-                <input
+                <input autoComplete="off"
                   type="text"
                   name="itvCertificado"
                   value={form.itvCertificado}
@@ -2425,7 +2507,7 @@ function LabelModal({ activo, onClose }: { activo: any; onClose: () => void }) {
             Código de Barras
           </button>
         </div>
-        
+
         {/* Printable Label Card container */}
         <div
           id="printable-label-card"
