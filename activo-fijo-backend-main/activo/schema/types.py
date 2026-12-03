@@ -175,6 +175,10 @@ class InIngresoType(DjangoObjectType):
     def resolve_tiene_bajas(self, info):
         return in_activo.objects.filter(nro_ingreso_id=self.pk, a_b='B').exists()
 
+class InIngresoPaginatedType(graphene.ObjectType):
+    total_count = graphene.Int()
+    results = graphene.List(InIngresoType)
+
 class InActivoType(DjangoObjectType):
     vehiculo = graphene.Field(lambda: InVehicType)
 
