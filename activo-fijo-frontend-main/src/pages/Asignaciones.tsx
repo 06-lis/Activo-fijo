@@ -198,6 +198,8 @@ export default function Asignaciones() {
 
   // Filter state for Office on the Main Table
   const [oficinaFilterSearch, setOficinaFilterSearch] = useState('');
+  const [filtroBusqueda, setFiltroBusqueda] = useState('todos');
+  const [busquedaGeneral, setBusquedaGeneral] = useState('');
   const [showOficinaFilterDropdown, setShowOficinaFilterDropdown] = useState(false);
   const [oficinaFilterObj, setOficinaFilterObj] = useState<any>(null);
 
@@ -231,7 +233,8 @@ export default function Asignaciones() {
     variables: {
       limit: ITEMS_POR_PAGINA,
       offset: (paginaActual - 1) * ITEMS_POR_PAGINA,
-      search: oficinaFilterObj ? String(oficinaFilterObj.codOfic) : ""
+      search: busquedaGeneral.trim(),
+      filtro: filtroBusqueda
     }
   });
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATS);
@@ -656,74 +659,22 @@ const handleEditarTipoAsig = async () => {
     width: '100%',
     padding: '6px 4px'
   }}>
-    <div className="autocomplete-container" style={{
-      flex: '0 1 450px',
-      width: '450px',
-      maxWidth: '100%',
-      minWidth: 0
-    }}>
-      <input
-        autoComplete="off"
-        type="text"
-        placeholder="Filtrar por oficina..."
-        value={oficinaFilterSearch}
-        onChange={e => {
-          setOficinaFilterSearch(e.target.value);
-          if (!e.target.value) {
-            setOficinaFilterObj(null);
-            setPaginaActual(1);
-          }
-          setShowOficinaFilterDropdown(true);
-        }}
-        onFocus={() => {
-          if (oficinaFilterSearch.trim().length > 0) {
-            setShowOficinaFilterDropdown(true);
-          }
-        }}
-        onBlur={() => setTimeout(() => setShowOficinaFilterDropdown(false), 200)}
-        style={{
-          width: '100%',
-          height: '40px',
-          padding: '0 12px',
-          fontSize: '14px',
-          border: '1px solid #94a9bf',
-          borderRadius: '4px',
-          boxSizing: 'border-box'
-        }}
-      />
-
-      {showOficinaFilterDropdown && oficinaFilterSearch.trim().length > 0 && (
-        <ul className="autocomplete-dropdown" style={{
-          background: '#ffffff',
-          borderColor: '#e2e8f0'
-        }}>
-          {filteredOficinasFilter.slice(0, 20).map((o: any) => (
-            <li
-              key={o.codOfic}
-              className="autocomplete-item"
-              onClick={() => handleSelectOficinaFilter(o)}
-            >
-              [{getOfficeUnifiedCode(o)}] {o.desDpto}
-            </li>
-          ))}
-
-          {filteredOficinasFilter.length === 0 && (
-            <li className="autocomplete-no-results">
-              No se encontraron oficinas
-            </li>
-          )}
-        </ul>
-      )}
+    <div style={{ display: 'flex', alignItems: 'center', flex: '0 1 600px', maxWidth: '100%', gap: '8px' }}>
+      <select value={filtroBusqueda} onChange={e => { setFiltroBusqueda(e.target.value); setPaginaActual(1); }} style={{ height: '40px', width: '175px', border: '1px solid #94a9bf', borderRadius: '4px', padding: '0 8px', background: '#ffffff', color: '#1a3c6e' }}>
+        <option value="todos">Todos</option>
+        <option value="numero">Nro. de asignación</option>
+        <option value="oficina">Oficina</option>
+        <option value="responsable">Responsable</option>
+        <option value="codigo_responsable">Código responsable</option>
+        <option value="codigo_activo">Código activo</option>
+        <option value="descripcion">Descripción del activo</option>
+        <option value="tipo">Tipo de asignación</option>
+        <option value="fecha">Fecha</option>
+        <option value="estado">Estado</option>
+      </select>
+      <input autoComplete="off" type="text" placeholder={filtroBusqueda === 'fecha' ? 'DD/MM/AAAA' : filtroBusqueda === 'estado' ? 'Activo, Devuelto, Anulado...' : 'Buscar asignaciones...'} value={busquedaGeneral} onChange={e => { setBusquedaGeneral(e.target.value); setPaginaActual(1); }} style={{ flex: 1, minWidth: 0, height: '40px', padding: '0 12px', fontSize: '14px', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }} />
+      {busquedaGeneral && (<button type="button" className="btn btn-secondary" title="Limpiar búsqueda" onClick={() => { setBusquedaGeneral(''); setPaginaActual(1); }} style={{ height: '40px' }}>✕</button>)}
     </div>
-
-    {oficinaFilterObj && (
-      <button
-        className="btn btn-secondary"
-        onClick={clearOficinaFilter}
-      >
-        Limpiar Filtro
-      </button>
-    )}
 
     {puedeCrear && (
       <div style={{

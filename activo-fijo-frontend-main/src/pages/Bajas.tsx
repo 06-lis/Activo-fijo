@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -18,6 +19,9 @@ export default function Bajas() {
   const puedeEliminarMotivo = user?.esAdmin || user?.permisos.includes('eliminar_motivo_baja');
 
   const [activeTab, setActiveTab] = useState<'bajas' | 'motivos'>('bajas');
+
+  const [paginaBajas, setPaginaBajas] = useState(1);
+  const [porPaginaBajas, setPorPaginaBajas] = useState(30);
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({
@@ -58,6 +62,10 @@ export default function Bajas() {
   const [eliminarMotivo] = useMutation(ELIMINAR_MOTIVO_BAJA);
 
   const activosBaja = data?.todasBajasDetalladas || [];
+  const motivos = data?.todosMotivos || [];
+  const paginaBajasActual = Math.min(paginaBajas, Math.max(1, Math.ceil(activosBaja.length / porPaginaBajas)));
+  const bajasPaginadas = activosBaja.slice((paginaBajasActual - 1) * porPaginaBajas, paginaBajasActual * porPaginaBajas);
+
   const activosDisponibles = useMemo(() => {
     return data?.todosActivos?.filter((a: any) => a.aB !== 'B') || [];
   }, [data]);
@@ -301,7 +309,7 @@ export default function Bajas() {
                   {activosBaja.length === 0 && (
                     <tr><td colSpan={10} className="empty">No hay bajas formales registradas</td></tr>
                   )}
-                  {activosBaja.map((b: any) => (
+                  {bajasPaginadas.map((b: any) => (
                     <tr key={b.nro} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                       <td><strong>#{b.nro}</strong></td>
 <td>{b.nroActivo?.codActivo ?? '-'}</td>
@@ -380,7 +388,7 @@ export default function Bajas() {
                       </td>
                     </tr>
                   )}
-                  {data?.todosMotivos?.map((m: any) => (
+                  {motivos.map((m: any) => (
                     <tr key={m.motivo} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                       <td><strong>#{m.motivo}</strong></td>
                       <td className="text-slate-200">{m.descripcion}</td>
@@ -417,6 +425,16 @@ export default function Bajas() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && activeTab === 'bajas' && (
+        <Pagination
+          pagina={paginaBajasActual}
+          totalRegistros={activosBaja.length}
+          porPagina={porPaginaBajas}
+          onPaginaChange={setPaginaBajas}
+          onPorPaginaChange={setPorPaginaBajas}
+        />
       )}
 
       {showModal && (

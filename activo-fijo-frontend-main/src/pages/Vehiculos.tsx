@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import { createPortal } from 'react-dom';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -8,8 +9,10 @@ import { UagrmCrest, FICHA_CSS } from '../components/activos/FichaTecnicaModal';
 
 // ==================== QUERIES & MUTATIONS ====================
 const GET_VEHICULOS_AND_ACTIVOS = gql`
-  query GetVehiculosAndActivos($limit: Int, $offset: Int, $search: String) {
-    todosVehiculosPaginados(limit: $limit, offset: $offset, search: $search) {
+  query GetVehiculosAndActivos($limit: Int, $offset: Int, $search: String, $tipo: String, $marca: String) {
+    tiposVehiculos
+    marcasVehiculos
+    todosVehiculosPaginados(limit: $limit, offset: $offset, search: $search, tipo: $tipo, marca: $marca) {
       totalCount
       results {
         nroActivo {
@@ -151,7 +154,7 @@ export default function Vehiculos() {
 
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
-  const ITEMS_POR_PAGINA = 15;
+  const [ITEMS_POR_PAGINA, setItemsPorPagina] = useState(30);
 
   const getSoatBadge = (soatDateStr: string) => {
     if (!soatDateStr) return <span style={{ padding: '3px 6px', borderRadius: '12px', background: '#e2e8f0', color: '#475569', fontSize: '0.7rem', fontWeight: 'bold' }}>S/D</span>;
@@ -174,18 +177,20 @@ export default function Vehiculos() {
     }
   };
 
+  const [tipoFiltro, setTipoFiltro] = useState('');
+  const [marcaFiltro, setMarcaFiltro] = useState('');
+
   const { data, loading, error, refetch } = useQuery(GET_VEHICULOS_AND_ACTIVOS, {
     variables: {
       limit: ITEMS_POR_PAGINA,
       offset: (paginaActual - 1) * ITEMS_POR_PAGINA,
-      search: busqueda.trim() || ""
+      search: busqueda.trim() || "",
+      tipo: tipoFiltro || null,
+      marca: marcaFiltro || null
     },
     fetchPolicy: 'network-only'
   });
   const [guardarVehiculo] = useMutation(GUARDAR_VEHICULO);
-
-  const [tipoFiltro, setTipoFiltro] = useState('');
-  const [marcaFiltro, setMarcaFiltro] = useState('');
 
   // Selection states
   const [selectedVehiculo, setSelectedVehiculo] = useState<any>(null);
@@ -240,29 +245,9 @@ export default function Vehiculos() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Extract unique types and brands for filter dropdowns
-  const uniqueTypes = useMemo<string[]>(() => {
-    const list = data?.todosVehiculosPaginados?.results?.map((v: any) => v.tipo).filter(Boolean) || [];
-    return Array.from(new Set(list)) as string[];
-  }, [data]);
-
-  const uniqueBrands = useMemo<string[]>(() => {
-    const list = data?.todosVehiculosPaginados?.results?.map((v: any) => v.marca).filter(Boolean) || [];
-    return Array.from(new Set(list)) as string[];
-  }, [data]);
-
-  // Filter vehicles
-  const filteredVehiculos = useMemo(() => {
-    let list = data?.todosVehiculosPaginados?.results || [];
-    if (tipoFiltro) {
-      list = list.filter((v: any) => v.tipo === tipoFiltro);
-    }
-    if (marcaFiltro) {
-      list = list.filter((v: any) => v.marca === marcaFiltro);
-    }
-    return list;
-  }, [data, tipoFiltro, marcaFiltro]);
-
+  const uniqueTypes: string[] = data?.tiposVehiculos || [];
+  const uniqueBrands: string[] = data?.marcasVehiculos || [];
+  const filteredVehiculos = data?.todosVehiculosPaginados?.results || [];
 
   const totalCount = data?.todosVehiculosPaginados?.totalCount || 0;
   const totalPaginas = Math.ceil(totalCount / ITEMS_POR_PAGINA);
@@ -806,23 +791,13 @@ export default function Vehiculos() {
             </table>
           </div>
         )}
-        {totalPaginas > 1 && (
-          <div className="pagination" style={{ marginTop: '1rem' }}>
-            <span>Página {paginaActualSegura} de {totalPaginas} — {totalCount} registros</span>
-            <div className="pagination-controls">
-              <button
-                className="pagination-btn"
-                onClick={() => setPaginaActual(p => Math.max(1, p - 1))}
-                disabled={paginaActualSegura === 1}
-              >Anterior</button>
-              <button
-                className="pagination-btn"
-                onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))}
-                disabled={paginaActualSegura === totalPaginas}
-              >Siguiente</button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          pagina={paginaActualSegura}
+          totalRegistros={totalCount}
+          porPagina={ITEMS_POR_PAGINA}
+          onPaginaChange={setPaginaActual}
+          onPorPaginaChange={setItemsPorPagina}
+        />
       </div>
 
       {/* DETAIL MODAL (FICHA TÉCNICA VIEW) */}
