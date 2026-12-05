@@ -611,31 +611,67 @@ export default function Reportes() {
         }
       ];
     } else if (tipo === 'bajas') {
-      headers = ['Código de Activo', 'Descripción', 'Grupo Contable', 'Marca', 'Modelo', 'Fecha Adquisición', 'Costo Eliminado (Bs)'];
-      rows = bajasFiltradas.map((a: any) => [
-        a.codActivo || '-',
-        a.descripcion || '',
-        a.codGrupo?.desGrupo || '-',
-        a.codMarca?.desMarca || '-',
-        a.codModelo?.desModelo || '-',
-        a.fecAdqui || '-',
-        Number(a.monto || 0)
-      ]);
-      const totalBaja = bajasFiltradas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
+      titulo = 'Bajas de Activos y Exclusiones (D.S. 0181)';
+      const efectivas = bajasFiltradas.filter((b: any) => (b.estado || 'A') === 'A');
+      const pendientes = bajasFiltradas.filter((b: any) => b.estado === 'P').length;
+      const rechazadas = bajasFiltradas.filter((b: any) => b.estado === 'R').length;
+      const totalVal = efectivas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorFinal ?? curr.nroActivo?.monto) || 0), 0);
+
+      const byCausal: Record<string, { label: string; valor: number }> = {};
+      const byUnidad: Record<string, { label: string; cantidad: number; valor: number }> = {};
+      bajasFiltradas.forEach((b: any) => {
+        const causal = getMotivoBajaDesc(b.motivo);
+        if (!byCausal[causal]) byCausal[causal] = { label: causal, valor: 0 };
+        byCausal[causal].valor += 1;
+
+        const uni = b.unidadTecnica || 'Sin Unidad';
+        if (!byUnidad[uni]) byUnidad[uni] = { label: uni, cantidad: 0, valor: 0 };
+        byUnidad[uni].cantidad += 1;
+        byUnidad[uni].valor += parseFloat(b.valorFinal ?? b.nroActivo?.monto) || 0;
+      });
+
       kpis = [
-        { label: 'Bajas Efectivas', value: `${bajasFiltradas.length} uds.` },
-        { label: 'Valor Neto Retirado', value: `Bs ${totalBaja.toLocaleString('es-BO', { minimumFractionDigits: 2 })}` },
+        { label: 'Bajas Efectivas', value: `${efectivas.length} uds.` },
+        { label: 'Solicitudes Pendientes', value: `${pendientes} uds.` },
+        { label: 'Rechazadas', value: `${rechazadas} uds.` },
+        { label: 'Valor Neto Retirado', value: formatBs(totalVal) }
       ];
       resumenes = [
         {
-          titulo: 'Bajas por Grupo Contable',
+          titulo: 'Bajas por Causal (D.S. 0181 Art. 235)',
           tipoGrafico: 'doughnut',
-          colCategoria: 'Grupo Contable',
+          colCategoria: 'Causal',
           colValor: 'Cantidad',
           esMoneda: false,
-          datos: bajasChartData.map(x => ({ label: x.label, valor: x.cantidad, cantidad: x.cantidad })),
+          datos: Object.values(byCausal).sort((a, b) => b.valor - a.valor)
+        },
+        {
+          titulo: 'Valor Retirado por Unidad Técnica (Bs.)',
+          tipoGrafico: 'barh',
+          colCategoria: 'Unidad Técnica',
+          colValor: 'Valor (Bs.)',
+          esMoneda: true,
+          datos: Object.values(byUnidad).sort((a, b) => b.valor - a.valor).slice(0, 8)
         }
       ];
+
+      headers = ['Nro Baja', 'Código de Activo', 'Descripción', 'Causal (D.S. 0181)', 'Unidad Técnica', 'Nro Informe', 'Resolución', 'Destino Final', 'Estado', 'Fecha Baja', 'Valor Final (Bs.)'];
+      rows = bajasFiltradas.map((b: any) => {
+        const est = (b.estado || 'A') === 'P' ? 'Pendiente' : (b.estado || 'A') === 'R' ? 'Rechazada' : 'Baja Efectiva';
+        return [
+          `#${b.nro}`,
+          b.nroActivo?.codActivo || '-',
+          b.nroActivo?.descripcion || '-',
+          getMotivoBajaDesc(b.motivo),
+          b.unidadTecnica || '-',
+          b.nroInforme || '-',
+          b.documento || '-',
+          b.destinoFinal || '-',
+          est,
+          b.fechaBajaEf || b.fechaBajaTe || '-',
+          parseFloat(b.valorFinal ?? b.nroActivo?.monto ?? 0) || 0
+        ];
+      });
     }
 
     setExportandoXlsx(true);

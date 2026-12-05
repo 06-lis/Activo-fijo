@@ -380,6 +380,18 @@ export default function GestionarIncidencias() {
                 </td>
                 <td style={{ padding: '10px 12px', color: '#1e293b' }}>
                   <div>{inc.descripcion}</div>
+                  {inc.evidenciaFoto && (
+                    <div style={{ marginTop: '4px' }}>
+                      <a
+                        href={inc.evidenciaFoto.startsWith('http') ? inc.evidenciaFoto : `http://localhost:8000${inc.evidenciaFoto}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: '0.75rem', color: '#2563eb', textDecoration: 'underline', fontWeight: 600 }}
+                      >
+                        Ver Foto de Evidencia
+                      </a>
+                    </div>
+                  )}
                   {inc.observacionAtencion && (
                     <div style={{ marginTop: '4px', fontSize: '0.74rem', color: '#0369a1', background: '#f0f9ff', padding: '2px 6px', borderRadius: '4px', display: 'inline-block' }}>
                       Nota de atención: {inc.observacionAtencion}

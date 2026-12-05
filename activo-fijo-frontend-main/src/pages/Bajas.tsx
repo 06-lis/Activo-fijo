@@ -587,6 +587,18 @@ export default function Bajas() {
                                 Inf: {b.nroInforme} {b.fechaInforme ? `(${b.fechaInforme})` : ''}
                               </div>
                             )}
+                            {b.archivoInforme && (
+                              <div style={{ marginTop: '3px' }}>
+                                <a
+                                  href={`${API_BASE}${b.archivoInforme}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ fontSize: '0.73rem', color: '#1d4ed8', fontWeight: 700, textDecoration: 'underline' }}
+                                >
+                                  Ver PDF Informe Técnico
+                                </a>
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <span style={{ color: '#64748b', fontSize: '0.75rem', fontStyle: 'italic' }}>Sin peritaje</span>

@@ -10,7 +10,6 @@ import { Code39Barcode, QRCodeImage } from '../utils/barcodes';
 import { getAssetQrUrl } from '../utils/qrConfig';
 import FichaTecnicaModal from '../components/activos/FichaTecnicaModal';
 import HistorialActivoModal from '../components/activos/HistorialActivoModal';
-import HistorialActivosModal from '../components/activos/HistorialActivosModal';
 
 
 const GET_VEHICULO = gql`
@@ -286,7 +285,6 @@ export default function Activos() {
   const [selectedActivoLabel, setSelectedActivoLabel] = useState<any>(null);
   const [showFichaModal, setShowFichaModal] = useState(false);
   const [selectedActivoFicha, setSelectedActivoFicha] = useState<any>(null);
-  const [showHistorialGeneral, setShowHistorialGeneral] = useState(false);
   const [showHistorialModal, setShowHistorialModal] = useState(false);
   const [selectedActivoHistorial, setSelectedActivoHistorial] = useState<any>(null);
 
@@ -841,17 +839,10 @@ toolbar={
     </label>
 
     <button
-      type="button"
-      onClick={() => setShowHistorialGeneral(true)}
-      style={{ marginLeft: 'auto', height: '40px', padding: '0 18px', background: '#ffffff', color: '#1a3c6e', border: '1px solid #1a3c6e', borderRadius: '4px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
-    >
-      Historial
-    </button>
-
-    <button
       disabled={acciones[0].disabled}
       onClick={acciones[0].onClick}
       style={{
+        marginLeft: 'auto',
         height: '40px',
         padding: '0 18px',
         background: '#1a3c6e',
@@ -1461,11 +1452,6 @@ toolbar={
             setShowLabelModal(false);
             setSelectedActivoLabel(null);
           }}
-        />
-      )}
-      {showHistorialGeneral && (
-        <HistorialActivosModal
-          onClose={() => setShowHistorialGeneral(false)}
         />
       )}
       {showHistorialModal && selectedActivoHistorial && (

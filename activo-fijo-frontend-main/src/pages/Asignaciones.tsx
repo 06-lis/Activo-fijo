@@ -652,24 +652,14 @@ const handleEditarTipoAsig = async () => {
       </select>
       <input autoComplete="off" type="text" placeholder={filtroBusqueda === 'fecha' ? 'DD/MM/AAAA' : filtroBusqueda === 'estado' ? 'Activo, Devuelto, Anulado...' : 'Buscar asignaciones...'} value={busquedaGeneral} onChange={e => { setBusquedaGeneral(e.target.value); setPaginaActual(1); }} style={{ flex: 1, minWidth: 0, height: '40px', padding: '0 12px', fontSize: '14px', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }} />
       {busquedaGeneral && (<button type="button" className="btn btn-secondary" title="Limpiar búsqueda" onClick={() => { setBusquedaGeneral(''); setPaginaActual(1); }} style={{ height: '40px' }}>✕</button>)}
-      <button
-        type="button"
-        onClick={() => { setSoloVigentes(v => !v); setPaginaActual(1); }}
-        style={{
-          height: '40px',
-          padding: '0 14px',
-          borderRadius: '4px',
-          border: soloVigentes ? '1px solid #15803d' : '1px solid #94a9bf',
-          background: soloVigentes ? '#dcfce7' : '#ffffff',
-          color: soloVigentes ? '#15803d' : '#1a3c6e',
-          fontSize: '13px',
-          fontWeight: 700,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap'
-        }}
-      >
-        {soloVigentes ? '✓ Solo Vigentes' : 'Ver Solo Vigentes'}
-      </button>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '13px', whiteSpace: 'nowrap' }}>
+        <input
+          type="checkbox"
+          checked={soloVigentes}
+          onChange={e => { setSoloVigentes(e.target.checked); setPaginaActual(1); }}
+        />
+        Ver Solo Vigentes
+      </label>
     </div>
 
     {puedeCrear && (
