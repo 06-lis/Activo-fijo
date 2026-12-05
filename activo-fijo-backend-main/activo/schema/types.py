@@ -180,6 +180,14 @@ class InIngresoPaginatedType(graphene.ObjectType):
     results = graphene.List(InIngresoType)
 
 class InActivoType(DjangoObjectType):
+    fecha_registro = graphene.DateTime()
+
+    def resolve_fecha_registro(self, info):
+        if hasattr(self, 'fecha_registro'):
+            return self.fecha_registro
+        from activo.models import in_log_activo
+        return in_log_activo.objects.filter(nro_activo=self.nro_activo, tipo_trans=1, tipo_actual='I', fecha_trans__isnull=False).order_by('fecha_trans').values_list('fecha_trans', flat=True).first()
+
     vehiculo = graphene.Field(lambda: InVehicType)
 
     class Meta:

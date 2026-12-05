@@ -2874,6 +2874,7 @@ class GuardarVehiculo(graphene.Mutation):
         nombre_chofer = graphene.String()
         licencia_conducir = graphene.String()
         telefono_chofer = graphene.String()
+        direccion_chofer = graphene.String()
         kilometraje_actual = graphene.Int()
         itv_gestion = graphene.Int()
         itv_estado = graphene.String()

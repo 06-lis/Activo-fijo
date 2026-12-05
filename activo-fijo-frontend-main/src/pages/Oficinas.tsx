@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -98,7 +99,7 @@ const nivelNombre: Record<number, string> = {
   3: 'Unidad / Departamento',
 };
 
-const ITEMS_POR_PAGINA = 15;
+
 
 export default function Oficinas() {
   const [showModal, setShowModal] = useState(false);
@@ -107,6 +108,7 @@ export default function Oficinas() {
   const [codigoError, setCodigoError] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
+  const [ITEMS_POR_PAGINA, setItemsPorPagina] = useState(30);
   const [focusCodigo, setFocusCodigo] = useState<string | null>(null);
   const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
 
@@ -256,7 +258,7 @@ export default function Oficinas() {
       setPaginaActual(Math.floor(idx / ITEMS_POR_PAGINA) + 1);
       setFocusCodigo(null);
     }
-  }, [focusCodigo, oficinasFiltradas]);
+  }, [focusCodigo, oficinasFiltradas, ITEMS_POR_PAGINA]);
 
   const totalRegistros = oficinasFiltradas.length;
   const totalPaginas = Math.max(1, Math.ceil(totalRegistros / ITEMS_POR_PAGINA));
@@ -264,7 +266,7 @@ export default function Oficinas() {
   const oficinasPaginadas = useMemo(() => {
     const inicio = (paginaSegura - 1) * ITEMS_POR_PAGINA;
     return oficinasFiltradas.slice(inicio, inicio + ITEMS_POR_PAGINA);
-  }, [oficinasFiltradas, paginaSegura]);
+  }, [oficinasFiltradas, paginaSegura, ITEMS_POR_PAGINA]);
 
   if (loading) return <div className="loading">Cargando oficinas...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -279,34 +281,29 @@ export default function Oficinas() {
   return (
     <PageLayout
       title="Oficinas / Unidades"
-      actions={
-        puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
-        ]
-      }
       toolbar={
-        <input
-          type="text"
-          className="search-input"
-          value={busqueda}
-          onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
-          placeholder="Buscar oficina por código o nombre..."
-          style={{ maxWidth: '340px' }}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', width: '100%' }}>
+          <input
+            type="text"
+            className="search-input"
+            value={busqueda}
+            onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
+            placeholder="Buscar oficina por código o nombre..."
+            style={{ width: '600px', maxWidth: '100%', flex: '0 1 600px', height: '40px' }}
+          />
+          {puedeCrear && (
+            <button type="button" className="btn btn-primary" onClick={abrirNuevo} style={{ height: '40px', flexShrink: 0, marginLeft: 'auto' }}>+ Nuevo</button>
+          )}
+        </div>
       }
       footer={
-        totalPaginas > 1 ? (
-          <div className="pagination">
-            <span>Página {paginaSegura} de {totalPaginas} ({totalRegistros} registros)</span>
-            <div className="pagination-controls">
-              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.max(1, p - 1))} disabled={paginaSegura === 1}>&laquo; Anterior</button>
-              <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))} disabled={paginaSegura === totalPaginas}>Siguiente &raquo;</button>
-            </div>
-          </div>
-        ) : undefined
+        <Pagination
+          pagina={paginaSegura}
+          totalRegistros={totalRegistros}
+          porPagina={ITEMS_POR_PAGINA}
+          onPaginaChange={setPaginaActual}
+          onPorPaginaChange={setItemsPorPagina}
+        />
       }
     >
       <div className="table-container">

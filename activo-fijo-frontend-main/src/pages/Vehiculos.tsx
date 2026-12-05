@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import { createPortal } from 'react-dom';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -8,8 +9,10 @@ import { UagrmCrest, FICHA_CSS } from '../components/activos/FichaTecnicaModal';
 
 // ==================== QUERIES & MUTATIONS ====================
 const GET_VEHICULOS_AND_ACTIVOS = gql`
-  query GetVehiculosAndActivos($limit: Int, $offset: Int, $search: String) {
-    todosVehiculosPaginados(limit: $limit, offset: $offset, search: $search) {
+  query GetVehiculosAndActivos($limit: Int, $offset: Int, $search: String, $tipo: String, $marca: String) {
+    tiposVehiculos
+    marcasVehiculos
+    todosVehiculosPaginados(limit: $limit, offset: $offset, search: $search, tipo: $tipo, marca: $marca) {
       totalCount
       results {
         nroActivo {
@@ -45,7 +48,7 @@ const GET_VEHICULOS_AND_ACTIVOS = gql`
         actaCoVe
         imagen
         fechaVencimientoSoat
-        fotoConductor
+        direccionChofer
         choferAsignado {
           idEmpleado
           nombre
@@ -106,7 +109,7 @@ const GUARDAR_VEHICULO = gql`
     $poliza: String, $factura: Int, $resMin: String, $resAdm: String,
     $infTec: String, $leyEstado: String, $ds: String, $docTransf: String,
     $docCompVen: String, $minuta: String, $actaCoVe: String, $imagen: String,
-    $fechaVencimientoSoat: Date, $fotoConductor: String,
+    $fechaVencimientoSoat: Date, $direccionChofer: String,
     $choferAsignadoId: Int, $nombreChofer: String, $licenciaConducir: String,
     $telefonoChofer: String, $kilometrajeActual: Int, $itvGestion: Int,
     $itvEstado: String, $itvCertificado: String, $soatNro: String,
@@ -119,7 +122,7 @@ const GUARDAR_VEHICULO = gql`
       poliza: $poliza, factura: $factura, resMin: $resMin, resAdm: $resAdm,
       infTec: $infTec, leyEstado: $leyEstado, ds: $ds, docTransf: $docTransf,
       docCompVen: $docCompVen, minuta: $minuta, actaCoVe: $actaCoVe, imagen: $imagen,
-      fechaVencimientoSoat: $fechaVencimientoSoat, fotoConductor: $fotoConductor,
+      fechaVencimientoSoat: $fechaVencimientoSoat, direccionChofer: $direccionChofer,
       choferAsignadoId: $choferAsignadoId, nombreChofer: $nombreChofer,
       licenciaConducir: $licenciaConducir, telefonoChofer: $telefonoChofer,
       kilometrajeActual: $kilometrajeActual,
@@ -151,7 +154,7 @@ export default function Vehiculos() {
 
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
-  const ITEMS_POR_PAGINA = 15;
+  const [ITEMS_POR_PAGINA, setItemsPorPagina] = useState(30);
 
   const getSoatBadge = (soatDateStr: string) => {
     if (!soatDateStr) return <span style={{ padding: '3px 6px', borderRadius: '12px', background: '#e2e8f0', color: '#475569', fontSize: '0.7rem', fontWeight: 'bold' }}>S/D</span>;
@@ -174,18 +177,20 @@ export default function Vehiculos() {
     }
   };
 
+  const [tipoFiltro, setTipoFiltro] = useState('');
+  const [marcaFiltro, setMarcaFiltro] = useState('');
+
   const { data, loading, error, refetch } = useQuery(GET_VEHICULOS_AND_ACTIVOS, {
     variables: {
       limit: ITEMS_POR_PAGINA,
       offset: (paginaActual - 1) * ITEMS_POR_PAGINA,
-      search: busqueda.trim() || ""
+      search: busqueda.trim() || "",
+      tipo: tipoFiltro || null,
+      marca: marcaFiltro || null
     },
     fetchPolicy: 'network-only'
   });
   const [guardarVehiculo] = useMutation(GUARDAR_VEHICULO);
-
-  const [tipoFiltro, setTipoFiltro] = useState('');
-  const [marcaFiltro, setMarcaFiltro] = useState('');
 
   // Selection states
   const [selectedVehiculo, setSelectedVehiculo] = useState<any>(null);
@@ -222,7 +227,7 @@ export default function Vehiculos() {
     actaCoVe: '',
     imagen: '',
     fechaVencimientoSoat: '',
-    fotoConductor: '',
+    direccionChofer: '',
     choferAsignadoId: '',
     nombreChofer: '',
     licenciaConducir: '',
@@ -240,29 +245,9 @@ export default function Vehiculos() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Extract unique types and brands for filter dropdowns
-  const uniqueTypes = useMemo<string[]>(() => {
-    const list = data?.todosVehiculosPaginados?.results?.map((v: any) => v.tipo).filter(Boolean) || [];
-    return Array.from(new Set(list)) as string[];
-  }, [data]);
-
-  const uniqueBrands = useMemo<string[]>(() => {
-    const list = data?.todosVehiculosPaginados?.results?.map((v: any) => v.marca).filter(Boolean) || [];
-    return Array.from(new Set(list)) as string[];
-  }, [data]);
-
-  // Filter vehicles
-  const filteredVehiculos = useMemo(() => {
-    let list = data?.todosVehiculosPaginados?.results || [];
-    if (tipoFiltro) {
-      list = list.filter((v: any) => v.tipo === tipoFiltro);
-    }
-    if (marcaFiltro) {
-      list = list.filter((v: any) => v.marca === marcaFiltro);
-    }
-    return list;
-  }, [data, tipoFiltro, marcaFiltro]);
-
+  const uniqueTypes: string[] = data?.tiposVehiculos || [];
+  const uniqueBrands: string[] = data?.marcasVehiculos || [];
+  const filteredVehiculos = data?.todosVehiculosPaginados?.results || [];
 
   const totalCount = data?.todosVehiculosPaginados?.totalCount || 0;
   const totalPaginas = Math.ceil(totalCount / ITEMS_POR_PAGINA);
@@ -360,7 +345,7 @@ export default function Vehiculos() {
           actaCoVe: form.actaCoVe,
           imagen: form.imagen,
           fechaVencimientoSoat: form.fechaVencimientoSoat ? `${form.fechaVencimientoSoat}-12-31` : null,
-          fotoConductor: form.fotoConductor,
+          direccionChofer: form.direccionChofer || null,
           choferAsignadoId: form.choferAsignadoId ? parseInt(form.choferAsignadoId) : null,
           nombreChofer: form.nombreChofer || null,
           licenciaConducir: form.licenciaConducir || null,
@@ -414,7 +399,7 @@ export default function Vehiculos() {
       actaCoVe: v.actaCoVe || '',
       imagen: v.imagen || '',
       fechaVencimientoSoat: v.fechaVencimientoSoat ? v.fechaVencimientoSoat.substring(0, 4) : '',
-      fotoConductor: v.fotoConductor || '',
+      direccionChofer: v.direccionChofer || '',
       choferAsignadoId: v.choferAsignado?.idEmpleado ? String(v.choferAsignado.idEmpleado) : '',
       nombreChofer: v.nombreChofer || '',
       licenciaConducir: v.licenciaConducir || '',
@@ -459,7 +444,7 @@ export default function Vehiculos() {
       actaCoVe: '',
       imagen: '',
       fechaVencimientoSoat: '',
-      fotoConductor: '',
+      direccionChofer: '',
       choferAsignadoId: '',
       nombreChofer: '',
       licenciaConducir: '',
@@ -806,29 +791,19 @@ export default function Vehiculos() {
             </table>
           </div>
         )}
-        {totalPaginas > 1 && (
-          <div className="pagination" style={{ marginTop: '1rem' }}>
-            <span>Página {paginaActualSegura} de {totalPaginas} — {totalCount} registros</span>
-            <div className="pagination-controls">
-              <button
-                className="pagination-btn"
-                onClick={() => setPaginaActual(p => Math.max(1, p - 1))}
-                disabled={paginaActualSegura === 1}
-              >Anterior</button>
-              <button
-                className="pagination-btn"
-                onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))}
-                disabled={paginaActualSegura === totalPaginas}
-              >Siguiente</button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          pagina={paginaActualSegura}
+          totalRegistros={totalCount}
+          porPagina={ITEMS_POR_PAGINA}
+          onPaginaChange={setPaginaActual}
+          onPorPaginaChange={setItemsPorPagina}
+        />
       </div>
 
       {/* DETAIL MODAL (FICHA TÉCNICA VIEW) */}
       {selectedVehiculo && (
         <div className="modal-overlay">
-          <div className="modal modal-lg" onClick={e => e.stopPropagation()}>
+          <div className="modal modal-lg" style={{ width: '95%', maxWidth: '1100px' }} onClick={e => e.stopPropagation()}>
             <div className="modal-title">
               <span>Ficha Técnica Vehicular</span>
               <button
@@ -941,7 +916,7 @@ export default function Vehiculos() {
                 )}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.2fr 2fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 3.2fr', gap: '1rem' }}>
                 {/* Image and Upload */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', background: 'var(--bg-panel)', padding: '8px', border: '1px solid var(--border-light)' }}>
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-label)', fontWeight: 700, textTransform: 'uppercase' }}>Fotografía <span style={{ color: 'var(--text-muted)', fontWeight: 'normal' }}>(Opcional)</span></span>
@@ -965,44 +940,6 @@ export default function Vehiculos() {
                   <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', textAlign: 'center', width: '100%', display: 'block', padding: '4px' }}>
                     {form.imagen ? 'Cambiar Foto' : 'Subir Vehículo'}
                     <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
-                  </label>
-                </div>
-
-                {/* Foto Encargado */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', background: 'var(--bg-panel)', padding: '8px', border: '1px solid var(--border-light)' }}>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-label)', fontWeight: 700, textTransform: 'uppercase' }}>Foto Encargado</span>
-                  <div style={{ width: '100%', height: '120px', background: 'var(--bg-white)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed var(--border)', position: 'relative' }}>
-                    {form.fotoConductor ? (
-                      <img
-                        src={getMediaUrl(form.fotoConductor)}
-                        alt="Conductor"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                      />
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 'bold' }}>SIN FOTO</span>
-                    )}
-                    {uploading && (
-                      <div style={{ position: 'absolute', inset: 0, background: 'rgba(255, 255, 255, 0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: 'var(--navy)', fontWeight: 'bold' }}>
-                        Subiendo...
-                      </div>
-                    )}
-                  </div>
-                  <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', textAlign: 'center', width: '100%', display: 'block', padding: '4px' }}>
-                    {form.fotoConductor ? 'Cambiar Foto' : 'Subir Encargado'}
-                    <input type="file" accept="image/*" onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const formData = new FormData();
-                      formData.append('file', file);
-                      try {
-                        const res = await fetch('http://localhost:8000/upload_image/', { method: 'POST', body: formData });
-                        if (!res.ok) throw new Error('Error al subir');
-                        const r = await res.json();
-                        setForm((prev: any) => ({ ...prev, fotoConductor: r.filePath }));
-                        alert('📸 Foto del conductor subida correctamente');
-                      } catch (err: any) { alert('⚠️ Error: ' + err.message); }
-                    }} style={{ display: 'none' }} />
                   </label>
                 </div>
 
@@ -1146,6 +1083,11 @@ export default function Vehiculos() {
                 </div>
 
                 <div className="form-group">
+                  <label>Direccion de domicilio del conductor (Opcional)</label>
+                  <input type="text" name="direccionChofer" value={form.direccionChofer} onChange={handleChange} maxLength={255} placeholder="Barrio, avenida, calle y numero" />
+                </div>
+
+                <div className="form-group">
                   <label>Autoridad / Custodio Asignado (Unidad)</label>
                   <select name="choferAsignadoId" value={form.choferAsignadoId} onChange={handleChange}>
                     <option value="">Seleccione autoridad o custodio...</option>
@@ -1283,7 +1225,10 @@ export default function Vehiculos() {
 // ==================== PRINTABLE SHEET COMPONENT ====================
 function PrintableSheet({ vehicle }: { vehicle: any }) {
   const v = vehicle;
+  const mecanicos = [['Número de Motor', v.motor], ['Nro. RUAT', v.ruat], ['Número de Chasis', v.chasis], ['C. Propietario (CRP)', v.carnetProp], ['Cilindrada', v.cilindrada ? String(v.cilindrada) + ' cc' : null], ['N. de Póliza de Importación', v.poliza], ['País de Fabricación', v.industria], ['N. de Factura', v.factura]].filter(([, valor]) => valor != null && String(valor).trim() !== '' && String(valor).trim() !== '-');
+  const documentos = [['N. de Resolución Ministerial', v.resMin], ['N. de Resolución Administrativa', v.resAdm], ['Informe Técnico', v.infTec], ['N. de Ley', v.leyEstado], ['N. de Decreto Supremo', v.ds], ['Doc. Transferencia', v.docTransf], ['Minuta Compra Venta', v.minuta], ['Doc. Compra Venta', v.docCompVen], ['Acta Compra Venta', v.actaCoVe]].filter(([, valor]) => valor != null && String(valor).trim() !== '' && String(valor).trim() !== '-');
   const soatVigente = v.fechaVencimientoSoat && new Date(v.fechaVencimientoSoat) >= new Date();
+  const operativos = [['Conductor Oficial', v.nombreChofer || (v.choferAsignado ? [v.choferAsignado.nombre, v.choferAsignado.apellido].filter(Boolean).join(' ') : 'Sin conductor asignado')], ['Código SIPAP', v.codigoSipap], ['Licencia de Conducir', v.licenciaConducir], ['Seguro SOAT', [v.soatNro, v.soatAseguradora].filter(Boolean).join(' - ')], ['Teléfono Conductor', v.telefonoChofer], ['Vigencia SOAT', v.fechaVencimientoSoat ? v.fechaVencimientoSoat + (soatVigente ? ' (VIGENTE)' : ' (VENCIDO)') : null], ['Dirección de domicilio', v.direccionChofer], ['Kilometraje Actual', v.kilometrajeActual != null ? Number(v.kilometrajeActual).toLocaleString('es-BO') + ' km' : null], ['ITV (Policía)', [v.itvGestion ? 'Gestión ' + v.itvGestion : null, v.itvEstado].filter(Boolean).join(' - ')], ['Estado Mecánico', v.estadoMecanico], ['Certificado ITV', v.itvCertificado]].filter(([, valor]) => valor != null && String(valor).trim() !== '' && String(valor).trim() !== '-');
   return (
     <div className="ft-sheet" style={{ maxWidth: '790px', margin: '0 auto' }}>
       <style>{FICHA_CSS}</style>
@@ -1396,20 +1341,6 @@ function PrintableSheet({ vehicle }: { vehicle: any }) {
             </div>
 
             <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', overflow: 'hidden', background: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px', padding: '6px' }}>
-              <div style={{ width: '64px', height: '74px', flexShrink: 0, border: '1px solid #cbd5e1', borderRadius: '3px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9' }}>
-                {v.fotoConductor ? (
-                  <img
-                    src={getMediaUrl(v.fotoConductor)}
-                    alt="Conductor"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <span style={{ color: '#94a3b8', fontSize: '8px', fontWeight: 700, textAlign: 'center' }}>SIN<br />FOTO</span>
-                )}
-              </div>
               <div style={{ fontSize: '9.5px', lineHeight: 1.3 }}>
                 <div style={{ fontWeight: 700, color: '#475569', textTransform: 'uppercase', fontSize: '8.5px' }}>Conductor Encargado</div>
                 <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
@@ -1426,96 +1357,50 @@ function PrintableSheet({ vehicle }: { vehicle: any }) {
         </div>
       </section>
 
-      {/* 2. Datos Mecánicos e Identificadores */}
-      <section className="ft-section">
-        <div className="ft-section-title">
-          <span>2. Datos Mecánicos e Identificadores</span>
-        </div>
-        <table className="ft-table">
-          <colgroup>
-            <col style={{ width: '18%' }} />
-            <col style={{ width: '32%' }} />
-            <col style={{ width: '18%' }} />
-            <col style={{ width: '32%' }} />
-          </colgroup>
-          <tbody>
-            <tr>
-              <td className="ft-label">Número de Motor</td>
-              <td className="ft-mono">{v.motor || '-'}</td>
-              <td className="ft-label">Nro. RUAT</td>
-              <td className="ft-mono">{v.ruat || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Número de Chasis</td>
-              <td className="ft-mono">{v.chasis || '-'}</td>
-              <td className="ft-label">C. Propietario (CRP)</td>
-              <td className="ft-mono">{v.carnetProp || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Cilindrada (cc)</td>
-              <td>{v.cilindrada ? `${v.cilindrada} cc` : '-'}</td>
-              <td className="ft-label">Nro. Póliza Import.</td>
-              <td>{v.poliza || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">País Industria</td>
-              <td>{v.industria || '-'}</td>
-              <td className="ft-label">Nro. Factura Compra</td>
-              <td>{v.factura || '-'}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+      {mecanicos.length > 0 && (
+        <section className="ft-section">
+          <div className="ft-section-title">
+            <span>2. Datos Mecanicos e Identificadores</span>
+          </div>
+          <table className="ft-table">
+            <colgroup><col style={{ width: '20%' }} /><col style={{ width: '30%' }} /><col style={{ width: '20%' }} /><col style={{ width: '30%' }} /></colgroup>
+            <tbody>
+              {mecanicos.map(([etiqueta, valor], i) => i % 2 === 0 ? (
+                <tr key={i}>
+                  <td className="ft-label">{etiqueta}</td>
+                  <td colSpan={mecanicos[i + 1] ? 1 : 3}>{valor}</td>
+                  {mecanicos[i + 1] && <><td className="ft-label">{mecanicos[i + 1][0]}</td><td>{mecanicos[i + 1][1]}</td></>}
+                </tr>
+              ) : null)}
+            </tbody>
+          </table>
+        </section>
+      )}
 
-      {/* 3. Respaldos Legales */}
-      <section className="ft-section">
-        <div className="ft-section-title">
-          <span>3. Respaldos Legales y Resoluciones Administrativas</span>
-        </div>
-        <table className="ft-table">
-          <colgroup>
-            <col style={{ width: '20%' }} />
-            <col style={{ width: '30%' }} />
-            <col style={{ width: '20%' }} />
-            <col style={{ width: '30%' }} />
-          </colgroup>
-          <tbody>
-            <tr>
-              <td className="ft-label">Resolución Ministerial</td>
-              <td>{v.resMin || '-'}</td>
-              <td className="ft-label">Doc. Transferencia</td>
-              <td>{v.docTransf || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Resolución Admin.</td>
-              <td>{v.resAdm || '-'}</td>
-              <td className="ft-label">Minuta Compra Venta</td>
-              <td>{v.minuta || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Informe Técnico</td>
-              <td>{v.infTec || '-'}</td>
-              <td className="ft-label">Doc. Compra Venta</td>
-              <td>{v.docCompVen || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Ley del Estado</td>
-              <td>{v.leyEstado || '-'}</td>
-              <td className="ft-label">Acta Compra Venta</td>
-              <td>{v.actaCoVe || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Decreto Supremo (D.S.)</td>
-              <td colSpan={3}>{v.ds || '-'}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+      {documentos.length > 0 && (
+        <section className="ft-section">
+          <div className="ft-section-title">
+            <span>{2 + Number(mecanicos.length > 0)}. Respaldos Legales y Resoluciones Administrativas</span>
+          </div>
+          <table className="ft-table">
+            <colgroup><col style={{ width: '20%' }} /><col style={{ width: '30%' }} /><col style={{ width: '20%' }} /><col style={{ width: '30%' }} /></colgroup>
+            <tbody>
+              {documentos.map(([etiqueta, valor], i) => i % 2 === 0 ? (
+                <tr key={i}>
+                  <td className="ft-label">{etiqueta}</td>
+                  <td colSpan={documentos[i + 1] ? 1 : 3}>{valor}</td>
+                  {documentos[i + 1] && <><td className="ft-label">{documentos[i + 1][0]}</td><td>{documentos[i + 1][1]}</td></>}
+                </tr>
+              ) : null)}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {/* 4. Control Operativo UAGRM */}
       <section className="ft-section">
         <div className="ft-section-title">
-          <span>4. Control Operativo UAGRM y Conductor Asignado (RR 150/2005 y Circular 010/2025)</span>
+          <span>{2 + Number(mecanicos.length > 0) + Number(documentos.length > 0)}. Control Operativo UAGRM y Conductor Asignado (RR 150/2005 y Circular 010/2025)</span>
         </div>
         <table className="ft-table">
           <colgroup>
@@ -1525,44 +1410,16 @@ function PrintableSheet({ vehicle }: { vehicle: any }) {
             <col style={{ width: '32%' }} />
           </colgroup>
           <tbody>
-            <tr>
-              <td className="ft-label">Conductor Oficial</td>
-              <td style={{ fontWeight: 700, color: '#0f294a' }}>
-                {v.nombreChofer || (v.choferAsignado ? `${v.choferAsignado.nombre} ${v.choferAsignado.apellido}` : 'Sin conductor asignado')}
-              </td>
-              <td className="ft-label">Código SIPAP</td>
-              <td className="ft-mono">{v.codigoSipap || '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Licencia de Conducir</td>
-              <td className="ft-mono">{v.licenciaConducir || '-'}</td>
-              <td className="ft-label">Seguro SOAT N°</td>
-              <td>{v.soatNro ? `${v.soatNro} (${v.soatAseguradora || 'Aseguradora'})` : '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Teléfono Conductor</td>
-              <td>{v.telefonoChofer || '-'}</td>
-              <td className="ft-label">Vigencia SOAT</td>
-              <td style={{ fontWeight: 700, color: soatVigente ? '#166534' : '#991b1b' }}>
-                {v.fechaVencimientoSoat ? `${v.fechaVencimientoSoat} (${soatVigente ? 'VIGENTE' : 'VENCIDO'})` : '-'}
-              </td>
-            </tr>
-            <tr>
-              <td className="ft-label">Kilometraje Actual</td>
-              <td style={{ fontWeight: 700 }}>
-                {v.kilometrajeActual != null ? `${Number(v.kilometrajeActual).toLocaleString('es-BO')} km` : '-'}
-              </td>
-              <td className="ft-label">ITV (Policía)</td>
-              <td>{v.itvGestion ? `Gestión ${v.itvGestion} - ${v.itvEstado || 'VIGENTE'}` : '-'}</td>
-            </tr>
-            <tr>
-              <td className="ft-label">Estado Mecánico</td>
-              <td style={{ fontWeight: 700, color: v.estadoMecanico === 'OPERATIVO' ? '#166534' : '#991b1b' }}>
-                {v.estadoMecanico || 'OPERATIVO'}
-              </td>
-              <td className="ft-label">Certificado ITV</td>
-              <td className="ft-mono">{v.itvCertificado || '-'}</td>
-            </tr>
+            {operativos.map(([etiqueta, valor], i) => i % 2 === 0 ? (
+              <tr key={i}>
+                {[operativos[i], operativos[i + 1]].filter(Boolean).map(([nombre, dato], j) => (
+                  <React.Fragment key={j}>
+                    <td className="ft-label">{nombre}</td>
+                    <td colSpan={j === 0 && !operativos[i + 1] ? 3 : 1} style={{ overflowWrap: 'anywhere', fontWeight: nombre === 'Vigencia SOAT' || nombre === 'Estado Mecánico' ? 700 : undefined, color: nombre === 'Vigencia SOAT' ? (soatVigente ? '#166534' : '#991b1b') : nombre === 'Estado Mecánico' ? (v.estadoMecanico === 'OPERATIVO' ? '#166534' : '#991b1b') : undefined }}>{dato}</td>
+                  </React.Fragment>
+                ))}
+              </tr>
+            ) : null)}
           </tbody>
         </table>
       </section>

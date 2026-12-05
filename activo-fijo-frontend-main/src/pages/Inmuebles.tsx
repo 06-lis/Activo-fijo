@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
@@ -62,6 +63,10 @@ export default function Inmuebles() {
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_activo');
 
   const [busqueda, setBusqueda] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(30);
+
+  useEffect(() => { setPagina(1); }, [busqueda]);
   const [form, setForm] = useState<any>(null);
   const [editando, setEditando] = useState(false);
   const [filtroActivo, setFiltroActivo] = useState('');
@@ -95,6 +100,10 @@ export default function Inmuebles() {
   const [guardarInmueble] = useMutation(GUARDAR_INMUEBLE);
 
   const inmuebles: any[] = useMemo(() => data?.todosInmuebles || [], [data]);
+
+  const totalPaginas = Math.max(1, Math.ceil(inmuebles.length / porPagina));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const inmueblesPaginados = inmuebles.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
 
   const activosFiltrados = useMemo(() => {
     const texto = filtroActivo.trim().toLowerCase();
@@ -239,7 +248,7 @@ flex: '0 1 600px',
               </tr>
             </thead>
             <tbody>
-              {inmuebles.map((i: any) => (
+              {inmueblesPaginados.map((i: any) => (
                 <tr key={i.nroActivo?.nroActivo}>
                   <td style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--navy)' }}>{i.nroActivo?.codActivo}</td>
                   <td>{i.nroActivo?.descripcion}</td>
@@ -285,6 +294,14 @@ flex: '0 1 600px',
           </table>
         )}
       </div>
+
+      <Pagination
+        pagina={paginaActual}
+        totalRegistros={inmuebles.length}
+        porPagina={porPagina}
+        onPaginaChange={setPagina}
+        onPorPaginaChange={setPorPagina}
+      />
 
       {/* MODAL FLOTANTE PARA CREAR / EDITAR FICHA DE INMUEBLE */}
       {form && (

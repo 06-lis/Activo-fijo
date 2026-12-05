@@ -221,6 +221,16 @@ class Query(graphene.ObjectType):
     todos_logs_baja_act     = graphene.List(InLogBajaActType)
 
     # ── Consultas paginadas para grandes volúmenes ──────────────
+    historial_activos_paginados = graphene.Field(
+        InActivoPaginatedType,
+        limit=graphene.Int(default_value=20),
+        offset=graphene.Int(default_value=0),
+        search=graphene.String(),
+        estado=graphene.String(),
+        periodo=graphene.String(),
+        fecha=graphene.Date()
+    )
+
     todos_activos_paginados = graphene.Field(
         InActivoPaginatedType,
         limit=graphene.Int(default_value=15),
@@ -235,11 +245,16 @@ class Query(graphene.ObjectType):
     todos_inmuebles = graphene.List(InInmuebleType, search=graphene.String())
     todos_pases_salida = graphene.List(InPaseSalidaType, search=graphene.String(), estado=graphene.String())
     todos_semovientes = graphene.List(InSemovienteType, search=graphene.String())
+    tipos_vehiculos = graphene.List(graphene.String)
+    marcas_vehiculos = graphene.List(graphene.String)
+
     todos_vehiculos_paginados = graphene.Field(
         InVehicPaginatedType,
         limit=graphene.Int(default_value=15),
         offset=graphene.Int(default_value=0),
-        search=graphene.String()
+        search=graphene.String(),
+        tipo=graphene.String(),
+        marca=graphene.String()
     )
 
     todas_asignaciones_paginadas = graphene.Field(
@@ -247,7 +262,8 @@ class Query(graphene.ObjectType):
         limit=graphene.Int(default_value=15),
         offset=graphene.Int(default_value=0),
         search=graphene.String(),
-        estado=graphene.String()
+        estado=graphene.String(),
+        filtro=graphene.String()
     )
 
     todos_logs_activos_paginados = graphene.Field(
@@ -810,6 +826,86 @@ class Query(graphene.ObjectType):
         return in_log_baja_act.objects.all().order_by('pk').order_by('-id')
 
     # ── Resolvers de consultas paginadas ────────────────────────
+   
+    def resolve_historial_activos_paginados(
+        root, info, limit=20, offset=0,
+        search=None, estado=None,
+        periodo=None, fecha=None
+    ):
+        from django.db.models import Q, OuterRef, Subquery, F
+        from django.db.models.functions import TruncDate
+        from activo.models import in_log_activo
+        from zoneinfo import ZoneInfo
+
+        registros = in_log_activo.objects.filter(
+            nro_activo=OuterRef('nro_activo'),
+            tipo_trans=1,
+            tipo_actual='I',
+            fecha_trans__isnull=False
+        ).order_by('fecha_trans')
+
+        qs = in_activo.objects.annotate(
+            fecha_registro=Subquery(
+                registros.values('fecha_trans')[:1]
+            )
+        ).annotate(
+            fecha_local=TruncDate(
+                'fecha_registro',
+                tzinfo=ZoneInfo('America/La_Paz')
+            )
+        )
+
+        if search and search.strip():
+            texto = search.strip()
+            qs = qs.filter(
+                Q(cod_activo__icontains=texto) |
+                Q(descripcion__icontains=texto)
+            )
+
+        if estado == 'vigentes':
+            qs = qs.exclude(a_b='B')
+        elif estado == 'bajas':
+            qs = qs.filter(a_b='B')
+
+        if periodo == 'sin_fecha':
+            qs = qs.filter(fecha_registro__isnull=True)
+
+        elif periodo in ('dia', 'mes', 'anio'):
+            if not fecha:
+                raise ValueError(
+                    'Debe seleccionar una fecha.'
+                )
+
+            if periodo == 'dia':
+                qs = qs.filter(fecha_local=fecha)
+
+            elif periodo == 'mes':
+                qs = qs.filter(
+                    fecha_local__year=fecha.year,
+                    fecha_local__month=fecha.month
+                )
+
+            elif periodo == 'anio':
+                qs = qs.filter(
+                    fecha_local__year=fecha.year
+                )
+
+        limit = max(1, min(limit, 100))
+        offset = max(0, offset)
+
+        total_count = qs.count()
+
+        results = qs.order_by(
+            F('fecha_registro').desc(nulls_last=True),
+            '-nro_activo'
+        )[offset:offset + limit]
+
+        return InActivoPaginatedType(
+            total_count=total_count,
+            results=results
+        )
+
+ 
     def resolve_todos_activos_paginados(
         root, info, limit=15, offset=0, search=None, nros_activos=None,
         solo_activos=True, solo_aprobados=False, solo_pendientes=False
@@ -903,7 +999,13 @@ class Query(graphene.ObjectType):
             )
         return qs
 
-    def resolve_todos_vehiculos_paginados(root, info, limit=15, offset=0, search=None):
+    def resolve_tipos_vehiculos(root, info):
+        return list(in_vehic.objects.exclude(tipo__isnull=True).exclude(tipo='').order_by('tipo').values_list('tipo', flat=True).distinct())
+
+    def resolve_marcas_vehiculos(root, info):
+        return list(in_vehic.objects.exclude(marca__isnull=True).exclude(marca='').order_by('marca').values_list('marca', flat=True).distinct())
+
+    def resolve_todos_vehiculos_paginados(root, info, limit=15, offset=0, search=None, tipo=None, marca=None):
         qs = in_vehic.objects.select_related('nro_activo')
         if search:
             from django.db.models import Q
@@ -911,24 +1013,167 @@ class Query(graphene.ObjectType):
             if search.isdigit():
                 q_obj |= Q(nro_activo_id=int(search))
             qs = qs.filter(q_obj)
+        if tipo:
+            qs = qs.filter(tipo=tipo)
+        if marca:
+            qs = qs.filter(marca=marca)
         total_count = qs.count()
         results = qs.order_by('-nro_activo_id')[offset:offset+limit]
         return InVehicPaginatedType(total_count=total_count, results=results)
 
-    def resolve_todas_asignaciones_paginadas(root, info, limit=15, offset=0, search=None, estado=None):
-        qs = in_asignado.objects.select_related('tipo_asig', 'cod_ofic')
+    def resolve_todas_asignaciones_paginadas(
+        root, info, limit=15, offset=0,
+        search=None, estado=None, filtro=None
+    ):
+        from django.db.models import Q, Value
+        from django.db.models.functions import Concat
+        from activo.models import in_responsable, in_empleado, in_det_asig
+
+        qs = in_asignado.objects.select_related(
+            'tipo_asig', 'cod_ofic'
+        )
+
         if estado:
             qs = qs.filter(estado=estado)
-        if search:
-            from django.db.models import Q
-            q_obj = Q(tipo_asig__des__icontains=search) | Q(cod_ofic__des_dpto__icontains=search)
-            if search.isdigit():
-                q_obj |= Q(cod_asig=int(search)) | Q(cod_resp=int(search)) | Q(cod_ofic=int(search))
-            qs = qs.filter(q_obj)
+
+        if search and search.strip():
+            search = search.strip()
+
+            if not filtro:
+                q_obj = (
+                    Q(tipo_asig__des__icontains=search)
+                    | Q(cod_ofic__des_dpto__icontains=search)
+                )
+
+                if search.isdigit():
+                    q_obj |= (
+                        Q(cod_asig=int(search))
+                        | Q(cod_resp=int(search))
+                        | Q(cod_ofic=int(search))
+                    )
+
+                qs = qs.filter(q_obj)
+
+            else:
+                numero = search.lstrip('#').strip()
+
+                q_numero = (
+                    Q(cod_asig__icontains=numero)
+                    if numero.isdigit()
+                    else Q(pk__in=[])
+                )
+
+                q_oficina = (
+                    Q(cod_ofic__des_dpto__icontains=search)
+                    | Q(cod_ofic__cod_dpto__icontains=search)
+                )
+
+                if search.isdigit():
+                    q_oficina |= Q(cod_ofic_id=int(search))
+
+                empleados = in_empleado.objects.annotate(
+                    nombre_completo=Concat(
+                        'nombre', Value(' '), 'apellido'
+                    )
+                ).filter(
+                    Q(nombre_completo__icontains=search)
+                )
+
+                responsables = in_responsable.objects.filter(
+                    cod_emp__in=empleados
+                )
+
+                q_responsable = (
+                    Q(cod_resp__in=responsables.values('pk'))
+                    | (
+                        Q(cod_resp__in=empleados.values('pk'))
+                        & ~Q(cod_resp__in=in_responsable.objects.values('pk'))
+                    )
+                )
+
+                q_codigo_resp = Q(
+                    cod_resp__in=in_responsable.objects.filter(
+                        cod_estprog__icontains=search
+                    ).values('pk')
+                )
+
+                if search.isdigit():
+                    q_codigo_resp |= Q(cod_resp=int(search))
+
+                q_codigo_activo = Q(
+                    cod_asig__in=in_det_asig.objects.filter(
+                        nro_activo__cod_activo__icontains=search
+                    ).values('cod_asig_id')
+                )
+
+                q_descripcion = Q(
+                    cod_asig__in=in_det_asig.objects.filter(
+                        nro_activo__descripcion__icontains=search
+                    ).values('cod_asig_id')
+                )
+
+                q_tipo = Q(
+                    tipo_asig__des__icontains=search
+                )
+
+                fecha = search.replace('/', '-')
+                partes = fecha.split('-')
+
+                if len(partes) == 3 and len(partes[0]) <= 2:
+                    fecha = '-'.join([
+                        partes[2],
+                        partes[1].zfill(2),
+                        partes[0].zfill(2)
+                    ])
+
+                q_fecha = Q(fecha_asig__icontains=fecha)
+
+                estados = {
+                    'activo': 'A',
+                    'activa': 'A',
+                    'devuelto': 'C',
+                    'devuelta': 'C',
+                    'anulado': 'B',
+                    'anulada': 'B'
+                }
+
+                q_estado = Q(
+                    estado__iexact=estados.get(
+                        search.lower(), search
+                    )
+                )
+
+                filtros = {
+                    'numero': q_numero,
+                    'oficina': q_oficina,
+                    'responsable': q_responsable,
+                    'codigo_responsable': q_codigo_resp,
+                    'codigo_activo': q_codigo_activo,
+                    'descripcion': q_descripcion,
+                    'tipo': q_tipo,
+                    'fecha': q_fecha,
+                    'estado': q_estado
+                }
+
+                if filtro == 'todos':
+                    q_obj = Q(pk__in=[])
+
+                    for condicion in filtros.values():
+                        q_obj |= condicion
+
+                    qs = qs.filter(q_obj)
+                else:
+                    qs = qs.filter(
+                        filtros.get(filtro, Q(pk__in=[]))
+                    )
+
         total_count = qs.count()
         results = qs.order_by('-cod_asig')[offset:offset+limit]
-        return InAsignadoPaginatedType(total_count=total_count, results=results)
 
+        return InAsignadoPaginatedType(
+            total_count=total_count,
+            results=results
+        )
     def resolve_todos_logs_activos_paginados(root, info, limit=15, offset=0, search=None):
         qs = in_log_activo.objects.all().order_by('pk')
         if search:

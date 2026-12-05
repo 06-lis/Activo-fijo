@@ -49,6 +49,7 @@ class in_vehic(models.Model):
     nombre_chofer = models.CharField(max_length=120, null=True, blank=True)
     licencia_conducir = models.CharField(max_length=40, null=True, blank=True)
     telefono_chofer = models.CharField(max_length=30, null=True, blank=True)
+    direccion_chofer = models.CharField(max_length=255, null=True, blank=True)
     kilometraje_actual = models.IntegerField(null=True, blank=True)
     itv_gestion = models.IntegerField(null=True, blank=True)
     itv_estado = models.CharField(max_length=20, default='VIGENTE')

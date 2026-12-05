@@ -1,5 +1,6 @@
+import Pagination from '../components/ui/Pagination';
 import PageLayout from '../components/ui/PageLayout';
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +13,8 @@ import { MIS_ACTIVOS } from '../graphql/queries';
  * no solo ocultando en la interfaz.
  */
 export default function MisActivos() {
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(30);
   const { user } = useAuth();
   const navigate = useNavigate();
   const puedeReportar = user?.esAdmin || (user?.permisos?.includes('reportar_incidencia') ?? false);
@@ -23,6 +26,9 @@ export default function MisActivos() {
 
   const activos = data?.misActivos || [];
   const totalActivos = activos.length;
+  const totalPaginas = Math.max(1, Math.ceil(totalActivos / porPagina));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const activosPaginados = activos.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
   const activosEnUso = activos.filter((a: any) => {
     const est = (a.codEstado?.desEstado || '').toLowerCase();
     return est.includes('uso') || est.includes('activo') || est.includes('vigente');
@@ -92,7 +98,7 @@ export default function MisActivos() {
                 </td>
               </tr>
             )}
-            {activos.map((a: any) => {
+            {activosPaginados.map((a: any) => {
               // Obtener la última asignación vigente (estado === 'A')
               const asigList = a.inDetAsigSet || [];
               const detVigente = [...asigList].reverse().find((d: any) => d.codAsig?.estado === 'A') || asigList[asigList.length - 1];
@@ -126,6 +132,13 @@ export default function MisActivos() {
             })}
           </tbody>
         </table>
+        <Pagination
+          pagina={paginaActual}
+          totalRegistros={totalActivos}
+          porPagina={porPagina}
+          onPaginaChange={setPagina}
+          onPorPaginaChange={setPorPagina}
+        />
       </div>
 
       {activos.length > 0 && (

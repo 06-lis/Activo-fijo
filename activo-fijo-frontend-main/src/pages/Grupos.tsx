@@ -1,3 +1,4 @@
+import Pagination from '../components/ui/Pagination';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -399,95 +400,13 @@ export default function Grupos() {
           </tbody>
         </table>
       </div>
-      {/* Paginacion de grupos */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px',
-        padding: '12px',
-        background: '#f8fafc',
-        borderTop: '1px solid #cbd5e1'
-      }}>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px'
-        }}>
-          <span>
-            Página {paginaActual} de {totalPaginas}
-          </span>
-
-          <select
-            value={porPagina}
-            onChange={e => {
-              setPorPagina(Number(e.target.value));
-              setPagina(1);
-            }}
-          >
-            <option value={30}>30 registros</option>
-            <option value={50}>50 registros</option>
-          </select>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '5px'
-        }}>
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === 1}
-            onClick={() => setPagina(paginaActual - 1)}
-          >
-            Anterior
-          </button>
-
-          {Array.from({ length: totalPaginas }, (_, i) => i + 1)
-            .filter(n => Math.abs(n - paginaActual) <= 2)
-            .map(n => (
-              <button
-                key={n}
-                className={n === paginaActual
-                  ? 'btn btn-primary'
-                  : 'btn btn-secondary'}
-                onClick={() => setPagina(n)}
-              >
-                {n}
-              </button>
-            ))}
-
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => setPagina(paginaActual + 1)}
-          >
-            Siguiente
-          </button>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <span>Ir a:</span>
-
-          <select
-            value={paginaActual}
-            onChange={e => setPagina(Number(e.target.value))}
-          >
-            {Array.from({ length: totalPaginas }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                Página {i + 1}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <Pagination
+        pagina={paginaActual}
+        totalRegistros={gruposFiltrados.length}
+        porPagina={porPagina}
+        onPaginaChange={setPagina}
+        onPorPaginaChange={setPorPagina}
+      />
 
       {showModal && (
         <div className="modal-overlay">

@@ -135,13 +135,16 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <NavLink
             to="/dashboard"
             className={({ isActive }) =>
-              `sidebar-item ${isActive ? 'sidebar-item-active' : ''}`
+              `sidebar-item sidebar-dashboard ${isActive ? 'sidebar-item-active' : ''}`
             }
             title={collapsed ? 'Dashboard' : undefined}
           >
-            <span className="sidebar-item-icon">⊞</span>
+            <span className="sidebar-item-icon sidebar-dashboard-icon">⊞</span>
             {!collapsed && (
-              <span className="sidebar-item-label">Dashboard</span>
+              <span className="sidebar-dashboard-text">
+                <span className="sidebar-dashboard-title">Dashboard</span>
+                <span className="sidebar-dashboard-description">Resumen general del sistema</span>
+              </span>
             )}
           </NavLink>
         </div>
