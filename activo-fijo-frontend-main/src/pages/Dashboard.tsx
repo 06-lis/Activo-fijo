@@ -347,78 +347,86 @@ export default function Dashboard() {
     document.body.removeChild(link);
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!data) return;
 
-    const summaryRows: (string | number)[][] = [['Indicador', 'Valor', 'Detalle']];
-    const sheets: { name: string; rows: ExcelValue[][] }[] = [];
+    const activos = data.todosActivos || [];
+    const totalVigentes = statsActivos?.activosCount ?? activos.filter((a: any) => a.aB !== 'B').length;
+    const totalBajas = statsActivos?.bajasCount ?? activos.filter((a: any) => a.aB === 'B').length;
+    const valoracionTotal = statsActivos?.valoracion ?? activos.filter((a: any) => a.aB !== 'B').reduce((s: number, a: any) => s + (parseFloat(a.monto) || 0), 0);
+    const ingresosTotal = statsIngresos?.total ?? (data.todosIngresos || []).length;
+    const asignacionesActivas = statsAsignaciones?.activasCount ?? (data.todasAsignaciones || []).filter((a: any) => a.estado === 'A').length;
 
-    if (puedeVerActivos && statsActivos) {
-      summaryRows.push(
-        ['Activos vigentes', statsActivos.activosCount, 'Bienes no dados de baja'],
-        ['Activos dados de baja', statsActivos.bajasCount, 'Bienes marcados como baja'],
-        ['Valoración total', statsActivos.valoracion, 'Bolivianos'],
-        ['Valor promedio por activo', statsActivos.promedio, 'Bolivianos']
-      );
-      sheets.push({ name: 'Activos', rows: [
-        ['Nro. Activo', 'Código', 'Descripción', 'Monto (Bs.)', 'Estado', 'Registro'],
-        ...(data.todosActivos || []).map((a: any) => [
-          a.nroActivo ?? '',
-          a.codActivo || '',
-          a.descripcion || '',
-          Number(a.monto) || 0,
-          a.aB === 'B' ? 'Baja' : 'Activo',
-          a.estadoRegistro || '',
-        ]),
-      ] });
+    const kpis = [
+      { label: 'Activos Vigentes', value: `${totalVigentes} uds.` },
+      { label: 'Valoración Total', value: `Bs ${valoracionTotal.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+      { label: 'Asignaciones Activas', value: `${asignacionesActivas}` },
+      { label: 'Ingresos / Bajas', value: `${ingresosTotal} / ${totalBajas}` },
+    ];
+
+    const resumenes = [
+      {
+        titulo: 'Estado del Parque de Activos',
+        tipoGrafico: 'doughnut',
+        colCategoria: 'Estado',
+        colValor: 'Cantidad',
+        esMoneda: false,
+        datos: [
+          { label: 'Activos Vigentes', valor: totalVigentes, cantidad: totalVigentes },
+          { label: 'Dados de Baja', valor: totalBajas, cantidad: totalBajas },
+        ].filter(x => x.valor > 0),
+      },
+      {
+        titulo: 'Movimientos Operativos Registrados',
+        tipoGrafico: 'barh',
+        colCategoria: 'Módulo',
+        colValor: 'Cantidad',
+        esMoneda: false,
+        datos: [
+          { label: 'Ingresos', valor: ingresosTotal, cantidad: ingresosTotal },
+          { label: 'Asignaciones Vigentes', valor: asignacionesActivas, cantidad: asignacionesActivas },
+          { label: 'Bajas Registradas', valor: statsBajas?.total ?? totalBajas, cantidad: statsBajas?.total ?? totalBajas },
+        ],
+      },
+    ];
+
+    const headers = ['Nro. Activo', 'Código de Activo', 'Descripción', 'Estado Físico', 'Registro', 'Valor (Bs.)'];
+    const rows = activos.map((a: any) => [
+      a.nroActivo ?? '-',
+      a.codActivo || '-',
+      a.descripcion || '-',
+      a.aB === 'B' ? 'De Baja' : 'Vigente',
+      a.estadoRegistro || '-',
+      Number(a.monto) || 0,
+    ]);
+
+    try {
+      const apiHost = window.location.hostname || 'localhost';
+      const resp = await fetch(`http://${apiHost}:8000/export_reporte_xlsx/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: 'dashboard',
+          titulo: 'Resumen Ejecutivo de Activos Fijos y Movimientos',
+          kpis,
+          resumenes,
+          headers,
+          rows,
+        }),
+      });
+      if (!resp.ok) throw new Error('No se pudo generar el archivo XLSX');
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Dashboard_ActivoFijo_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert('Error al exportar Excel: ' + err.message);
     }
-
-    if (puedeVerIngresos && data.todosIngresos) {
-      summaryRows.push(['Ingresos', statsIngresos?.total || 0, 'Total de registros']);
-      sheets.push({ name: 'Ingresos', rows: [
-        ['Nro. Ingreso', 'Glosa', 'Estado'],
-        ...data.todosIngresos.map((i: any) => [
-          i.nroIngreso ?? '',
-          i.glosa || '',
-          i.estado === 'A' || i.estado === '1' ? 'Activo' : 'Cerrado',
-        ]),
-      ] });
-    }
-
-    if (puedeVerAsignaciones && data.todasAsignaciones) {
-      summaryRows.push(['Asignaciones activas', statsAsignaciones?.activasCount || 0, '']);
-      sheets.push({ name: 'Asignaciones', rows: [
-        ['Código de asignación', 'Estado'],
-        ...data.todasAsignaciones.map((a: any) => [a.codAsig ?? '', a.estado || '']),
-      ] });
-    }
-
-    if (puedeVerDepreciaciones && data.ultimasDepreciaciones) {
-      summaryRows.push(
-        ['Depreciación acumulada', statsDepreciaciones?.acumulada || 0, 'Bolivianos'],
-        ['Valor actual neto', statsDepreciaciones?.actual || 0, 'Bolivianos']
-      );
-      sheets.push({ name: 'Depreciaciones', rows: [
-        ['Nro. Serie', 'Depreciación del período (Bs.)', 'Acumulada (Bs.)', 'Valor actual (Bs.)'],
-        ...data.ultimasDepreciaciones.map((d: any) => [
-          d.nroSerie ?? '',
-          Number(d.depresiacion) || 0,
-          Number(d.acumulada) || 0,
-          Number(d.valorActual) || 0,
-        ]),
-      ] });
-    }
-
-    if (puedeVerBajas && data.todasBajasDetalladas) {
-      summaryRows.push(['Bajas registradas', statsBajas?.total || 0, '']);
-      sheets.push({ name: 'Bajas', rows: [
-        ['Nro. Baja', 'Valor final (Bs.)'],
-        ...data.todasBajasDetalladas.map((b: any) => [b.nro ?? '', Number(b.valorFinal) || 0]),
-      ] });
-    }
-
-    sheets.unshift({ name: 'Resumen', rows: summaryRows });
-    downloadExcelWorkbook(sheets, `dashboard_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return (

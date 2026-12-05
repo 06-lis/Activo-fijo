@@ -177,11 +177,14 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
             chart.set_categories(cats_ref)
             chart.dataLabels = DataLabelList()
             chart.dataLabels.showPercent = True
-            chart.dataLabels.showVal = True
+            chart.dataLabels.showVal = False
             chart.dataLabels.showCatName = False
+            chart.dataLabels.showSerName = False
+            chart.dataLabels.showLeaderLines = True
+            chart.holeSize = 55
             chart.legend.position = 'r'
-            chart.width = 16.5
-            chart.height = 8.2
+            chart.width = 17.5
+            chart.height = 9.5
         else:
             chart = BarChart()
             chart.type = 'bar' if tipo_grafico == 'barh' else 'col'
@@ -194,12 +197,14 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
             chart.set_categories(cats_ref)
             chart.dataLabels = DataLabelList()
             chart.dataLabels.showVal = True
+            chart.dataLabels.showSerName = False
+            chart.dataLabels.showCatName = False
             chart.y_axis.majorGridlines = None if tipo_grafico == 'barh' else chart.y_axis.majorGridlines
-            chart.width = 16.5
-            chart.height = 8.2
+            chart.width = 17.5
+            chart.height = 9.0
 
         ws.add_chart(chart, f'F{current_row}')
-        current_row = max(data_end + 3, current_row + 16)
+        current_row = max(data_end + 3, current_row + 19)
 
     # Anchos de columnas del Resumen Ejecutivo
     ws.column_dimensions['A'].width = 3
