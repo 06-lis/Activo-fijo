@@ -99,11 +99,21 @@ class InGrupoType(DjangoObjectType):
         fields = '__all__'
 
     def _primer_detalle_grupo(self):
-        detalles_precargados = getattr(self, '_prefetched_objects_cache', {})
-        if 'in_det_grp_set' in detalles_precargados:
-            detalles = detalles_precargados['in_det_grp_set']
-            return detalles[0] if detalles else None
-        return self.in_det_grp_set.first()
+        cursor = self
+        visitados = set()
+        while cursor is not None and cursor.pk not in visitados:
+            visitados.add(cursor.pk)
+            detalles_precargados = getattr(cursor, '_prefetched_objects_cache', {})
+            if 'in_det_grp_set' in detalles_precargados:
+                detalles = detalles_precargados['in_det_grp_set']
+                if detalles:
+                    return detalles[0]
+            else:
+                det = cursor.in_det_grp_set.first()
+                if det is not None:
+                    return det
+            cursor = getattr(cursor, 'cod_padre', None)
+        return None
 
     def resolve_vida_util_default(self, info):
         det = InGrupoType._primer_detalle_grupo(self)
