@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
+import { agruparActivosPorRango } from '../utils/agruparActivos';
 
 // ==================== QUERY DE REPORTES GLOBALES ====================
 const GET_REPORTES_DATA = gql`
@@ -583,8 +584,33 @@ export default function Reportes() {
     } else if (tipo === 'transferencia') {
       headers = ['Nro Transferencia', 'Fecha Movimiento', 'Estado', 'Oficina Remitente', 'Oficina Destinataria', 'Activos Transferidos'];
       rows = transferenciaFiltrada.map((t: any) => {
-        const assetsText = t.inDetTranfSet?.map((d: any) => `${d.nroActivo?.codActivo || ''} (${d.nroActivo?.descripcion || ''})`).join(', ') || '-';
-        const labels: Record<string, string> = { 'P': 'Pendiente', 'A': 'Aprobada', 'C': 'Completada', 'R': 'Rechazada' };
+        const agrupados = agruparActivosPorRango(
+          (t.inDetTranfSet || []).map((d: any) => ({
+            codActivo: d.nroActivo?.codActivo || '',
+            descripcion: d.nroActivo?.descripcion || 'Sin descripción',
+            cantidad: d.cantidad || 1,
+          }))
+        );
+        const porDesc = new Map<string, { descripcion: string; total: number; codigos: string[] }>();
+        agrupados.forEach(g => {
+          const k = g.descripcion.trim().toLowerCase();
+          const codePart = g.cantidad > 1 && g.codInicio !== g.codFin
+            ? `${g.codInicio} al ${g.codFin}`
+            : g.codigoLabel;
+          const prev = porDesc.get(k);
+          if (prev) {
+            prev.total += g.cantidad;
+            prev.codigos.push(codePart);
+          } else {
+            porDesc.set(k, { descripcion: g.descripcion, total: g.cantidad, codigos: [codePart] });
+          }
+        });
+        const assetsText = porDesc.size > 0
+          ? Array.from(porDesc.values())
+              .map(item => `${item.descripcion}${item.total > 1 ? ` (${item.total} unid.)` : ''}: ${item.codigos.join(', ')}`)
+              .join('\n')
+          : '-';
+        const labels: Record<string, string> = { 'P': 'Pendiente', 'A': 'Aprobada', 'C': 'Completada', 'R': 'Rechazada', 'B': 'Anulada' };
         return [
           `TR-${t.codTransf}`,
           t.fechaTransf || '-',
