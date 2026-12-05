@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PaginationBar from '../components/ui/PaginationBar';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect } from 'react';
@@ -174,6 +175,7 @@ const GrupoFila = ({
 
 export default function Grupos() {
   const [busquedaGrupo, setBusquedaGrupo] = useState('');
+  const [campoGrupo, setCampoGrupo] = useState('todos');
   const [pagina, setPagina] = useState(1);
   const [filtroNivel, setFiltroNivel] = useState(0);
   const porPagina = 9;
@@ -287,7 +289,7 @@ export default function Grupos() {
   const familias = buildTree(grupos);
   const aplanar = (lista: any[]): any[] => lista.flatMap(g => [g, ...aplanar(g.children || [])]);
   const todos = aplanar(familias);
-  const gruposFiltrados = todos.filter((g: any) => (filtroNivel === 0 || Number(g.nivel) === filtroNivel) && (normalizar(g.desGrupo).includes(consulta) || normalizar(g.codHijo).includes(consulta)));
+  const gruposFiltrados = todos.filter((g: any) => (filtroNivel === 0 || Number(g.nivel) === filtroNivel) && coincideBusqueda({ nombre: g.desGrupo, codigo: g.codHijo }, campoGrupo, consulta));
   const totalPaginas = Math.max(1, Math.ceil(gruposFiltrados.length / porPagina));
   const paginaActual = Math.min(Math.max(1, pagina), totalPaginas);
   const tree = gruposFiltrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina).map(g => ({ ...g, children: [] }));
@@ -315,22 +317,7 @@ export default function Grupos() {
     background: '#f8fafc',
     borderBottom: '1px solid #cbd5e1'
   }}>
-    <input
-      type="text"
-      value={busquedaGrupo}
-      onChange={e => {
-        setBusquedaGrupo(e.target.value);
-        setPagina(1);
-      }}
-      placeholder="Buscar grupo por nombre o código..."
-      style={{
-        flex: '1 1 260px',
-        minWidth: 0,
-        padding: '10px 12px',
-        border: '1px solid #cbd5e1',
-        borderRadius: '5px'
-      }}
-    />
+    <BuscadorInteligente valor={busquedaGrupo} onCambio={v => { setBusquedaGrupo(v); setPagina(1); }} placeholder="Buscar grupo..." campo={campoGrupo} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoGrupo(v); setBusquedaGrupo(''); setPagina(1); }} />
 
     <button
       className="btn btn-secondary"

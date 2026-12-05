@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PaginationBar from '../components/ui/PaginationBar';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -107,6 +108,7 @@ export default function Oficinas() {
   const [pasteCoords, setPasteCoords] = useState('');
   const [codigoError, setCodigoError] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [campoOficina, setCampoOficina] = useState('todos');
   const [paginaActual, setPaginaActual] = useState(1);
   const ITEMS_POR_PAGINA = 9;
   const [focusCodigo, setFocusCodigo] = useState<string | null>(null);
@@ -244,10 +246,9 @@ export default function Oficinas() {
     const q = busqueda.trim().toLowerCase();
     if (!q) return oficinasOrdenadas;
     return oficinasOrdenadas.filter((o: any) =>
-      String(o.codDpto || '').toLowerCase().includes(q) ||
-      String(o.desDpto || '').toLowerCase().includes(q)
+      coincideBusqueda({ codigo: o.codDpto, nombre: o.desDpto }, campoOficina, q)
     );
-  }, [oficinasOrdenadas, busqueda]);
+  }, [oficinasOrdenadas, busqueda, campoOficina]);
 
   useEffect(() => {
     if (!focusCodigo || oficinasFiltradas.length === 0) return;
@@ -283,14 +284,7 @@ export default function Oficinas() {
       title="Oficinas / Unidades"
       toolbar={
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', width: '100%' }}>
-          <input
-            type="text"
-            className="search-input"
-            value={busqueda}
-            onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
-            placeholder="Buscar oficina por código o nombre..."
-            style={{ width: '600px', maxWidth: '100%', flex: '0 1 600px', height: '40px' }}
-          />
+          <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Buscar oficina..." campo={campoOficina} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoOficina(v); setBusqueda(''); setPaginaActual(1); }} />
           {puedeCrear && (
             <button type="button" className="btn btn-primary" onClick={abrirNuevo} style={{ height: '40px', flexShrink: 0, marginLeft: 'auto' }}>+ Nuevo</button>
           )}

@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
@@ -330,7 +331,7 @@ export default function Transferencias() {
   const [reporteTransferencia, setReporteTransferencia] = useState<any>(null);
   const [paginaTransferencias, setPaginaTransferencias] = useState(1);
   const [busquedaTransferencias, setBusquedaTransferencias] = useState('');
-  const [campoBusqueda, setCampoBusqueda] = useState('nro');
+  const [campoBusqueda, setCampoBusqueda] = useState('todos');
   const registrosPorPagina = 6;
   const [transfCreada, setTransfCreada] = useState<number | null>(null);
   const [form, setForm] = useState({
@@ -835,31 +836,17 @@ toolbar={
     width: '100%',
     padding: '6px 4px'
   }}>
-    <div style={{ display: 'flex', alignItems: 'center', width: '390px', maxWidth: '100%', height: '40px', background: '#ffffff', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }}>
-      <select aria-label='Campo de busqueda' value={campoBusqueda} onChange={e => { setCampoBusqueda(e.target.value); setBusquedaTransferencias(''); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ width: '115px', flexShrink: 0, height: '100%', border: 'none', borderRight: '1px solid #cbd5e1', background: '#f1f5f9', color: '#17365d', fontSize: '13px', fontWeight: 600, padding: '0 8px', cursor: 'pointer' }}>
-        <option value='nro'>Nro.</option>
-        <option value='origen'>Origen</option>
-        <option value='destino'>Destino</option>
-        <option value='asig'>Asignación</option>
-        <option value='activo'>Activo</option>
-        <option value='fecha'>Fecha</option>
-        <option value='estado'>Estado</option>
-        <option value='todos'>Todos</option>
-      </select>
-      {campoBusqueda === 'estado' ? (
-        <select value={busquedaTransferencias} onChange={e => { setBusquedaTransferencias(e.target.value); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ flex: 1, minWidth: 0, height: '100%', border: 'none', background: '#ffffff', padding: '0 10px', fontSize: '13px' }}>
-          <option value=''>Seleccionar estado...</option>
-          <option value='P'>Pendiente</option>
-          <option value='A'>Aprobado</option>
-          <option value='C'>Completado</option>
-          <option value='R'>Rechazado</option>
-          <option value='B'>Anulado</option>
-        </select>
-      ) : (
-        <input autoComplete='off' type={campoBusqueda === 'fecha' ? 'date' : 'text'} placeholder={campoBusqueda === 'nro' ? 'Nro. transferencia...' : campoBusqueda === 'asig' ? 'Nro. asignacion...' : campoBusqueda === 'activo' ? 'Codigo o descripcion...' : 'Buscar...'} value={busquedaTransferencias} onChange={e => { setBusquedaTransferencias(e.target.value); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ flex: 1, minWidth: 0, width: '100%', height: '100%', padding: '0 10px', border: 'none', background: '#ffffff', fontSize: '13px', boxSizing: 'border-box' }} />
-      )}
-      <button type='button' title='Limpiar busqueda' aria-label='Limpiar busqueda' onClick={() => { setBusquedaTransferencias(''); setPaginaTransferencias(1); setOpenDropdownId(null); }} style={{ width: '32px', height: '100%', flexShrink: 0, border: 'none', background: '#ffffff', color: '#64748b', fontSize: '20px', cursor: 'pointer' }}>&#215;</button>
-    </div>
+    <BuscadorInteligente valor={busquedaTransferencias} placeholder="Buscar transferencias..." campo={campoBusqueda}
+      criterios={[
+        { value: 'nro', label: 'Nro.', placeholder: 'Nro. transferencia...' },
+        { value: 'origen', label: 'Origen' }, { value: 'destino', label: 'Destino' },
+        { value: 'asig', label: 'Asignación' }, { value: 'activo', label: 'Activo' },
+        { value: 'fecha', label: 'Fecha', tipo: 'date' },
+        { value: 'estado', label: 'Estado', opciones: Object.entries(estadoLabel).map(([value, label]) => ({ value, label })) },
+        { value: 'todos', label: 'Todos' }
+      ]}
+      onCampo={v => { setCampoBusqueda(v); setBusquedaTransferencias(''); setPaginaTransferencias(1); setOpenDropdownId(null); }}
+      onCambio={v => { setBusquedaTransferencias(v); setPaginaTransferencias(1); setOpenDropdownId(null); }} />
 
     {puedeCrear && (
       <button

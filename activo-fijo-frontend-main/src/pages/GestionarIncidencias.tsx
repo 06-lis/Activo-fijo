@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
@@ -80,6 +81,7 @@ export default function GestionarIncidencias() {
   // Filtro de estado
   const [filtroEstado, setFiltroEstado] = useState<string>('TODOS');
   const [filtroBusqueda, setFiltroBusqueda] = useState<string>('');
+  const [campoIncidencia, setCampoIncidencia] = useState('todos');
 
   // Modal de atención de incidencia
   const [incidenciaAAtender, setIncidenciaAAtender] = useState<any>(null);
@@ -116,9 +118,9 @@ export default function GestionarIncidencias() {
       const actDesc = (inc.nroActivo?.descripcion || '').toLowerCase();
       const emp = `${inc.idEmpleado?.nombre || ''} ${inc.idEmpleado?.apellido || ''}`.toLowerCase();
 
-      return matchEstado && (cod.includes(term) || desc.includes(term) || actDesc.includes(term) || emp.includes(term));
+      return matchEstado && coincideBusqueda({ activo: `${cod} ${actDesc}`, funcionario: emp, descripcion: desc }, campoIncidencia, term);
     });
-  }, [incidencias, filtroEstado, filtroBusqueda]);
+  }, [incidencias, filtroEstado, filtroBusqueda, campoIncidencia]);
 
   const totalPaginas = Math.max(1, Math.ceil(incidenciasFiltradas.length / ITEMS_POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -318,20 +320,7 @@ export default function GestionarIncidencias() {
         </div>
 
         <div style={{ minWidth: '260px', flex: 1, maxWidth: '400px' }}>
-          <input
-            type="text"
-            value={filtroBusqueda}
-            onChange={e => setFiltroBusqueda(e.target.value)}
-            placeholder="Buscar por activo, funcionario o descripción..."
-            style={{
-              width: '100%',
-              padding: '7px 12px',
-              border: '1px solid #cbd5e1',
-              borderRadius: '6px',
-              fontSize: '0.82rem',
-              outline: 'none',
-            }}
-          />
+          <BuscadorInteligente valor={filtroBusqueda} onCambio={v => { setFiltroBusqueda(v); setPaginaActual(1); }} placeholder="Buscar incidencia..." campo={campoIncidencia} criterios={[{ value: "todos", label: "Todos" }, { value: "activo", label: "Activo" }, { value: "funcionario", label: "Funcionario" }, { value: "descripcion", label: "Descripción" }]} onCampo={v => { setCampoIncidencia(v); setFiltroBusqueda(''); setPaginaActual(1); }} />
         </div>
       </div>
 

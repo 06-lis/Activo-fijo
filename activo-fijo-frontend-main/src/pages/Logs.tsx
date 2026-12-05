@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
@@ -176,13 +177,7 @@ export default function Logs() {
       <div className="bg-white border border-slate-200 rounded-xl p-3 mb-6 shadow-sm">
         <div className="flex gap-3 items-center">
           <div className="flex-1">
-            <input
-              type="text"
-              placeholder={`Buscar en logs de ${activeTab}...`}
-              value={busqueda}
-              onChange={e => { setBusqueda(e.target.value); setPaginaActual(1); }}
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-all text-sm"
-            />
+            <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Buscar en bitácora..." />
           </div>
           <div className="text-xs font-semibold text-slate-400 bg-slate-100 px-3 py-2 rounded-lg">
             Total Logs: {totalCount}

@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState } from 'react';
@@ -74,6 +75,7 @@ const VACIO_CONT = { nombre: '', tipoDocid: 'C', doctoIdn: '', doctoIdl: '', tel
 
 export default function Proveedores() {
   const [busqueda, setBusqueda] = useState('');
+  const [campoProveedor, setCampoProveedor] = useState('todos');
   const [pagina, setPagina] = useState(1);
   const porPagina = 9;
   const { user } = useAuth();
@@ -195,8 +197,7 @@ export default function Proveedores() {
   };
 
   const proveedores = data?.todosProvedores || [];
-  const normalizar = (v: any) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const filtrados = proveedores.filter((p: any) => [p.codProv, p.nombre, p.ruc, p.telefono, p.ciudad].some(v => normalizar(v).includes(normalizar(busqueda.trim())))).sort((a: any, b: any) => Number(a.codProv) - Number(b.codProv));
+  const filtrados = proveedores.filter((p: any) => coincideBusqueda({ codigo: p.codProv, nombre: p.nombre, nit: p.ruc, telefono: p.telefono, ciudad: p.ciudad }, campoProveedor, busqueda)).sort((a: any, b: any) => Number(a.codProv) - Number(b.codProv));
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
   const paginaActual = Math.min(pagina, totalPaginas);
   const proveedoresPagina = filtrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
@@ -215,34 +216,7 @@ export default function Proveedores() {
         background: '#f8fafc',
         borderBottom: '1px solid #cbd5e1'
       }}>
-        <input
-          type="text"
-          value={busqueda}
-          onChange={e => {
-            setBusqueda(e.target.value);
-            setPagina(1);
-            setExpandedProvId(null);
-          }}
-          placeholder="Buscar por nombre, NIT, teléfono, ciudad o código..."
-          style={{
-            flex: '1 1 260px',
-            minWidth: 0,
-            padding: '10px 12px',
-            border: '1px solid #cbd5e1',
-            borderRadius: '5px'
-          }}
-        />
-
-        <button
-          className="btn btn-secondary"
-          onClick={() => {
-            setBusqueda('');
-            setPagina(1);
-            setExpandedProvId(null);
-          }}
-        >
-          Limpiar
-        </button>
+        <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPagina(1); setExpandedProvId(null); }} placeholder="Buscar proveedor..." campo={campoProveedor} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }, { value: "nit", label: "NIT" }, { value: "telefono", label: "Teléfono" }, { value: "ciudad", label: "Ciudad" }]} onCampo={v => { setCampoProveedor(v); setBusqueda(''); setPagina(1); setExpandedProvId(null); }} />
 
         <span style={{
           color: '#64748b',

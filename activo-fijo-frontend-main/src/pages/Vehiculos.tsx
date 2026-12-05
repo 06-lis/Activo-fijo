@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import PaginationBar from '../components/ui/PaginationBar';
 import { createPortal } from 'react-dom';
 import PageLayout from '../components/ui/PageLayout';
@@ -529,25 +530,7 @@ export default function Vehiculos() {
         padding: '12px',
         background: '#f8fafc'
       }}>
-        <input
-          type="text"
-          placeholder="Buscar por placa, marca, modelo..."
-          value={busqueda}
-          onChange={e => {
-            setBusqueda(e.target.value);
-            setPaginaActual(1);
-          }}
-          style={{
-            width: '350px',
-            maxWidth: '100%',
-            height: '40px',
-            padding: '0 12px',
-            fontSize: '14px',
-            border: '1px solid #94a9bf',
-            borderRadius: '4px',
-            boxSizing: 'border-box'
-          }}
-        />
+        <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Placa, marca, modelo..." />
 
         <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
           <strong>TIPO:</strong>

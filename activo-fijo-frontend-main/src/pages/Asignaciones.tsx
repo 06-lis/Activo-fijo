@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
@@ -638,20 +639,7 @@ const handleEditarTipoAsig = async () => {
     padding: '6px 4px'
   }}>
     <div style={{ display: 'flex', alignItems: 'center', flex: '0 1 600px', maxWidth: '100%', gap: '8px' }}>
-      <select value={filtroBusqueda} onChange={e => { setFiltroBusqueda(e.target.value); setPaginaActual(1); }} style={{ height: '40px', width: '175px', border: '1px solid #94a9bf', borderRadius: '4px', padding: '0 8px', background: '#ffffff', color: '#1a3c6e' }}>
-        <option value="todos">Todos</option>
-        <option value="numero">Nro. de asignación</option>
-        <option value="oficina">Oficina</option>
-        <option value="responsable">Responsable</option>
-        <option value="codigo_responsable">Código responsable</option>
-        <option value="codigo_activo">Código activo</option>
-        <option value="descripcion">Descripción del activo</option>
-        <option value="tipo">Tipo de asignación</option>
-        <option value="fecha">Fecha</option>
-        <option value="estado">Estado</option>
-      </select>
-      <input autoComplete="off" type="text" placeholder={filtroBusqueda === 'fecha' ? 'DD/MM/AAAA' : filtroBusqueda === 'estado' ? 'Activo, Devuelto, Anulado...' : 'Buscar asignaciones...'} value={busquedaGeneral} onChange={e => { setBusquedaGeneral(e.target.value); setPaginaActual(1); }} style={{ flex: 1, minWidth: 0, height: '40px', padding: '0 12px', fontSize: '14px', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }} />
-      {busquedaGeneral && (<button type="button" className="btn btn-secondary" title="Limpiar búsqueda" onClick={() => { setBusquedaGeneral(''); setPaginaActual(1); }} style={{ height: '40px' }}>✕</button>)}
+      <BuscadorInteligente valor={busquedaGeneral} onCambio={v => { setBusquedaGeneral(v); setPaginaActual(1); }} placeholder={filtroBusqueda === 'fecha' ? 'DD/MM/AAAA' : filtroBusqueda === 'estado' ? 'Activo, Devuelto, Anulado...' : 'Buscar asignaciones...'} campo={filtroBusqueda} criterios={[{ value: "todos", label: "Todos" }, { value: "numero", label: "Nro. asignación" }, { value: "oficina", label: "Oficina" }, { value: "responsable", label: "Responsable" }, { value: "codigo_responsable", label: "Cód. responsable" }, { value: "codigo_activo", label: "Cód. activo" }, { value: "descripcion", label: "Descripción" }, { value: "tipo", label: "Tipo" }, { value: "fecha", label: "Fecha" }, { value: "estado", label: "Estado" }]} onCampo={v => { setFiltroBusqueda(v); setBusquedaGeneral(''); setPaginaActual(1); }} />
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '13px', whiteSpace: 'nowrap' }}>
         <input
           type="checkbox"

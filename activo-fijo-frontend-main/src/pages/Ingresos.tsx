@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
@@ -390,25 +391,7 @@ export default function Ingresos() {
           width: '100%',
           padding: '6px 4px',
         }}>
-          <input
-            autoComplete="off"
-            type="text"
-            className="search-input"
-            value={busqueda}
-            onChange={e => actualizarFiltro(() => setBusqueda(e.target.value))}
-            placeholder="Buscar por código, Nro., acta, glosa, proveedor u oficina..."
-            style={{
-              width: '450px',
-              maxWidth: '100%',
-              flex: '0 1 450px',
-              height: '40px',
-              padding: '0 12px',
-              fontSize: '14px',
-              border: '1px solid #94a9bf',
-              borderRadius: '4px',
-              boxSizing: 'border-box',
-            }}
-          />
+          <BuscadorInteligente valor={busqueda} onCambio={v => { actualizarFiltro(() => setBusqueda(v)); }} placeholder="Código, Nro., acta, glosa..." />
           <input
             type="date"
             value={filtroFecha}
