@@ -19,6 +19,8 @@ export const CREAR_BAJA_ACT = gql`
     $nroInforme: String
     $fechaInforme: Date
     $destinoFinal: String
+    $archivoInforme: String
+    $tipoReposicion: String
   ) {
     crearBajaAct(
       nroActivo: $nroActivo
@@ -37,18 +39,53 @@ export const CREAR_BAJA_ACT = gql`
       nroInforme: $nroInforme
       fechaInforme: $fechaInforme
       destinoFinal: $destinoFinal
+      archivoInforme: $archivoInforme
+      tipoReposicion: $tipoReposicion
     ) {
       baja {
         nro
+        estado
         fechaBajaTe
         valorFinal
         unidadTecnica
         nroInforme
         destinoFinal
+        archivoInforme
+        tipoReposicion
         nroActivo {
           nroActivo
           codActivo
           descripcion
+          aB
+        }
+      }
+    }
+  }
+`;
+
+export const RESOLVER_BAJA_ACT = gql`
+  mutation ResolverBajaAct(
+    $nro: Int!
+    $estado: String!
+    $documento: String
+    $fechaBajaEf: Date
+    $observacionResolucion: String
+  ) {
+    resolverBajaAct(
+      nro: $nro
+      estado: $estado
+      documento: $documento
+      fechaBajaEf: $fechaBajaEf
+      observacionResolucion: $observacionResolucion
+    ) {
+      baja {
+        nro
+        estado
+        documento
+        fechaBajaEf
+        observacionResolucion
+        nroActivo {
+          nroActivo
           aB
         }
       }

@@ -9,6 +9,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.http import JsonResponse
 from activo.views import upload_pdf, upload_image, upload_baja_pdf, upload_ingreso_image
+from activo.reportes_xlsx import export_reporte_xlsx
 
 def qr_config_api(request):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -69,4 +70,5 @@ urlpatterns = [
     path('upload_image/', csrf_exempt(upload_image), name='upload_image'),
     path('upload_ingreso_image/', csrf_exempt(upload_ingreso_image), name='upload_ingreso_image'),
     path('upload_baja/', csrf_exempt(upload_baja_pdf), name='upload_baja_pdf'),
+    path('export_reporte_xlsx/', export_reporte_xlsx, name='export_reporte_xlsx'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

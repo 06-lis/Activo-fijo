@@ -4,6 +4,7 @@ import { useQuery, useMutation, gql } from '@apollo/client';
 import { GET_ACTIVOS_PAGINADOS, GET_CATALOGOS_ACTIVOS } from '../graphql/queries';
 import { CREAR_ACTIVO, EDITAR_ACTIVO, APROBAR_ACTIVO } from '../graphql/mutations';
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import { useAuth } from '../context/AuthContext';
 import { Code39Barcode, QRCodeImage } from '../utils/barcodes';
 import { getAssetQrUrl } from '../utils/qrConfig';
@@ -256,7 +257,7 @@ const FORM_VACIO = {
   organismoFinanciador: '', codRube: '', nroConvenio: '', estadoRegistro: 'APROBADO'
 };
 
-const ITEMS_POR_PAGINA = 20;
+const ITEMS_POR_PAGINA = 9;
 
 export default function Activos() {
   // ==================== PERMISOS ====================
@@ -870,61 +871,14 @@ toolbar={
 }
   footer={
   totalPaginas > 1 ? (
-    <div className="pagination" style={{ flexWrap: 'wrap', gap: 8, width: '100%', position: 'relative', boxSizing: 'border-box' }}>
-      <span>
-        Página {paginaActualSegura} de {totalPaginas} — {totalCount} registros
-      </span>
-
-      <div className="pagination-controls" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 4, justifyContent: 'center', flex: 1, paddingRight: '180px' }}>
-
-        <button
-          className="pagination-btn"
-          onClick={() => setPaginaActual(1)}
-          disabled={paginaActualSegura === 1}
-        >« Primera</button>
-
-        <button
-          className="pagination-btn"
-          onClick={() => setPaginaActual(Math.max(1, paginaActualSegura - 1))}
-          disabled={paginaActualSegura === 1}
-        >Anterior</button>
-
-        {Array.from({ length: totalPaginas }, (_, i) => i + 1)
-          .filter(n => Math.abs(n - paginaActualSegura) <= 2)
-          .map(n => (
-            <button
-              key={n}
-              className={`pagination-btn ${n === paginaActualSegura ? 'active' : ''}`}
-              onClick={() => setPaginaActual(n)}
-            >{n}</button>
-          ))}
-
-        <button
-          className="pagination-btn"
-          onClick={() => setPaginaActual(Math.min(totalPaginas, paginaActualSegura + 1))}
-          disabled={paginaActualSegura === totalPaginas}
-        >Siguiente</button>
-
-        <button
-          className="pagination-btn"
-          onClick={() => setPaginaActual(totalPaginas)}
-          disabled={paginaActualSegura === totalPaginas}
-        >Última »</button>
-
-        <span style={{ marginLeft: 10 }}>Ir a:</span>
-
-        <select
-          value={paginaActualSegura}
-          onChange={e => setPaginaActual(Number(e.target.value))}
-          style={{ width: 65, padding: '3px 6px' }}
-        >
-          {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(n => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
-
-      </div>
-    </div>
+    <PaginationBar
+      paginaActual={paginaActualSegura}
+      totalPaginas={totalPaginas}
+      totalRegistros={totalCount}
+      mostrando={activosPaginados.length}
+      etiqueta="activos"
+      onPageChange={setPaginaActual}
+    />
   ) : undefined
 }
     >

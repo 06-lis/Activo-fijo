@@ -38,6 +38,10 @@ class in_baja_act(models.Model):
     nro_informe = models.CharField(max_length=50, null=True, blank=True)
     fecha_informe = models.DateField(null=True, blank=True)
     destino_final = models.CharField(max_length=50, null=True, blank=True)
+    estado = models.CharField(max_length=1, default='A')  # P=Pendiente, A=Aprobada/Efectiva, R=Rechazada
+    archivo_informe = models.CharField(max_length=255, null=True, blank=True)
+    tipo_reposicion = models.CharField(max_length=20, null=True, blank=True)
+    observacion_resolucion = models.CharField(max_length=255, null=True, blank=True)
 
     class Meta:
         db_table = 'in_baja_act'

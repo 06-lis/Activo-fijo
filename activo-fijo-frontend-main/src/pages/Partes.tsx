@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
@@ -57,6 +58,8 @@ export default function Partes({ embedded }: { embedded?: boolean } = {}) {
   const [showModal, setShowModal] = useState(false);
   const [editando, setEditando] = useState<any>(null);
   const [form, setForm] = useState({ desParte: '' });
+  const [paginaActual, setPaginaActual] = useState(1);
+  const ITEMS_POR_PAGINA = 9;
 
   const { data, loading, error, refetch } = useQuery(GET_PARTES);
   const [crearParte] = useMutation(CREAR_PARTE);
@@ -153,7 +156,12 @@ export default function Partes({ embedded }: { embedded?: boolean } = {}) {
                 </td>
               </tr>
             )}
-            {data?.todasPartes?.map((p: any) => (
+            {(() => {
+              const lista = data?.todasPartes || [];
+              const totalPag = Math.max(1, Math.ceil(lista.length / ITEMS_POR_PAGINA));
+              const pagSegura = Math.min(paginaActual, totalPag);
+              const visibles = lista.slice((pagSegura - 1) * ITEMS_POR_PAGINA, pagSegura * ITEMS_POR_PAGINA);
+              return visibles.map((p: any) => (
               <tr key={p.codParte}>
                 <td>
                   <strong>#{p.codParte}</strong>
@@ -183,10 +191,27 @@ export default function Partes({ embedded }: { embedded?: boolean } = {}) {
                   </div>
                 </td>
               </tr>
-            ))}
+              ));
+            })()}
           </tbody>
         </table>
       </div>
+      {(() => {
+        const lista = data?.todasPartes || [];
+        const totalPag = Math.max(1, Math.ceil(lista.length / ITEMS_POR_PAGINA));
+        const pagSegura = Math.min(paginaActual, totalPag);
+        const mostrando = lista.slice((pagSegura - 1) * ITEMS_POR_PAGINA, pagSegura * ITEMS_POR_PAGINA).length;
+        return (
+          <PaginationBar
+            paginaActual={pagSegura}
+            totalPaginas={totalPag}
+            totalRegistros={lista.length}
+            mostrando={mostrando}
+            etiqueta="partes"
+            onPageChange={setPaginaActual}
+          />
+        );
+      })()}
 
       {showModal && (
         <div className="modal-overlay">

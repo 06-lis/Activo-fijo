@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +13,20 @@ const GET_DATOS_MODAL_INCIDENCIA = gql`
       nroActivo
       codActivo
       descripcion
+      inDetAsigSet {
+        codAsig {
+          estado
+          codOfic {
+            codDpto
+            desDpto
+          }
+          empleadoResponsable {
+            idEmpleado
+            nombre
+            apellido
+          }
+        }
+      }
     }
     todosEmpleados {
       idEmpleado
@@ -27,6 +42,7 @@ interface ActivoItem {
   nroActivo: number;
   codActivo: string;
   descripcion: string;
+  inDetAsigSet?: any[];
 }
 
 interface EmpleadoItem {
@@ -66,9 +82,9 @@ export default function GestionarIncidencias() {
   const [filtroBusqueda, setFiltroBusqueda] = useState<string>('');
 
   // Modal de atención de incidencia
-  const [atenderInc, setAtenderInc] = useState<any>(null);
-  const [editEstado, setEditEstado] = useState('A');
+  const [incidenciaAAtender, setIncidenciaAAtender] = useState<any>(null);
   const [editObs, setEditObs] = useState('');
+  const [atendiendo, setAtendiendo] = useState(false);
 
   // Modal para reportar nueva incidencia
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -77,8 +93,10 @@ export default function GestionarIncidencias() {
   const [showActivoDropdown, setShowActivoDropdown] = useState(false);
   const [idEmpleadoSel, setIdEmpleadoSel] = useState<number | ''>('');
   const [descripcionReporte, setDescripcionReporte] = useState('');
-  const [evidenciaNota, setEvidenciaNota] = useState('');
+  const [evidenciaFile, setEvidenciaFile] = useState<File | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [paginaActual, setPaginaActual] = useState(1);
+  const ITEMS_POR_PAGINA = 8;
 
   const estadoLabel: Record<string, string> = {
     P: 'Pendiente',
@@ -102,36 +120,55 @@ export default function GestionarIncidencias() {
     });
   }, [incidencias, filtroEstado, filtroBusqueda]);
 
-  // Filtrado predictivo de activos para el modal
+  const totalPaginas = Math.max(1, Math.ceil(incidenciasFiltradas.length / ITEMS_POR_PAGINA));
+  const paginaSegura = Math.min(paginaActual, totalPaginas);
+  const incidenciasPaginadas = incidenciasFiltradas.slice(
+    (paginaSegura - 1) * ITEMS_POR_PAGINA,
+    paginaSegura * ITEMS_POR_PAGINA
+  );
+
+  // Filtrado predictivo de activos para el modal (muestra todos los activos vigentes con scroll)
   const activosFiltradosModal = useMemo(() => {
     const term = searchActivoTerm.trim().toLowerCase();
-    if (!term) return activos.slice(0, 15);
-    return activos
-      .filter(a => a.codActivo.toLowerCase().includes(term) || a.descripcion.toLowerCase().includes(term))
-      .slice(0, 15);
+    const sorted = [...activos].sort((a, b) => String(a.codActivo || '').localeCompare(String(b.codActivo || '')));
+    if (!term) return sorted;
+    return sorted.filter(a => {
+      const asig = a.inDetAsigSet?.find((d: any) => d.codAsig?.estado === 'A')?.codAsig;
+      const emp = asig?.empleadoResponsable;
+      const cust = emp ? `${emp.nombre || ''} ${emp.apellido || ''}`.toLowerCase() : '';
+      const ofic = asig?.codOfic ? `${asig.codOfic.codDpto || ''} ${asig.codOfic.desDpto || ''}`.toLowerCase() : '';
+      return (
+        a.codActivo.toLowerCase().includes(term) ||
+        a.descripcion.toLowerCase().includes(term) ||
+        cust.includes(term) ||
+        ofic.includes(term)
+      );
+    });
   }, [activos, searchActivoTerm]);
 
-  const handleAtender = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!atenderInc || !editEstado) {
-      alert('Seleccione un estado de atención.');
+  const handleResolverIncidencia = async (nuevoEstado: 'A' | 'C') => {
+    if (!incidenciaAAtender) return;
+    if (nuevoEstado === 'C' && !editObs.trim()) {
+      alert('Indique el motivo del rechazo en las observaciones.');
       return;
     }
+    setAtendiendo(true);
     try {
       await atenderIncidencia({
         variables: {
-          nroIncidencia: atenderInc.nroIncidencia,
-          estado: editEstado,
-          observacionAtencion: editObs || null,
+          nroIncidencia: incidenciaAAtender.nroIncidencia,
+          estado: nuevoEstado,
+          observacionAtencion: editObs.trim() || null,
         },
       });
-      showToast('Incidencia actualizada correctamente.');
-      setAtenderInc(null);
-      setEditEstado('A');
+      showToast(nuevoEstado === 'A' ? 'Incidencia marcada como atendida.' : 'Incidencia rechazada.');
+      setIncidenciaAAtender(null);
       setEditObs('');
       refetch();
     } catch (err: any) {
       alert('Error al actualizar incidencia: ' + err.message);
+    } finally {
+      setAtendiendo(false);
     }
   };
 
@@ -148,11 +185,26 @@ export default function GestionarIncidencias() {
 
     setGuardando(true);
     try {
+      let evidenciaUrl: string | undefined = undefined;
+      if (evidenciaFile) {
+        const formData = new FormData();
+        formData.append('file', evidenciaFile);
+        const res = await fetch('http://localhost:8000/upload_ingreso_image/', {
+          method: 'POST',
+          body: formData,
+        });
+        const dataUp = await res.json();
+        if (!res.ok || !dataUp.success) {
+          throw new Error(dataUp.error || 'No se pudo subir la imagen de evidencia.');
+        }
+        evidenciaUrl = dataUp.filePath;
+      }
+
       await reportarIncidenciaMutation({
         variables: {
           nroActivo: Number(nroActivoSel),
           descripcion: descripcionReporte.trim(),
-          evidenciaFoto: evidenciaNota.trim() || undefined,
+          evidenciaFoto: evidenciaUrl,
           idEmpleado: idEmpleadoSel ? Number(idEmpleadoSel) : undefined,
         },
       });
@@ -163,7 +215,7 @@ export default function GestionarIncidencias() {
       setSearchActivoTerm('');
       setIdEmpleadoSel('');
       setDescripcionReporte('');
-      setEvidenciaNota('');
+      setEvidenciaFile(null);
       refetch();
     } catch (err: any) {
       alert('Error al reportar la incidencia: ' + err.message);
@@ -305,7 +357,7 @@ export default function GestionarIncidencias() {
                 </td>
               </tr>
             )}
-            {incidenciasFiltradas.map((inc: any) => (
+            {incidenciasPaginadas.map((inc: any) => (
               <tr key={inc.nroIncidencia} style={{ borderBottom: '1px solid #e2e8f0' }}>
                 <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
                   INC-{inc.nroIncidencia}
@@ -366,8 +418,7 @@ export default function GestionarIncidencias() {
                   {inc.estado === 'P' && puedeAtender ? (
                     <button
                       onClick={() => {
-                        setAtenderInc(inc);
-                        setEditEstado('A');
+                        setIncidenciaAAtender(inc);
                         setEditObs(inc.observacionAtencion || '');
                       }}
                       style={{
@@ -394,17 +445,23 @@ export default function GestionarIncidencias() {
           </tbody>
         </table>
       </div>
+      <PaginationBar
+        paginaActual={paginaSegura}
+        totalPaginas={totalPaginas}
+        totalRegistros={incidenciasFiltradas.length}
+        mostrando={incidenciasPaginadas.length}
+        etiqueta="incidencias"
+        onPageChange={setPaginaActual}
+      />
 
       {/* Modal Centrado para Atender Incidencia */}
-      {atenderInc && (
+      {incidenciaAAtender && (
         <div
+          onClick={() => !atendiendo && setIncidenciaAAtender(null)}
           style={{
             position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -413,86 +470,105 @@ export default function GestionarIncidencias() {
           }}
         >
           <div
+            onClick={e => e.stopPropagation()}
             style={{
               background: '#ffffff',
               borderRadius: '8px',
-              maxWidth: '500px',
+              maxWidth: '580px',
               width: '100%',
-              boxShadow: '0 10px 25px rgba(0,0,0,0.18)',
+              boxShadow: '0 12px 28px rgba(0,0,0,0.2)',
               overflow: 'hidden',
             }}
           >
             <div
               style={{
-                background: '#1a3c6e',
+                background: '#0d47a1',
                 color: '#ffffff',
-                padding: '1rem 1.25rem',
+                padding: '14px 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}
             >
               <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px' }}>
-                Atender Incidencia INC-{atenderInc.nroIncidencia}
+                Atender Incidencia INC-{incidenciaAAtender.nroIncidencia}
               </h3>
               <button
-                onClick={() => setAtenderInc(null)}
+                type="button"
+                onClick={() => !atendiendo && setIncidenciaAAtender(null)}
                 style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '1.2rem', cursor: 'pointer', lineHeight: 1 }}
               >
-                ✕
+                ×
               </button>
             </div>
 
-            <form onSubmit={handleAtender} style={{ padding: '1.25rem' }}>
-              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px 12px', marginBottom: '1rem', fontSize: '0.82rem' }}>
-                <div><strong>Activo:</strong> {atenderInc.nroActivo?.codActivo} — {atenderInc.nroActivo?.descripcion}</div>
-                <div style={{ marginTop: '4px' }}><strong>Reporta:</strong> {atenderInc.idEmpleado?.nombre} {atenderInc.idEmpleado?.apellido}</div>
-                <div style={{ marginTop: '4px', color: '#475569' }}><strong>Problema:</strong> {atenderInc.descripcion}</div>
+            <div style={{ padding: '18px 20px' }}>
+              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px 14px', marginBottom: '14px', fontSize: '0.84rem', color: '#1e293b' }}>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>Activo:</strong>{' '}
+                  <span style={{ fontFamily: 'monospace', color: '#1d4ed8', fontWeight: 700 }}>{incidenciaAAtender.nroActivo?.codActivo}</span> — {incidenciaAAtender.nroActivo?.descripcion}
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  <strong>Reportado por:</strong> {incidenciaAAtender.idEmpleado?.nombre} {incidenciaAAtender.idEmpleado?.apellido} ({incidenciaAAtender.fechaReporte})
+                </div>
+                <div style={{ marginBottom: incidenciaAAtender.evidenciaFoto ? '6px' : 0 }}>
+                  <strong>Detalle de la falla:</strong> {incidenciaAAtender.descripcion}
+                </div>
+                {incidenciaAAtender.evidenciaFoto && (
+                  <div>
+                    <a
+                      href={incidenciaAAtender.evidenciaFoto.startsWith('http') ? incidenciaAAtender.evidenciaFoto : `http://localhost:8000${incidenciaAAtender.evidenciaFoto}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: '#1d4ed8', fontWeight: 700, textDecoration: 'underline', fontSize: '0.8rem' }}
+                    >
+                      Ver Foto de Evidencia
+                    </a>
+                  </div>
+                )}
               </div>
 
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Resolución / Estado *
-                </label>
-                <select
-                  value={editEstado}
-                  onChange={e => setEditEstado(e.target.value)}
-                  style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.84rem', background: '#f8fafc' }}
-                >
-                  <option value="A">Atendida</option>
-                  <option value="C">Cerrada</option>
-                </select>
-              </div>
-
-              <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Observación Técnica / Detalle de Atención
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+                  Observación Técnica / Resolución
                 </label>
                 <textarea
+                  rows={3}
                   value={editObs}
                   onChange={e => setEditObs(e.target.value)}
-                  rows={3}
-                  placeholder="Describa la reparación, revisión o solución realizada..."
-                  style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.84rem', background: '#f8fafc' }}
+                  placeholder="Describa el diagnóstico técnico, reparación realizada o motivo de cierre/rechazo..."
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px',
+                    border: '1.5px solid #94a3b8',
+                    borderRadius: '6px',
+                    fontSize: '0.85rem',
+                    color: '#0f172a',
+                    background: '#ffffff',
+                    boxSizing: 'border-box',
+                  }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid #e2e8f0', paddingTop: '14px' }}>
                 <button
                   type="button"
-                  onClick={() => setAtenderInc(null)}
-                  style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', color: '#475569', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}
+                  disabled={atendiendo}
+                  onClick={() => handleResolverIncidencia('C')}
+                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#dc2626', color: '#ffffff', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
                 >
-                  Cancelar
+                  Rechazar
                 </button>
                 <button
-                  type="submit"
-                  style={{ padding: '8px 20px', border: 'none', borderRadius: '6px', background: '#1a3c6e', color: '#ffffff', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+                  type="button"
+                  disabled={atendiendo}
+                  onClick={() => handleResolverIncidencia('A')}
+                  style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: '#16a34a', color: '#ffffff', fontWeight: 700, fontSize: '0.84rem', cursor: 'pointer' }}
                 >
-                  Guardar Atención
+                  Marcar Atendida
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}
@@ -581,19 +657,32 @@ export default function GestionarIncidencias() {
                   />
                   {showActivoDropdown && (
                     <ul className="autocomplete-dropdown">
-                      {activosFiltradosModal.map(a => (
+                      {activosFiltradosModal.map(a => {
+                        const asig = a.inDetAsigSet?.find((d: any) => d.codAsig?.estado === 'A')?.codAsig;
+                        const ofic = asig?.codOfic ? `${asig.codOfic.codDpto ? `${asig.codOfic.codDpto} - ` : ''}${asig.codOfic.desDpto}` : 'Sin asignar';
+                        const emp = asig?.empleadoResponsable;
+                        const cust = emp ? `${emp.nombre} ${emp.apellido}` : null;
+                        return (
                         <li
                           key={a.nroActivo}
                           className="autocomplete-item"
-                          onClick={() => {
+                          onMouseDown={(e) => {
+                            e.preventDefault();
                             setNroActivoSel(Number(a.nroActivo));
                             setSearchActivoTerm(`${a.codActivo} — ${a.descripcion}`);
+                            if (emp?.idEmpleado && !idEmpleadoSel) {
+                              setIdEmpleadoSel(Number(emp.idEmpleado));
+                            }
                             setShowActivoDropdown(false);
                           }}
                         >
-                          <strong>{a.codActivo}</strong> — {a.descripcion}
+                          <div><strong>{a.codActivo}</strong> — {a.descripcion}</div>
+                          <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                            Ubicación: {ofic}{cust ? ` | A cargo: ${cust}` : ''}
+                          </div>
                         </li>
-                      ))}
+                        );
+                      })}
                       {activosFiltradosModal.length === 0 && (
                         <li className="autocomplete-no-results">No se encontraron activos</li>
                       )}
@@ -650,25 +739,30 @@ export default function GestionarIncidencias() {
                 />
               </div>
 
-              {/* Evidencia o Nota */}
+              {/* Evidencia Fotográfica */}
               <div style={{ marginBottom: '1.25rem' }}>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Evidencia / Ubicación / Referencia adicional
+                  Foto de Evidencia (Opcional)
                 </label>
                 <input
-                  type="text"
-                  value={evidenciaNota}
-                  onChange={e => setEvidenciaNota(e.target.value)}
-                  placeholder="Ej: Laboratorio 3, CPU no enciende tras corte eléctrico"
+                  type="file"
+                  accept="image/*"
+                  onChange={e => setEvidenciaFile(e.target.files?.[0] || null)}
                   style={{
                     width: '100%',
                     padding: '8px 10px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px dashed #94a3b8',
                     borderRadius: '6px',
-                    fontSize: '0.84rem',
+                    fontSize: '0.82rem',
                     background: '#f8fafc',
+                    boxSizing: 'border-box',
                   }}
                 />
+                {evidenciaFile && (
+                  <div style={{ fontSize: '0.75rem', color: '#0f766e', marginTop: '4px', fontWeight: 600 }}>
+                    Imagen seleccionada: {evidenciaFile.name}
+                  </div>
+                )}
               </div>
 
               {/* Botones de acción */}

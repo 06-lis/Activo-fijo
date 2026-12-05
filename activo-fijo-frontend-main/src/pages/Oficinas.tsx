@@ -1,4 +1,4 @@
-import Pagination from '../components/ui/Pagination';
+import PaginationBar from '../components/ui/PaginationBar';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -108,7 +108,7 @@ export default function Oficinas() {
   const [codigoError, setCodigoError] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
-  const [ITEMS_POR_PAGINA, setItemsPorPagina] = useState(30);
+  const ITEMS_POR_PAGINA = 9;
   const [focusCodigo, setFocusCodigo] = useState<string | null>(null);
   const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
 
@@ -297,12 +297,13 @@ export default function Oficinas() {
         </div>
       }
       footer={
-        <Pagination
-          pagina={paginaSegura}
+        <PaginationBar
+          paginaActual={paginaSegura}
+          totalPaginas={totalPaginas}
           totalRegistros={totalRegistros}
-          porPagina={ITEMS_POR_PAGINA}
-          onPaginaChange={setPaginaActual}
-          onPorPaginaChange={setItemsPorPagina}
+          mostrando={oficinasPaginadas.length}
+          etiqueta="oficinas"
+          onPageChange={setPaginaActual}
         />
       }
     >

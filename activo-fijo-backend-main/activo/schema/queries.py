@@ -263,7 +263,9 @@ class Query(graphene.ObjectType):
         offset=graphene.Int(default_value=0),
         search=graphene.String(),
         estado=graphene.String(),
-        filtro=graphene.String()
+        filtro=graphene.String(),
+        cod_ofic=graphene.Int(),
+        cod_resp=graphene.Int()
     )
 
     todos_logs_activos_paginados = graphene.Field(
@@ -1023,7 +1025,7 @@ class Query(graphene.ObjectType):
 
     def resolve_todas_asignaciones_paginadas(
         root, info, limit=15, offset=0,
-        search=None, estado=None, filtro=None
+        search=None, estado=None, filtro=None, cod_ofic=None, cod_resp=None
     ):
         from django.db.models import Q, Value
         from django.db.models.functions import Concat
@@ -1035,6 +1037,10 @@ class Query(graphene.ObjectType):
 
         if estado:
             qs = qs.filter(estado=estado)
+        if cod_ofic is not None:
+            qs = qs.filter(cod_ofic_id=cod_ofic)
+        if cod_resp is not None:
+            qs = qs.filter(cod_resp=cod_resp)
 
         if search and search.strip():
             search = search.strip()

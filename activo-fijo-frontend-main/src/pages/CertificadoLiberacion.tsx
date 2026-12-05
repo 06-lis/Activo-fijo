@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, gql } from '@apollo/client';
@@ -65,6 +66,8 @@ export default function CertificadoLiberacion() {
   const [certificado, setCertificado] = useState<any>(null);
   const [certificadoSeleccionado, setCertificadoSeleccionado] = useState<any>(null);
   const [nroDevolucion, setNroDevolucion] = useState('');
+  const [paginaCertificados, setPaginaCertificados] = useState(1);
+  const ITEMS_CERTIFICADOS = 8;
 
   const { data: baseData, loading: loadingBase, refetch: refetchBase } = useQuery(GET_DATOS_CERTIFICADO, {
     fetchPolicy: 'cache-and-network',
@@ -98,6 +101,12 @@ export default function CertificadoLiberacion() {
   const asignacionesActivas = asigData?.todasAsignacionesPaginadas?.results || [];
   const devoluciones = baseData?.todasDevoluciones || [];
   const certificados = certsData?.todasCertificados || [];
+  const totalPaginasCerts = Math.max(1, Math.ceil(certificados.length / ITEMS_CERTIFICADOS));
+  const paginaCertsSegura = Math.min(paginaCertificados, totalPaginasCerts);
+  const certificadosPaginados = certificados.slice(
+    (paginaCertsSegura - 1) * ITEMS_CERTIFICADOS,
+    paginaCertsSegura * ITEMS_CERTIFICADOS
+  );
 
   // Búsqueda predictiva de empleados
   const empleadosFiltrados = useMemo(() => {
@@ -653,6 +662,7 @@ export default function CertificadoLiberacion() {
             No hay certificados de liberación emitidos aún.
           </div>
         ) : (
+          <>
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
@@ -667,7 +677,7 @@ export default function CertificadoLiberacion() {
                 </tr>
               </thead>
               <tbody>
-                {certificados.map((c: any) => (
+                {certificadosPaginados.map((c: any) => (
                   <tr
                     key={c.nroCertificado}
                     style={{ borderBottom: '1px solid #e2e8f0', cursor: 'pointer' }}
@@ -727,6 +737,15 @@ export default function CertificadoLiberacion() {
               </tbody>
             </table>
           </div>
+          <PaginationBar
+            paginaActual={paginaCertsSegura}
+            totalPaginas={totalPaginasCerts}
+            totalRegistros={certificados.length}
+            mostrando={certificadosPaginados.length}
+            etiqueta="certificados"
+            onPageChange={setPaginaCertificados}
+          />
+          </>
         )}
       </div>
 

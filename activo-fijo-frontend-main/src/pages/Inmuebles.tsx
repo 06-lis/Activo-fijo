@@ -1,4 +1,4 @@
-import Pagination from '../components/ui/Pagination';
+import PaginationBar from '../components/ui/PaginationBar';
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
@@ -64,7 +64,7 @@ export default function Inmuebles() {
 
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
-  const [porPagina, setPorPagina] = useState(30);
+  const porPagina = 8;
 
   useEffect(() => { setPagina(1); }, [busqueda]);
   const [form, setForm] = useState<any>(null);
@@ -295,12 +295,13 @@ flex: '0 1 600px',
         )}
       </div>
 
-      <Pagination
-        pagina={paginaActual}
+      <PaginationBar
+        paginaActual={paginaActual}
+        totalPaginas={totalPaginas}
         totalRegistros={inmuebles.length}
-        porPagina={porPagina}
-        onPaginaChange={setPagina}
-        onPorPaginaChange={setPorPagina}
+        mostrando={inmueblesPaginados.length}
+        etiqueta="inmuebles"
+        onPageChange={setPagina}
       />
 
       {/* MODAL FLOTANTE PARA CREAR / EDITAR FICHA DE INMUEBLE */}

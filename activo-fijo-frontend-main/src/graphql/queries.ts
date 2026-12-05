@@ -28,11 +28,19 @@ export const GET_BAJAS_DATA = gql`
       nroInforme
       fechaInforme
       destinoFinal
+      estado
+      archivoInforme
+      tipoReposicion
+      observacionResolucion
       nroActivo {
         nroActivo
         codActivo
         descripcion
         monto
+        codGrupo {
+          codGrupo
+          desGrupo
+        }
       }
       codEmpAut
     }
@@ -52,6 +60,37 @@ export const GET_BAJAS_DATA = gql`
       descripcion
       aB
       monto
+      codGrupo {
+        codGrupo
+        desGrupo
+      }
+      inDetAsigSet {
+        codAsig {
+          codAsig
+          estado
+          codResp
+          codOfic {
+            codOfic
+            codDpto
+            desDpto
+          }
+          empleadoResponsable {
+            idEmpleado
+            nombre
+            apellido
+            cargo
+          }
+        }
+      }
+    }
+    todosResponsables {
+      codResp
+      codEmp {
+        idEmpleado
+        nombre
+        apellido
+        cargo
+      }
     }
   }
 `;
@@ -641,8 +680,8 @@ export const GET_VEHICULOS_PAGINADOS = gql`
 `;
 
 
-export const GET_ASIGNACIONES_PAGINADAS = gql`  query GetAsignacionesPaginadas($limit: Int, $offset: Int, $search: String, $estado: String, $filtro: String) {
-    todasAsignacionesPaginadas(limit: $limit, offset: $offset, search: $search, estado: $estado, filtro: $filtro) {
+export const GET_ASIGNACIONES_PAGINADAS = gql`  query GetAsignacionesPaginadas($limit: Int, $offset: Int, $search: String, $estado: String, $filtro: String, $codOfic: Int, $codResp: Int) {
+    todasAsignacionesPaginadas(limit: $limit, offset: $offset, search: $search, estado: $estado, filtro: $filtro, codOfic: $codOfic, codResp: $codResp) {
       totalCount
       results {
         codAsig

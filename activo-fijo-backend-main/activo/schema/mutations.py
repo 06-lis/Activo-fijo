@@ -1392,22 +1392,39 @@ class CrearBajaAct(graphene.Mutation):
         tipo_per_resp  = graphene.Int()
         cod_emp_resp   = graphene.Int()
         valor_final    = graphene.Float()
-        unidad_tecnica = graphene.String()
-        nro_informe    = graphene.String()
-        fecha_informe  = graphene.Date()
-        destino_final  = graphene.String()
+        unidad_tecnica  = graphene.String()
+        nro_informe     = graphene.String()
+        fecha_informe   = graphene.Date()
+        destino_final   = graphene.String()
+        archivo_informe = graphene.String()
+        tipo_reposicion = graphene.String()
 
     baja = graphene.Field(InBajaActType)
 
     def mutate(root, info, nro_activo, tipo_per_aut, cod_emp_aut, fecha_baja_te, motivo,
                cod_asig=None, documento=None, fecha_baja_ef=None, observacion=None,
                tipo_per_resp=None, cod_emp_resp=None, valor_final=None,
-               unidad_tecnica=None, nro_informe=None, fecha_informe=None, destino_final=None):
+               unidad_tecnica=None, nro_informe=None, fecha_informe=None, destino_final=None,
+               archivo_informe=None, tipo_reposicion=None):
         
         activo_obj = in_activo.objects.get(pk=nro_activo)
 
         if activo_obj.a_b == 'B':
             raise Exception("El activo ya se encuentra dado de baja.")
+
+        if in_baja_act.objects.filter(nro_activo=activo_obj, estado='P').exists():
+            raise Exception("Ya existe una solicitud de baja pendiente para este activo.")
+
+        if not (unidad_tecnica and str(unidad_tecnica).strip()):
+            raise Exception("Debe indicar la Unidad Técnica o Comisión Evaluadora (RE-SABS Art. 35).")
+        if not (nro_informe and str(nro_informe).strip()):
+            raise Exception("Debe ingresar el N° de Informe Técnico o Sumariante.")
+        if not fecha_informe:
+            raise Exception("Debe ingresar la fecha del Informe Técnico.")
+        if not (destino_final and str(destino_final).strip()):
+            raise Exception("Debe seleccionar el Destino Final del bien.")
+        if not (archivo_informe and str(archivo_informe).strip()):
+            raise Exception("Debe adjuntar el documento PDF del Informe Técnico / Sumariante.")
 
         try:
             motivo_code = str(int(str(motivo).strip()))
@@ -1417,7 +1434,9 @@ class CrearBajaAct(graphene.Mutation):
             raise Exception("El motivo de baja seleccionado no existe.")
 
         if not cod_asig:
-            det_asig = in_det_asig.objects.filter(nro_activo=activo_obj).order_by('-cod_asig_id').first()
+            det_asig = in_det_asig.objects.filter(nro_activo=activo_obj, cod_asig__estado='A').order_by('-cod_asig_id').first()
+            if not det_asig:
+                det_asig = in_det_asig.objects.filter(nro_activo=activo_obj).order_by('-cod_asig_id').first()
             cod_asig_val = det_asig.cod_asig_id if det_asig else 0
         else:
             cod_asig_val = cod_asig
@@ -1445,46 +1464,106 @@ class CrearBajaAct(graphene.Mutation):
             tipo_per_resp=tipo_per_resp,
             cod_emp_resp=cod_emp_resp,
             valor_final=valor_final_dec,
-            unidad_tecnica=unidad_tecnica,
-            nro_informe=nro_informe,
+            unidad_tecnica=unidad_tecnica.strip(),
+            nro_informe=nro_informe.strip(),
             fecha_informe=fecha_informe,
-            destino_final=destino_final,
+            destino_final=destino_final.strip(),
+            estado='P',
+            archivo_informe=archivo_informe.strip(),
+            tipo_reposicion=tipo_reposicion.strip() if tipo_reposicion else None,
             fecha_trans=timezone.now()
         )
 
-        activo_obj.a_b = 'B'
-        try:
-            estado_baja = in_estado.objects.filter(cod_estado=4).first()
-            if estado_baja:
-                activo_obj.cod_estado = estado_baja
-        except Exception:
-            pass
-        activo_obj.save()
-
-        # Auditoría log
-        in_log_baja_act.objects.create(
-            nro=baja_obj.nro,
-            cod_asig=baja_obj.cod_asig,
-            nro_activo=activo_obj.pk,
-            tipo_per_aut=baja_obj.tipo_per_aut,
-            cod_emp_aut=baja_obj.cod_emp_aut,
-            documento=baja_obj.documento,
-            fecha_baja_te=baja_obj.fecha_baja_te,
-            motivo=baja_obj.motivo,
-            fecha_baja_ef=baja_obj.fecha_baja_ef,
-            observacion=baja_obj.observacion,
-            tipo_per_resp=baja_obj.tipo_per_resp,
-            cod_emp_resp=baja_obj.cod_emp_resp,
-            valor_final=baja_obj.valor_final,
-            unidad_tecnica=baja_obj.unidad_tecnica,
-            nro_informe=baja_obj.nro_informe,
-            fecha_informe=baja_obj.fecha_informe,
-            destino_final=baja_obj.destino_final,
-            fecha_trans=baja_obj.fecha_trans,
-            fecha_proc=timezone.now()
-        )
-
         return CrearBajaAct(baja=baja_obj)
+
+
+class ResolverBajaAct(graphene.Mutation):
+    class Arguments:
+        nro                    = graphene.Int(required=True)
+        estado                 = graphene.String(required=True)
+        documento              = graphene.String()
+        fecha_baja_ef          = graphene.Date()
+        observacion_resolucion = graphene.String()
+
+    baja = graphene.Field(InBajaActType)
+
+    def mutate(root, info, nro, estado, documento=None, fecha_baja_ef=None, observacion_resolucion=None):
+        from django.db import transaction
+
+        if estado not in ('A', 'R'):
+            raise Exception("Estado no válido. Use 'A' (Aprobar) o 'R' (Rechazar).")
+
+        with transaction.atomic():
+            baja_obj = in_baja_act.objects.select_for_update().get(pk=nro)
+            if baja_obj.estado != 'P':
+                raise Exception("Solo se pueden resolver solicitudes de baja en estado Pendiente.")
+
+            if estado == 'A':
+                if not (documento and documento.strip()):
+                    raise Exception("Debe ingresar el N° de Resolución Administrativa / Rectoral para aprobar la baja.")
+
+                activo_obj = in_activo.objects.select_for_update().get(pk=baja_obj.nro_activo_id)
+                if activo_obj.a_b == 'B':
+                    raise Exception("El activo ya se encuentra dado de baja.")
+
+                fecha_efectiva = fecha_baja_ef or timezone.now().date()
+                baja_obj.estado = 'A'
+                baja_obj.documento = documento.strip()
+                baja_obj.fecha_baja_ef = fecha_efectiva
+                if observacion_resolucion:
+                    baja_obj.observacion_resolucion = observacion_resolucion.strip()
+
+                activo_obj.a_b = 'B'
+                try:
+                    estado_baja = in_estado.objects.filter(cod_estado=4).first()
+                    if estado_baja:
+                        activo_obj.cod_estado = estado_baja
+                except Exception:
+                    pass
+                activo_obj.save()
+
+                # Liberación de cargo de cuenta (RE-SABS Art. 35)
+                det_vigentes = list(
+                    in_det_asig.objects.filter(nro_activo=activo_obj, cod_asig__estado='A').select_related('cod_asig')
+                )
+                for det in det_vigentes:
+                    asig_id = det.cod_asig_id
+                    det.delete()
+                    if not in_det_asig.objects.filter(cod_asig_id=asig_id).exists():
+                        in_asignado.objects.filter(pk=asig_id, estado='A').update(
+                            estado='B',
+                            fecha_fin=fecha_efectiva
+                        )
+
+                in_log_baja_act.objects.create(
+                    nro=baja_obj.nro,
+                    cod_asig=baja_obj.cod_asig,
+                    nro_activo=activo_obj.pk,
+                    tipo_per_aut=baja_obj.tipo_per_aut,
+                    cod_emp_aut=baja_obj.cod_emp_aut,
+                    documento=baja_obj.documento,
+                    fecha_baja_te=baja_obj.fecha_baja_te,
+                    motivo=baja_obj.motivo,
+                    fecha_baja_ef=baja_obj.fecha_baja_ef,
+                    observacion=baja_obj.observacion,
+                    tipo_per_resp=baja_obj.tipo_per_resp,
+                    cod_emp_resp=baja_obj.cod_emp_resp,
+                    valor_final=baja_obj.valor_final,
+                    unidad_tecnica=baja_obj.unidad_tecnica,
+                    nro_informe=baja_obj.nro_informe,
+                    fecha_informe=baja_obj.fecha_informe,
+                    destino_final=baja_obj.destino_final,
+                    fecha_trans=baja_obj.fecha_trans,
+                    fecha_proc=timezone.now()
+                )
+            else:
+                baja_obj.estado = 'R'
+                if observacion_resolucion:
+                    baja_obj.observacion_resolucion = observacion_resolucion.strip()
+
+            baja_obj.save()
+
+        return ResolverBajaAct(baja=baja_obj)
 
 
 class CrearMotivoBaja(graphene.Mutation):
@@ -1555,11 +1634,13 @@ class CrearAsignacion(graphene.Mutation):
         cod_resp   = graphene.Int(required=True)
         cod_ofic   = graphene.Int(required=True)
         fecha_asig = graphene.Date(required=True)
+        estado     = graphene.String()
     asignado = graphene.Field(InAsignadoType)
-    def mutate(root, info, tipo_asig, tipo_resp, cod_resp, cod_ofic, fecha_asig):
+    def mutate(root, info, tipo_asig, tipo_resp, cod_resp, cod_ofic, fecha_asig, estado='A'):
+        estado_val = estado if estado in ('A', 'P') else 'A'
         obj = in_asignado.objects.create(
             tipo_asig_id=tipo_asig, tipo_resp=tipo_resp, cod_resp=cod_resp,
-            cod_ofic_id=cod_ofic, fecha_asig=fecha_asig, estado='A'
+            cod_ofic_id=cod_ofic, fecha_asig=fecha_asig, estado=estado_val
         )
         in_log_asignado.objects.create(
             cod_asig=obj.cod_asig,
@@ -2222,8 +2303,8 @@ class EditarTransferencia(graphene.Mutation):
                     )
 
             transiciones = {
-                'P': ('A', 'R'),
-                'A': ('C',),
+                'P': ('A', 'C', 'R'),
+                'A': ('C', 'R'),
             }
 
             if estado is not None:
@@ -2265,10 +2346,14 @@ class EditarTransferencia(graphene.Mutation):
                     pk=obj.cod_asig_de
                 )
 
-                if destino.estado != 'A':
+                if destino.estado not in ('A', 'P'):
                     raise Exception(
                         'La asignación de destino no está vigente.'
                     )
+
+                if destino.estado == 'P':
+                    destino.estado = 'A'
+                    destino.save(update_fields=['estado'])
 
                 if destino.cod_ofic_id != obj.cod_ofi_dest_id:
                     raise Exception(
@@ -2308,6 +2393,10 @@ class EditarTransferencia(graphene.Mutation):
 
                     anterior = vigentes[0]
 
+                    if anterior.cod_asig_id == destino.pk:
+                        # Legacy pending transfer where assets were already attached to destino
+                        continue
+
                     if anterior.cod_asig_id != obj.cod_asig_or:
                         raise Exception(
                             'La asignación de origen no coincide.'
@@ -2316,11 +2405,6 @@ class EditarTransferencia(graphene.Mutation):
                     if anterior.cod_asig.cod_ofic_id != obj.cod_ofi_rem_id:
                         raise Exception(
                             'La oficina de origen no coincide.'
-                        )
-
-                    if anterior.cod_asig_id == destino.pk:
-                        raise Exception(
-                            'El origen y destino son la misma asignación.'
                         )
 
                     if detalle.cantidad != anterior.cantidad:
@@ -2363,6 +2447,18 @@ class EditarTransferencia(graphene.Mutation):
                         tipo_actual='I'
                     )
 
+                if obj.cod_asig_or and not in_det_asig.objects.filter(cod_asig_id=obj.cod_asig_or).exists():
+                    in_asignado.objects.filter(pk=obj.cod_asig_or, estado='A').update(
+                        estado='B',
+                        fecha_fin=timezone.now().date()
+                    )
+
+            if estado == 'R' and obj.cod_asig_de:
+                in_asignado.objects.filter(pk=obj.cod_asig_de, estado='P').update(
+                    estado='B',
+                    fecha_fin=timezone.now().date()
+                )
+
             if estado is not None:
                 obj.estado = estado
 
@@ -2378,6 +2474,11 @@ class AnularTransferencia(graphene.Mutation):
         obj = in_transferido.objects.get(pk=cod_transf)
         obj.estado = 'B'
         obj.save()
+        if obj.cod_asig_de:
+            in_asignado.objects.filter(pk=obj.cod_asig_de, estado='P').update(
+                estado='B',
+                fecha_fin=timezone.now().date()
+            )
         return AnularTransferencia(transferido=obj)
 
 class AgregarActivoTransferencia(graphene.Mutation):
@@ -2399,6 +2500,8 @@ class AgregarActivoTransferencia(graphene.Mutation):
                 cod_trans=0,
                 fecha_trans=fecha_mov
             )
+            if transf.estado == 'P':
+                return AgregarActivoTransferencia(det_tranf=obj)
             if transf.cod_asig_de:
                 in_det_asig.objects.get_or_create(
                     cod_asig_id=transf.cod_asig_de,
@@ -3161,6 +3264,8 @@ class AtenderIncidencia(graphene.Mutation):
         obj = in_incidencia.objects.filter(pk=nro_incidencia, a_b='A').first()
         if not obj:
             raise Exception("Incidencia no encontrada.")
+        if obj.estado in ('A', 'C'):
+            raise Exception("Esta incidencia ya fue finalizada y no puede modificarse.")
         if estado not in ('P', 'E', 'A', 'C'):
             raise Exception("Estado inválido.")
         obj.estado = estado
@@ -3383,6 +3488,7 @@ class Mutation(graphene.ObjectType):
     dar_de_baja_activo   = DarDeBajaActivo.Field()
     aprobar_activo       = AprobarActivo.Field()
     crear_baja_act       = CrearBajaAct.Field()
+    resolver_baja_act    = ResolverBajaAct.Field()
     crear_motivo_baja    = CrearMotivoBaja.Field()
     editar_motivo_baja   = EditarMotivoBaja.Field()
     eliminar_motivo_baja = EliminarMotivoBaja.Field()

@@ -66,14 +66,47 @@ const GET_REPORTES_DATA = gql`
       codTransf
       fechaTransf
       estado
-      codOfiRem { desDpto }
-      codOfiDest { desDpto }
+      codAsigOr
+      codAsigDe
+      codOfiRem { codDpto desDpto }
+      codOfiDest { codDpto desDpto }
       inDetTranfSet {
+        cantidad
         nroActivo {
           codActivo
           descripcion
         }
       }
+    }
+    todasAsignacionesHistorial: todasAsignaciones {
+      codAsig
+      codResp
+    }
+    todasBajasDetalladas {
+      nro
+      documento
+      fechaBajaTe
+      fechaBajaEf
+      motivo
+      observacion
+      valorFinal
+      unidadTecnica
+      nroInforme
+      fechaInforme
+      destinoFinal
+      estado
+      tipoReposicion
+      nroActivo {
+        nroActivo
+        codActivo
+        descripcion
+        monto
+        codGrupo { desGrupo }
+      }
+    }
+    todosMotivos {
+      motivo
+      descripcion
     }
     todasSolicitudes(soloActivas: false) {
       nroSol
@@ -100,6 +133,9 @@ const GET_REPORTES_DATA = gql`
     todosGrupos(soloActivos: false) {
       codGrupo
       desGrupo
+      codPadre {
+        codGrupo
+      }
     }
     todosEstados {
       codEstado
@@ -111,7 +147,18 @@ const GET_REPORTES_DATA = gql`
     }
     todasOficinas(soloActivas: false) {
       codOfic
+      codDpto
       desDpto
+    }
+    todosResponsables {
+      codResp
+      codEstprog
+      codEmp {
+        idEmpleado
+        nombre
+        apellido
+        cargo
+      }
     }
   }
 `;
@@ -138,6 +185,7 @@ export default function Reportes() {
   // Reporte 1: Inventario General
   const [filterInvBusqueda, setFilterInvBusqueda] = useState('');
   const [filterInvGrupo, setFilterInvGrupo] = useState('');
+  const [showInvGrupoDropdown, setShowInvGrupoDropdown] = useState(false);
   const [filterInvEstado, setFilterInvEstado] = useState('');
   const [filterInvCondicion, setFilterInvCondicion] = useState('');
   const [filterInvFechaDesde, setFilterInvFechaDesde] = useState('');
@@ -149,9 +197,12 @@ export default function Reportes() {
 
   // Reporte 3: Asignaciones
   const [filterAsigOficina, setFilterAsigOficina] = useState('');
+  const [filterAsigOficinaSearch, setFilterAsigOficinaSearch] = useState('');
+  const [showAsigOficinaDropdown, setShowAsigOficinaDropdown] = useState(false);
   const [filterAsigResponsable, setFilterAsigResponsable] = useState('');
 
   // Reporte 4: Transferencias
+  const [filterTransfBusqueda, setFilterTransfBusqueda] = useState('');
   const [filterTransfEstado, setFilterTransfEstado] = useState('');
   const [filterTransfFechaDesde, setFilterTransfFechaDesde] = useState('');
   const [filterTransfFechaHasta, setFilterTransfFechaHasta] = useState('');
@@ -162,6 +213,8 @@ export default function Reportes() {
 
   // Reporte 6: Bajas
   const [filterBajaBusqueda, setFilterBajaBusqueda] = useState('');
+  const [filterBajaEstado, setFilterBajaEstado] = useState('');
+  const [filterBajaMotivo, setFilterBajaMotivo] = useState('');
   const [filterBajaFechaDesde, setFilterBajaFechaDesde] = useState('');
   const [filterBajaFechaHasta, setFilterBajaFechaHasta] = useState('');
 
@@ -248,6 +301,26 @@ export default function Reportes() {
     return list;
   }, [data, filterAsigOficina, filterAsigResponsable]);
 
+  const getResponsableInfo = (codResp: any) => {
+    const r = (data?.todosResponsables || []).find((x: any) => String(x.codResp) === String(codResp));
+    if (!r) {
+      return { codigo: '', nombre: `Resp #${codResp || '-'}`, cargo: '', label: `Resp #${codResp || '-'}` };
+    }
+    const nombre = `${r.codEmp?.nombre || ''} ${r.codEmp?.apellido || ''}`.trim() || `Resp #${codResp}`;
+    const codigo = r.codEstprog ? String(r.codEstprog) : '';
+    const label = codigo ? `[${codigo}] ${nombre}` : nombre;
+    return { codigo, nombre, cargo: r.codEmp?.cargo || '', label };
+  };
+
+  const getResponsablePorAsig = (codAsig: any) => {
+    if (!codAsig) return null;
+    const asig = (data?.todasAsignacionesHistorial || data?.todasAsignaciones || []).find(
+      (a: any) => String(a.codAsig) === String(codAsig)
+    );
+    if (!asig?.codResp) return null;
+    return getResponsableInfo(asig.codResp);
+  };
+
   // 4. Historial de Transferencias
   const transferenciaFiltrada = useMemo(() => {
     let list = data?.todasTransferencias || [];
@@ -261,8 +334,28 @@ export default function Reportes() {
     if (filterTransfFechaHasta) {
       list = list.filter((t: any) => t.fechaTransf <= filterTransfFechaHasta);
     }
+    if (filterTransfBusqueda.trim()) {
+      const q = filterTransfBusqueda.trim().toLowerCase();
+      list = list.filter((t: any) => {
+        const respOr = getResponsablePorAsig(t.codAsigOr);
+        const respDe = getResponsablePorAsig(t.codAsigDe);
+        const campos = [
+          `#${t.codTransf}`,
+          t.codOfiRem?.codDpto,
+          t.codOfiRem?.desDpto,
+          t.codOfiDest?.codDpto,
+          t.codOfiDest?.desDpto,
+          respOr?.nombre,
+          respOr?.codigo,
+          respDe?.nombre,
+          respDe?.codigo,
+          ...(t.inDetTranfSet || []).flatMap((d: any) => [d.nroActivo?.codActivo, d.nroActivo?.descripcion])
+        ];
+        return campos.some(c => String(c || '').toLowerCase().includes(q));
+      });
+    }
     return list;
-  }, [data, filterTransfEstado, filterTransfFechaDesde, filterTransfFechaHasta]);
+  }, [data, filterTransfEstado, filterTransfFechaDesde, filterTransfFechaHasta, filterTransfBusqueda]);
 
   // 5. Control de Solicitudes de Compra
   const solicitudFiltrada = useMemo(() => {
@@ -277,26 +370,44 @@ export default function Reportes() {
     return list;
   }, [data, filterSolGestion, filterSolEstado]);
 
+  const getMotivoBajaDesc = (motivoCod: any) => {
+    const m = (data?.todosMotivos || []).find((x: any) => String(x.motivo) === String(motivoCod));
+    return m ? m.descripcion : `Motivo #${motivoCod || '-'}`;
+  };
+
   // 6. Bajas de Activos (Retiros)
   const bajasFiltradas = useMemo(() => {
-    let list = data?.todosActivos || [];
-    list = list.filter((a: any) => a.aB === 'B');
+    let list = data?.todasBajasDetalladas || [];
 
-    if (filterBajaBusqueda) {
-      const q = filterBajaBusqueda.toLowerCase();
-      list = list.filter((a: any) => 
-        a.descripcion?.toLowerCase().includes(q) || 
-        a.codActivo?.toLowerCase().includes(q)
-      );
+    if (filterBajaEstado) {
+      list = list.filter((b: any) => (b.estado || 'A') === filterBajaEstado);
+    }
+    if (filterBajaMotivo) {
+      list = list.filter((b: any) => String(b.motivo) === String(filterBajaMotivo));
+    }
+    if (filterBajaBusqueda.trim()) {
+      const q = filterBajaBusqueda.trim().toLowerCase();
+      list = list.filter((b: any) => {
+        const campos = [
+          `#${b.nro}`,
+          b.nroActivo?.codActivo,
+          b.nroActivo?.descripcion,
+          b.unidadTecnica,
+          b.nroInforme,
+          b.documento,
+          getMotivoBajaDesc(b.motivo)
+        ];
+        return campos.some(c => String(c || '').toLowerCase().includes(q));
+      });
     }
     if (filterBajaFechaDesde) {
-      list = list.filter((a: any) => a.fecAdqui >= filterBajaFechaDesde); // Usamos adquisición a falta de campo fecBaja directo en schema básico
+      list = list.filter((b: any) => (b.fechaBajaEf || b.fechaBajaTe || '') >= filterBajaFechaDesde);
     }
     if (filterBajaFechaHasta) {
-      list = list.filter((a: any) => a.fecAdqui <= filterBajaFechaHasta);
+      list = list.filter((b: any) => (b.fechaBajaEf || b.fechaBajaTe || '') <= filterBajaFechaHasta);
     }
     return list;
-  }, [data, filterBajaBusqueda, filterBajaFechaDesde, filterBajaFechaHasta]);
+  }, [data, filterBajaBusqueda, filterBajaEstado, filterBajaMotivo, filterBajaFechaDesde, filterBajaFechaHasta]);
 
   // ==================== AGREGACIÓN DE DATOS PARA GRÁFICOS ====================
   // 1. Inventario por Grupo Contable (Valoración y Cantidad)
@@ -349,16 +460,14 @@ export default function Reportes() {
 
   // 4. Transferencias por Estado
   const transferenciaChartData = useMemo(() => {
-    let P = 0, A = 0, C = 0, R = 0;
+    let P = 0, C = 0, R = 0;
     transferenciaFiltrada.forEach((t: any) => {
       if (t.estado === 'P') P++;
-      else if (t.estado === 'A') A++;
       else if (t.estado === 'C') C++;
       else if (t.estado === 'R') R++;
     });
     return [
       { label: 'Pendiente', count: P, color: '#f0a500' },
-      { label: 'Aprobada', count: A, color: '#2d6a4f' },
       { label: 'Completada', count: C, color: '#1a3c6e' },
       { label: 'Rechazada', count: R, color: '#dc3545' }
     ].filter(x => x.count > 0);
@@ -384,12 +493,12 @@ export default function Reportes() {
   // 6. Bajas por Grupo Contable
   const bajasChartData = useMemo(() => {
     const map: Record<string, { label: string; valor: number; cantidad: number }> = {};
-    bajasFiltradas.forEach((a: any) => {
-      const gName = a.codGrupo?.desGrupo || 'Sin Grupo';
+    bajasFiltradas.forEach((b: any) => {
+      const gName = b.nroActivo?.codGrupo?.desGrupo || 'Sin Grupo';
       if (!map[gName]) {
         map[gName] = { label: gName, valor: 0, cantidad: 0 };
       }
-      map[gName].valor += parseFloat(a.monto) || 0;
+      map[gName].valor += parseFloat(b.valorFinal ?? b.nroActivo?.monto) || 0;
       map[gName].cantidad += 1;
     });
     return Object.values(map).sort((x, y) => y.valor - x.valor);
@@ -586,9 +695,11 @@ export default function Reportes() {
               <label>Estado Físico</label>
               <select value={filterInvEstado} onChange={e => setFilterInvEstado(e.target.value)}>
                 <option value="">Todos los estados...</option>
-                {estados.map((es: any) => (
-                  <option key={es.codEstado} value={es.desEstado}>{es.desEstado}</option>
-                ))}
+                {estados
+                  .filter((es: any) => !/baja/i.test(String(es.desEstado || '')))
+                  .map((es: any) => (
+                    <option key={es.codEstado} value={es.desEstado}>{es.desEstado}</option>
+                  ))}
               </select>
             </div>
             <div className="filter-item">
@@ -669,11 +780,19 @@ export default function Reportes() {
         return (
           <div className="report-filters-grid">
             <div className="filter-item">
+              <label>Buscar (Oficina, Responsable o Activo)</label>
+              <input
+                type="text"
+                placeholder="Ej: Sala de Docentes, Víctor, U10105..."
+                value={filterTransfBusqueda}
+                onChange={e => setFilterTransfBusqueda(e.target.value)}
+              />
+            </div>
+            <div className="filter-item">
               <label>Estado Transferencia</label>
               <select value={filterTransfEstado} onChange={e => setFilterTransfEstado(e.target.value)}>
                 <option value="">Todos los estados...</option>
                 <option value="P">Pendiente</option>
-                <option value="A">Aprobado</option>
                 <option value="C">Completado</option>
                 <option value="R">Rechazado</option>
               </select>
@@ -686,6 +805,22 @@ export default function Reportes() {
               <label>Fecha Hasta</label>
               <input type="date" value={filterTransfFechaHasta} onChange={e => setFilterTransfFechaHasta(e.target.value)} />
             </div>
+            {(filterTransfBusqueda || filterTransfEstado || filterTransfFechaDesde || filterTransfFechaHasta) && (
+              <div className="filter-item" style={{ display: 'flex', alignItems: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setFilterTransfBusqueda('');
+                    setFilterTransfEstado('');
+                    setFilterTransfFechaDesde('');
+                    setFilterTransfFechaHasta('');
+                  }}
+                >
+                  Limpiar Filtros
+                </button>
+              </div>
+            )}
           </div>
         );
 
@@ -718,22 +853,59 @@ export default function Reportes() {
         return (
           <div className="report-filters-grid">
             <div className="filter-item">
-              <label>Búsqueda Activo Dado de Baja</label>
-              <input 
-                type="text" 
-                placeholder="Buscar por descripción o código..." 
-                value={filterBajaBusqueda} 
-                onChange={e => setFilterBajaBusqueda(e.target.value)} 
+              <label>Buscar (Activo, Informe o Resolución)</label>
+              <input
+                type="text"
+                placeholder="Código, descripción, informe o resolución..."
+                value={filterBajaBusqueda}
+                onChange={e => setFilterBajaBusqueda(e.target.value)}
               />
             </div>
             <div className="filter-item">
-              <label>Retiro Desde</label>
+              <label>Causal (D.S. 0181)</label>
+              <select value={filterBajaMotivo} onChange={e => setFilterBajaMotivo(e.target.value)}>
+                <option value="">Todas las causales...</option>
+                {(data?.todosMotivos || []).map((m: any) => (
+                  <option key={m.motivo} value={String(m.motivo)}>
+                    {m.descripcion}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-item">
+              <label>Estado Trámite</label>
+              <select value={filterBajaEstado} onChange={e => setFilterBajaEstado(e.target.value)}>
+                <option value="">Todos los estados...</option>
+                <option value="P">Pendiente</option>
+                <option value="A">Baja Efectiva</option>
+                <option value="R">Rechazada</option>
+              </select>
+            </div>
+            <div className="filter-item">
+              <label>Fecha Desde</label>
               <input type="date" value={filterBajaFechaDesde} onChange={e => setFilterBajaFechaDesde(e.target.value)} />
             </div>
             <div className="filter-item">
-              <label>Retiro Hasta</label>
+              <label>Fecha Hasta</label>
               <input type="date" value={filterBajaFechaHasta} onChange={e => setFilterBajaFechaHasta(e.target.value)} />
             </div>
+            {(filterBajaBusqueda || filterBajaMotivo || filterBajaEstado || filterBajaFechaDesde || filterBajaFechaHasta) && (
+              <div className="filter-item" style={{ display: 'flex', alignItems: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setFilterBajaBusqueda('');
+                    setFilterBajaMotivo('');
+                    setFilterBajaEstado('');
+                    setFilterBajaFechaDesde('');
+                    setFilterBajaFechaHasta('');
+                  }}
+                >
+                  Limpiar Filtros
+                </button>
+              </div>
+            )}
           </div>
         );
       default:
@@ -746,7 +918,9 @@ export default function Reportes() {
     if (selectedReport === 'inventario') {
       const totalCount = inventarioFiltrado.length;
       const totalAmount = inventarioFiltrado.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
-      const avgAmount = totalCount > 0 ? totalAmount / totalCount : 0;
+      const regularOMaloCount = inventarioFiltrado.filter((a: any) =>
+        /regular|malo|da[nñ]ad|inserv/i.test(String(a.codEstado?.desEstado || ''))
+      ).length;
       return (
         <div className="kpi-grid">
           <div className="kpi-card blue">
@@ -757,9 +931,9 @@ export default function Reportes() {
             <div className="kpi-label">Valor Total Inventario</div>
             <div className="kpi-value">{formatBs(totalAmount)}</div>
           </div>
-          <div className="kpi-card purple">
-            <div className="kpi-label">Costo Promedio Unitario</div>
-            <div className="kpi-value">{formatBs(avgAmount)}</div>
+          <div className="kpi-card amber">
+            <div className="kpi-label">En Estado Regular / Malo</div>
+            <div className="kpi-value">{regularOMaloCount} uds.</div>
           </div>
         </div>
       );
@@ -871,15 +1045,21 @@ export default function Reportes() {
 
     if (selectedReport === 'bajas') {
       const total = bajasFiltradas.length;
-      const totalAmount = bajasFiltradas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
+      const efectivas = bajasFiltradas.filter((b: any) => (b.estado || 'A') === 'A');
+      const pendientes = bajasFiltradas.filter((b: any) => b.estado === 'P').length;
+      const totalAmount = efectivas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorFinal ?? curr.nroActivo?.monto) || 0), 0);
       return (
         <div className="kpi-grid">
           <div className="kpi-card red">
-            <div className="kpi-label">Activos Dados de Baja</div>
-            <div className="kpi-value">{total} uds.</div>
+            <div className="kpi-label">Bajas Efectivas</div>
+            <div className="kpi-value">{efectivas.length} uds.</div>
+          </div>
+          <div className="kpi-card orange">
+            <div className="kpi-label">Solicitudes Pendientes</div>
+            <div className="kpi-value">{pendientes} uds.</div>
           </div>
           <div className="kpi-card dark-gray">
-            <div className="kpi-label">Total Costo Retirado</div>
+            <div className="kpi-label">Valor Neto Dado de Baja (Total: {total})</div>
             <div className="kpi-value">{formatBs(totalAmount)}</div>
           </div>
         </div>
@@ -897,7 +1077,8 @@ export default function Reportes() {
               <th>Código</th>
               <th>Descripción</th>
               <th>Grupo Contable</th>
-              <th>Marca/Modelo</th>
+              <th>Marca / Modelo</th>
+              <th>Nro. Serie</th>
               <th>Estado Físico</th>
               <th>Condición</th>
               <th>Fec. Adq.</th>
@@ -906,7 +1087,7 @@ export default function Reportes() {
           </thead>
           <tbody>
             {inventarioFiltrado.length === 0 ? (
-              <tr><td colSpan={8} className="empty">No se encontraron activos para los filtros seleccionados</td></tr>
+              <tr><td colSpan={9} className="empty">No se encontraron activos para los filtros seleccionados</td></tr>
             ) : (
               inventarioFiltrado.map((a: any) => (
                 <tr key={a.nroActivo}>
@@ -914,6 +1095,7 @@ export default function Reportes() {
                   <td>{a.descripcion || '-'}</td>
                   <td>{a.codGrupo?.desGrupo || '-'}</td>
                   <td>{a.codMarca?.desMarca || '-'} / {a.codModelo?.desModelo || '-'}</td>
+                  <td style={{ fontFamily: 'monospace' }}>{a.nroSerie || '-'}</td>
                   <td>
                     <span className="badge badge-info">{a.codEstado?.desEstado || 'Sin estado'}</span>
                   </td>
@@ -985,14 +1167,15 @@ export default function Reportes() {
             asignacionFiltrada.map((as: any) => {
               const subVal = as.inDetAsigSet?.reduce((acc: number, curr: any) => acc + ((curr.nroActivo?.monto || 0) * (curr.cantidad || 1)), 0) || 0;
               const subQty = as.inDetAsigSet?.reduce((acc: number, curr: any) => acc + (curr.cantidad || 1), 0) || 0;
+              const respInfo = getResponsableInfo(as.codResp);
               return (
                 <div className="office-card" key={as.codAsig}>
                   <div className="office-card-header">
                     <div>
-                      <h3>Oficina: {as.codOfic?.desDpto || 'Sin Oficina'}</h3>
+                      <h3>Oficina: {as.codOfic?.codDpto ? `[${as.codOfic.codDpto}] ` : ''}{as.codOfic?.desDpto || 'Sin Oficina'}</h3>
                       <p>
-                        <span>Código Oficina: <strong>#{as.codOfic?.codOfic}</strong></span>
-                        <span style={{ marginLeft: '1.5rem' }}>Responsable Asignación: <strong>Resp #{as.codResp}</strong></span>
+                        <span>Asignación: <strong>#{as.codAsig}</strong></span>
+                        <span style={{ marginLeft: '1.5rem' }}>Responsable: <strong>{respInfo.label}</strong></span>
                         <span style={{ marginLeft: '1.5rem' }}>Fecha: <strong>{as.fechaAsig}</strong></span>
                       </p>
                     </div>
@@ -1035,17 +1218,17 @@ export default function Reportes() {
     }
 
     if (selectedReport === 'transferencia') {
-      const labels: Record<string, string> = { 'P': 'Pendiente', 'A': 'Aprobada', 'C': 'Completada', 'R': 'Rechazada' };
-      const classes: Record<string, string> = { 'P': 'badge-warning', 'A': 'badge-success', 'C': 'badge-info', 'R': 'badge-danger' };
+      const labels: Record<string, string> = { 'P': 'Pendiente', 'C': 'Completada', 'R': 'Rechazada' };
+      const classes: Record<string, string> = { 'P': 'badge-warning', 'C': 'badge-info', 'R': 'badge-danger' };
       return (
         <table>
           <thead>
             <tr>
               <th>Nro.</th>
-              <th>Fecha Movimiento</th>
-              <th>Oficina Origen (Remitente)</th>
-              <th>Oficina Destino (Receptora)</th>
-              <th>Activos de la Transferencia</th>
+              <th>Fecha</th>
+              <th>Origen / Responsable</th>
+              <th>Destino / Receptor</th>
+              <th>Activos Transferidos</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -1053,20 +1236,49 @@ export default function Reportes() {
             {transferenciaFiltrada.length === 0 ? (
               <tr><td colSpan={6} className="empty">No se encontraron transferencias</td></tr>
             ) : (
-              transferenciaFiltrada.map((t: any) => (
+              transferenciaFiltrada.map((t: any) => {
+                const respOr = getResponsablePorAsig(t.codAsigOr);
+                const respDe = getResponsablePorAsig(t.codAsigDe);
+                const porDesc = new Map<string, { descripcion: string; total: number; codigos: string[] }>();
+                (t.inDetTranfSet || []).forEach((det: any) => {
+                  const desc = det.nroActivo?.descripcion || '-';
+                  const key = desc.trim().toLowerCase();
+                  const cod = det.nroActivo?.codActivo || '';
+                  const qty = det.cantidad || 1;
+                  const existing = porDesc.get(key);
+                  if (existing) {
+                    existing.total += qty;
+                    if (cod) existing.codigos.push(cod);
+                  } else {
+                    porDesc.set(key, { descripcion: desc, total: qty, codigos: cod ? [cod] : [] });
+                  }
+                });
+                return (
                 <tr key={t.codTransf}>
                   <td><strong>#{t.codTransf}</strong></td>
                   <td>{t.fechaTransf || '-'}</td>
-                  <td>{t.codOfiRem?.desDpto || '-'}</td>
-                  <td>{t.codOfiDest?.desDpto || '-'}</td>
                   <td>
-                    <ul className="mini-assets-list">
-                      {t.inDetTranfSet?.map((det: any, index: number) => (
-                        <li key={index}>
-                          <code>{det.nroActivo?.codActivo}</code> - {det.nroActivo?.descripcion}
-                        </li>
-                      )) || <li>-</li>}
-                    </ul>
+                    <div>{t.codOfiRem?.codDpto ? `[${t.codOfiRem.codDpto}] ` : ''}{t.codOfiRem?.desDpto || '-'}</div>
+                    {respOr && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>A cargo: {respOr.nombre}</div>}
+                  </td>
+                  <td>
+                    <div>{t.codOfiDest?.codDpto ? `[${t.codOfiDest.codDpto}] ` : ''}{t.codOfiDest?.desDpto || '-'}</div>
+                    {respDe && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Receptor: {respDe.nombre}</div>}
+                  </td>
+                  <td>
+                    {porDesc.size > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem' }}>
+                        {Array.from(porDesc.entries()).map(([k, item]) => (
+                          <div key={k}>
+                            <strong>{item.descripcion}</strong>
+                            {item.total > 1 && <span style={{ marginLeft: '6px', color: '#0f766e', fontWeight: 700 }}>({item.total} unid.)</span>}
+                            <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#2563eb' }}>
+                              {item.codigos.join(', ')}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : '-'}
                   </td>
                   <td>
                     <span className={`badge ${classes[t.estado] || 'badge-secondary'}`}>
@@ -1074,7 +1286,8 @@ export default function Reportes() {
                     </span>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
@@ -1127,28 +1340,48 @@ export default function Reportes() {
         <table>
           <thead>
             <tr>
-              <th>Código Activo</th>
-              <th>Descripción</th>
-              <th>Grupo Contable</th>
-              <th>Marca/Modelo</th>
-              <th>Fecha Adquisición</th>
-              <th style={{ textAlign: 'right' }}>Costo Dado de Baja</th>
+              <th>Nro.</th>
+              <th>Activo</th>
+              <th>Causal (D.S. 0181)</th>
+              <th>Dictamen Técnico / Informe</th>
+              <th>Resolución / Destino</th>
+              <th>Estado</th>
+              <th>Fecha Baja</th>
+              <th style={{ textAlign: 'right' }}>Valor Final</th>
             </tr>
           </thead>
           <tbody>
             {bajasFiltradas.length === 0 ? (
-              <tr><td colSpan={6} className="empty">No se encontraron activos dados de baja</td></tr>
+              <tr><td colSpan={8} className="empty">No se encontraron registros de bajas</td></tr>
             ) : (
-              bajasFiltradas.map((a: any) => (
-                <tr key={a.nroActivo}>
-                  <td><strong style={{ color: '#dc3545' }}>{a.codActivo}</strong></td>
-                  <td>{a.descripcion || '-'}</td>
-                  <td>{a.codGrupo?.desGrupo || '-'}</td>
-                  <td>{a.codMarca?.desMarca || '-'} / {a.codModelo?.desModelo || '-'}</td>
-                  <td>{a.fecAdqui || '-'}</td>
-                  <td style={{ textAlign: 'right', fontWeight: 600, color: '#dc3545' }}>{formatBs(a.monto || 0)}</td>
-                </tr>
-              ))
+              bajasFiltradas.map((b: any) => {
+                const estVal = b.estado || 'A';
+                const estTexto = estVal === 'P' ? 'Pendiente' : estVal === 'R' ? 'Rechazada' : 'Baja Efectiva';
+                const estClass = estVal === 'P' ? 'badge-warning' : estVal === 'R' ? 'badge-danger' : 'badge-success';
+                return (
+                  <tr key={b.nro}>
+                    <td><strong>#{b.nro}</strong></td>
+                    <td>
+                      <strong style={{ color: '#2563eb' }}>{b.nroActivo?.codActivo || '-'}</strong>
+                      <div style={{ fontSize: '0.78rem', color: '#475569' }}>{b.nroActivo?.descripcion || '-'}</div>
+                    </td>
+                    <td>{getMotivoBajaDesc(b.motivo)}</td>
+                    <td>
+                      <div><strong>{b.unidadTecnica || '-'}</strong></div>
+                      {b.nroInforme && <div style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#475569' }}>Inf: {b.nroInforme}</div>}
+                    </td>
+                    <td>
+                      <div>{b.documento || <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Sin resolución</span>}</div>
+                      {b.destinoFinal && <div style={{ fontSize: '0.74rem', color: '#64748b' }}>Destino: {b.destinoFinal}</div>}
+                    </td>
+                    <td><span className={`badge ${estClass}`}>{estTexto}</span></td>
+                    <td>{b.fechaBajaEf || b.fechaBajaTe || '-'}</td>
+                    <td style={{ textAlign: 'right', fontWeight: 600, color: '#dc3545' }}>
+                      {formatBs(parseFloat(b.valorFinal ?? b.nroActivo?.monto) || 0)}
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -1159,25 +1392,7 @@ export default function Reportes() {
   const renderGrafico = () => {
     switch (selectedReport) {
       case 'inventario':
-        return inventarioChartData.length > 0 ? (
-          <div className="report-chart-card">
-            <div className="report-chart-header">
-              <span className="report-chart-title">Valoración de Bienes por Grupo Contable (Bs.)</span>
-              <button className="chart-btn-maximize no-print" onClick={() => setMaximizedChart('inventario')}>
-                Maximizar
-              </button>
-            </div>
-            <InventarioGrupoChart
-              data={inventarioChartData}
-              onBarClick={(label) => {
-                const matchedGrp = grupos.find((g: any) => g.desGrupo === label);
-                if (matchedGrp) {
-                  setFilterInvGrupo(matchedGrp.codGrupo.toString());
-                }
-              }}
-            />
-          </div>
-        ) : null;
+        return null;
       case 'depreciacion':
         return depreciacionChartData.length > 0 ? (
           <div className="report-chart-card">

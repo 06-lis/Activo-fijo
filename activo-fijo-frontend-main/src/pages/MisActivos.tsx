@@ -1,4 +1,4 @@
-import Pagination from '../components/ui/Pagination';
+import PaginationBar from '../components/ui/PaginationBar';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState } from 'react';
 import { useQuery } from '@apollo/client';
@@ -14,7 +14,7 @@ import { MIS_ACTIVOS } from '../graphql/queries';
  */
 export default function MisActivos() {
   const [pagina, setPagina] = useState(1);
-  const [porPagina, setPorPagina] = useState(30);
+  const porPagina = 8;
   const { user } = useAuth();
   const navigate = useNavigate();
   const puedeReportar = user?.esAdmin || (user?.permisos?.includes('reportar_incidencia') ?? false);
@@ -132,12 +132,13 @@ export default function MisActivos() {
             })}
           </tbody>
         </table>
-        <Pagination
-          pagina={paginaActual}
+        <PaginationBar
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
           totalRegistros={totalActivos}
-          porPagina={porPagina}
-          onPaginaChange={setPagina}
-          onPorPaginaChange={setPorPagina}
+          mostrando={activosPaginados.length}
+          etiqueta="activos"
+          onPageChange={setPagina}
         />
       </div>
 

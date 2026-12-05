@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import { useAuth } from '../context/AuthContext';
 import { filtrarResponsablesPorSede } from '../utils/sedeFiltro';
 
@@ -191,7 +192,7 @@ export default function Ingresos() {
   const [paginaActual, setPaginaActual] = useState(1);
   const [busqueda, setBusqueda] = useState('');
   const [filtroFecha, setFiltroFecha] = useState('');
-  const ingresosPorPagina = 15;
+  const ingresosPorPagina = 9;
 
   const [oficinaSearch, setOficinaSearch] = useState('');
   const [showOficinasDropdown, setShowOficinasDropdown] = useState(false);
@@ -575,17 +576,14 @@ export default function Ingresos() {
         </table>
       </div>
 
-      <div className="pagination">
-        <span>Página {paginaSegura} de {totalPaginas || 1} — {totalIngresos} registros</span>
-        <div className="pagination-controls">
-          <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.max(1, p - 1))} disabled={paginaSegura === 1}>
-            &laquo; Anterior
-          </button>
-          <button className="pagination-btn" onClick={() => setPaginaActual(p => Math.min(totalPaginas || 1, p + 1))} disabled={paginaSegura >= (totalPaginas || 1)}>
-            Siguiente &raquo;
-          </button>
-        </div>
-      </div>
+      <PaginationBar
+        paginaActual={paginaSegura}
+        totalPaginas={totalPaginas}
+        totalRegistros={totalIngresos}
+        mostrando={ingresos.length}
+        etiqueta="ingresos"
+        onPageChange={setPaginaActual}
+      />
 
       {showModal && (
         <div className="modal-overlay">

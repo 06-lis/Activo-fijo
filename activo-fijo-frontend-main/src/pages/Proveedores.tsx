@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
@@ -74,7 +75,7 @@ const VACIO_CONT = { nombre: '', tipoDocid: 'C', doctoIdn: '', doctoIdl: '', tel
 export default function Proveedores() {
   const [busqueda, setBusqueda] = useState('');
   const [pagina, setPagina] = useState(1);
-  const porPagina = 20;
+  const porPagina = 9;
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_proveedor');
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_proveedor');
@@ -415,86 +416,17 @@ export default function Proveedores() {
         </table>
       </div>
       {/* Paginacion de proveedores */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px',
-        padding: '14px',
-        background: '#f8fafc',
-        borderTop: '1px solid #cbd5e1'
-      }}>
-        <span style={{ color: '#1a3c6e', fontWeight: 600 }}>
-          Página {paginaActual} de {totalPaginas}
-        </span>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === 1}
-            onClick={() => {
-              setPagina(paginaActual - 1);
-              setExpandedProvId(null);
-            }}
-          >
-            Anterior
-          </button>
-
-          <span style={{
-            background: '#1a3c6e',
-            color: '#ffffff',
-            padding: '8px 14px',
-            borderRadius: '5px'
-          }}>
-            {paginaActual}
-          </span>
-
-          <button
-            className="btn btn-secondary"
-            disabled={paginaActual === totalPaginas}
-            onClick={() => {
-              setPagina(paginaActual + 1);
-              setExpandedProvId(null);
-            }}
-          >
-            Siguiente
-          </button>
-        </div>
-
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <span>Ir a:</span>
-          <select
-            value={paginaActual}
-            onChange={e => {
-              setPagina(Number(e.target.value));
-              setExpandedProvId(null);
-            }}
-            style={{
-              padding: '8px 12px',
-              border: '1px solid #cbd5e1',
-              borderRadius: '4px'
-            }}
-          >
-            {Array.from(
-              { length: totalPaginas },
-              (_, i) => i + 1
-            ).map(n => (
-              <option key={n} value={n}>
-                Página {n}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <PaginationBar
+        paginaActual={paginaActual}
+        totalPaginas={totalPaginas}
+        totalRegistros={filtrados.length}
+        mostrando={proveedoresPagina.length}
+        etiqueta="proveedores"
+        onPageChange={p => {
+          setPagina(p);
+          setExpandedProvId(null);
+        }}
+      />
       {/* ==================== MODAL: PROVEEDOR ==================== */}
       {showProvModal && (
         <div className="modal-overlay">

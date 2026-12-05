@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { VALIDAR_SOLVENCIA, GET_ASIGNACIONES_PAGINADAS } from '../graphql/queries';
@@ -67,6 +68,8 @@ export default function Devoluciones() {
   const [fechaDevolucion, setFechaDevolucion] = useState(new Date().toISOString().split('T')[0]);
   const [observaciones, setObservaciones] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const [paginaHistorial, setPaginaHistorial] = useState(1);
+  const ITEMS_HISTORIAL = 8;
 
   const { data: baseData, loading: loadingBase, refetch: refetchBase } = useQuery(GET_DATOS_DEVOLUCION, {
     fetchPolicy: 'cache-and-network',
@@ -89,6 +92,12 @@ export default function Devoluciones() {
   const responsables = baseData?.todosResponsables || [];
   const asignacionesActivas = asigData?.todasAsignacionesPaginadas?.results || [];
   const historialDevoluciones = baseData?.todasDevoluciones || [];
+  const totalPaginasHistorial = Math.max(1, Math.ceil(historialDevoluciones.length / ITEMS_HISTORIAL));
+  const paginaHistorialSegura = Math.min(paginaHistorial, totalPaginasHistorial);
+  const historialPaginado = historialDevoluciones.slice(
+    (paginaHistorialSegura - 1) * ITEMS_HISTORIAL,
+    paginaHistorialSegura * ITEMS_HISTORIAL
+  );
 
   // Filtrado predictivo de empleados
   const empleadosFiltrados = useMemo(() => {
@@ -554,6 +563,7 @@ export default function Devoluciones() {
             Aún no se han registrado devoluciones de activos en el sistema.
           </div>
         ) : (
+          <>
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
@@ -567,7 +577,7 @@ export default function Devoluciones() {
                 </tr>
               </thead>
               <tbody>
-                {historialDevoluciones.map((dev: any) => (
+                {historialPaginado.map((dev: any) => (
                   <tr key={dev.nroDevolucion} style={{ borderBottom: '1px solid #e2e8f0' }}>
                     <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
                       DEV-{dev.nroDevolucion}
@@ -595,6 +605,15 @@ export default function Devoluciones() {
               </tbody>
             </table>
           </div>
+          <PaginationBar
+            paginaActual={paginaHistorialSegura}
+            totalPaginas={totalPaginasHistorial}
+            totalRegistros={historialDevoluciones.length}
+            mostrando={historialPaginado.length}
+            etiqueta="devoluciones"
+            onPageChange={setPaginaHistorial}
+          />
+          </>
         )}
       </div>
     </PageLayout>

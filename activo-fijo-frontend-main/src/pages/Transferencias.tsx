@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
@@ -330,7 +331,7 @@ export default function Transferencias() {
   const [paginaTransferencias, setPaginaTransferencias] = useState(1);
   const [busquedaTransferencias, setBusquedaTransferencias] = useState('');
   const [campoBusqueda, setCampoBusqueda] = useState('nro');
-  const registrosPorPagina = 20;
+  const registrosPorPagina = 6;
   const [transfCreada, setTransfCreada] = useState<number | null>(null);
   const [form, setForm] = useState({
     codOfiDest: '',
@@ -1009,6 +1010,16 @@ toolbar={
           </tbody>
         </table>
       </div>
+      {!loading && (
+        <PaginationBar
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          totalRegistros={totalTransferencias}
+          mostrando={transferenciasVisibles.length}
+          etiqueta="transferencias"
+          onPageChange={setPaginaTransferencias}
+        />
+      )}
 
       {showModal && (
         <div className="modal-overlay" onClick={handleCerrarModal}>

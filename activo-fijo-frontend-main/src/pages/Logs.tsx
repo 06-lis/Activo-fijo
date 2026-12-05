@@ -1,4 +1,5 @@
 import PageLayout from '../components/ui/PageLayout';
+import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +12,7 @@ import {
   GET_LOGS_BAJA_ACT_PAGINADOS
 } from '../graphql/queries';
 
-const ITEMS_POR_PAGINA = 15;
+const ITEMS_POR_PAGINA = 9;
 
 export default function Logs() {
   const { user } = useAuth();
@@ -375,28 +376,15 @@ export default function Logs() {
       )}
 
       {/* PAGINATION PANEL */}
-      {!loading && totalPaginas > 1 && (
-        <div className="flex items-center justify-between mt-6 bg-white border border-slate-200 rounded-xl px-5 py-4 shadow-sm">
-          <span className="text-slate-500 text-sm">
-            Página {paginaActualSegura} de {totalPaginas} (Mostrando {paginatedList.length} de {totalCount} registros)
-          </span>
-          <div className="flex gap-2">
-            <button 
-              onClick={() => setPaginaActual(p => Math.max(1, p - 1))} 
-              disabled={paginaActualSegura === 1} 
-              className="px-4 py-2 bg-slate-100 border border-slate-300 rounded-lg text-slate-700 text-sm font-semibold hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              Anterior
-            </button>
-            <button 
-              onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))} 
-              disabled={paginaActualSegura === totalPaginas} 
-              className="px-4 py-2 bg-slate-100 border border-slate-300 rounded-lg text-slate-700 text-sm font-semibold hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              Siguiente
-            </button>
-          </div>
-        </div>
+      {!loading && (
+        <PaginationBar
+          paginaActual={paginaActualSegura}
+          totalPaginas={totalPaginas}
+          totalRegistros={totalCount}
+          mostrando={paginatedList.length}
+          etiqueta="registros"
+          onPageChange={setPaginaActual}
+        />
       )}
     </PageLayout>
   );

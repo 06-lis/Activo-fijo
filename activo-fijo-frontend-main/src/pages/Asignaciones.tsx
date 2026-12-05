@@ -1,5 +1,6 @@
 import PageLayout from '../components/ui/PageLayout';
-import React, { useState, useMemo, useCallback } from 'react';
+import PaginationBar from '../components/ui/PaginationBar';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import { GET_ASIGNACIONES_PAGINADAS } from '../graphql/queries';
@@ -181,7 +182,7 @@ function getOfficeFullCode(ofic: any): string {
   return String(ofic.codDpto || '').trim();
 }
 
-const ITEMS_POR_PAGINA = 50;
+const ITEMS_POR_PAGINA = 5;
 
 export default function Asignaciones() {
   const { user } = useAuth();
@@ -207,11 +208,9 @@ export default function Asignaciones() {
   const [showActivosDropdown, setShowActivosDropdown] = useState(false);
 
   // Filter state for Office on the Main Table
-  const [oficinaFilterSearch, setOficinaFilterSearch] = useState('');
   const [filtroBusqueda, setFiltroBusqueda] = useState('todos');
   const [busquedaGeneral, setBusquedaGeneral] = useState('');
-  const [showOficinaFilterDropdown, setShowOficinaFilterDropdown] = useState(false);
-  const [oficinaFilterObj, setOficinaFilterObj] = useState<any>(null);
+  const [soloVigentes, setSoloVigentes] = useState(false);
 
   // Selected assets state for massive assignment
   const [activosSeleccionados, setActivosSeleccionados] = useState<any[]>([]);
@@ -244,7 +243,8 @@ export default function Asignaciones() {
       limit: ITEMS_POR_PAGINA,
       offset: (paginaActual - 1) * ITEMS_POR_PAGINA,
       search: busquedaGeneral.trim(),
-      filtro: filtroBusqueda
+      filtro: filtroBusqueda,
+      estado: soloVigentes ? 'A' : undefined
     }
   });
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATS);
@@ -306,51 +306,6 @@ const {
   }, [asignacionesPaginadas, cats?.todosResponsables]);
 
   // ==================== AUTOCOMPLETE HANDLERS ====================
-  // 1. Office Filter Autocomplete
-  const handleSelectOficinaFilter = (o: any) => {
-    const unified = getOfficeUnifiedCode(o);
-    setOficinaFilterObj(o);
-    setOficinaFilterSearch(`[${unified}] ${o.desDpto}`);
-    setShowOficinaFilterDropdown(false);
-    setPaginaActual(1);
-  };
-
-  const clearOficinaFilter = () => {
-    setOficinaFilterObj(null);
-    setOficinaFilterSearch('');
-    setShowOficinaFilterDropdown(false);
-    setPaginaActual(1);
-  };
-
-  const filteredOficinasFilter = useMemo(() => {
-    const query = oficinaFilterSearch.trim().toLowerCase();
-    if (!query) return [];
-    const queryNoHyphen = query.replace(/-/g, '');
-
-    const all = cats?.todasOficinas || [];
-
-    const matches = all.filter((o: any) => {
-      const fullCode = getOfficeFullCode(o).toLowerCase();
-      const unifiedCode = fullCode.replace(/-/g, '');
-      const text = (o.desDpto || '').toLowerCase();
-      return (
-        fullCode.includes(query) ||
-        unifiedCode.includes(queryNoHyphen) ||
-        text.includes(query)
-      );
-    });
-
-    return matches.sort((a: any, b: any) => {
-      const codeA = getOfficeFullCode(a).toLowerCase();
-      const codeB = getOfficeFullCode(b).toLowerCase();
-      const aStarts = codeA.startsWith(query) || codeA.replace(/-/g, '').startsWith(queryNoHyphen);
-      const bStarts = codeB.startsWith(query) || codeB.replace(/-/g, '').startsWith(queryNoHyphen);
-      if (aStarts && !bStarts) return -1;
-      if (!aStarts && bStarts) return 1;
-      return codeA.localeCompare(codeB);
-    });
-  }, [cats?.todasOficinas, oficinaFilterSearch]);
-
   // 2. Modal Office Autocomplete
   const handleSelectOficinaModal = (o: any) => {
     const unified = getOfficeUnifiedCode(o);
@@ -697,6 +652,24 @@ const handleEditarTipoAsig = async () => {
       </select>
       <input autoComplete="off" type="text" placeholder={filtroBusqueda === 'fecha' ? 'DD/MM/AAAA' : filtroBusqueda === 'estado' ? 'Activo, Devuelto, Anulado...' : 'Buscar asignaciones...'} value={busquedaGeneral} onChange={e => { setBusquedaGeneral(e.target.value); setPaginaActual(1); }} style={{ flex: 1, minWidth: 0, height: '40px', padding: '0 12px', fontSize: '14px', border: '1px solid #94a9bf', borderRadius: '4px', boxSizing: 'border-box' }} />
       {busquedaGeneral && (<button type="button" className="btn btn-secondary" title="Limpiar búsqueda" onClick={() => { setBusquedaGeneral(''); setPaginaActual(1); }} style={{ height: '40px' }}>✕</button>)}
+      <button
+        type="button"
+        onClick={() => { setSoloVigentes(v => !v); setPaginaActual(1); }}
+        style={{
+          height: '40px',
+          padding: '0 14px',
+          borderRadius: '4px',
+          border: soloVigentes ? '1px solid #15803d' : '1px solid #94a9bf',
+          background: soloVigentes ? '#dcfce7' : '#ffffff',
+          color: soloVigentes ? '#15803d' : '#1a3c6e',
+          fontSize: '13px',
+          fontWeight: 700,
+          cursor: 'pointer',
+          whiteSpace: 'nowrap'
+        }}
+      >
+        {soloVigentes ? '✓ Solo Vigentes' : 'Ver Solo Vigentes'}
+      </button>
     </div>
 
     {puedeCrear && (
@@ -857,7 +830,7 @@ const handleEditarTipoAsig = async () => {
                             <td className="px-4 py-3 text-slate-300 text-sm">{a.tipoAsig?.des || '-'}</td>
                             <td className="px-4 py-3 text-slate-300 text-sm">{a.fechaAsig || '-'}</td>
                             <td className="px-4 py-3 text-slate-300 text-xs">
-                              <div className="flex flex-col gap-1 max-w-md">
+                              <div className="flex flex-col gap-1.5 max-w-md">
                                 {(() => {
                                   const activosVigentes = (a.inDetAsigSet || []).filter((d: any) => d.nroActivo?.aB !== 'B');
                                   const agrupados = agruparActivosPorRango(
@@ -868,13 +841,39 @@ const handleEditarTipoAsig = async () => {
                                       cantidad: d.cantidad || 1,
                                     }))
                                   );
-                                  return agrupados.length > 0 ? agrupados.map((g) => (
-                                    <div key={g.key} className="bg-slate-700/50 px-2 py-0.5 rounded border border-slate-600/30 font-mono">
-                                      <span className="text-blue-300">[{g.codigoLabel}]</span>{' '}
-                                      <span className="inline-block max-w-[200px] truncate align-bottom" title={g.descripcion}>{g.descripcion}</span>
-                                      {g.cantidad > 1 && <span className="ml-1 text-emerald-300 font-bold">({g.cantidad} unid.)</span>}
+                                  if (agrupados.length === 0) return '-';
+                                  const porDescripcion = new Map<string, { descripcion: string; total: number; rangos: string[] }>();
+                                  agrupados.forEach((g) => {
+                                    const key = (g.descripcion || '').trim().toLowerCase();
+                                    const existing = porDescripcion.get(key);
+                                    if (existing) {
+                                      existing.total += g.cantidad;
+                                      existing.rangos.push(g.codigoLabel);
+                                    } else {
+                                      porDescripcion.set(key, {
+                                        descripcion: g.descripcion || '',
+                                        total: g.cantidad,
+                                        rangos: [g.codigoLabel],
+                                      });
+                                    }
+                                  });
+                                  return Array.from(porDescripcion.entries()).map(([key, item]) => (
+                                    <div key={key} className="bg-slate-700/50 px-2.5 py-1.5 rounded border border-slate-600/30">
+                                      <div className="flex items-center flex-wrap gap-1.5">
+                                        <span className="font-semibold text-slate-100" title={item.descripcion}>
+                                          {item.descripcion}
+                                        </span>
+                                        {item.total > 1 && (
+                                          <span className="text-emerald-300 font-bold whitespace-nowrap">
+                                            ({item.total} unid.)
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="text-blue-300 font-mono text-[11px] mt-0.5 break-words">
+                                        {item.rangos.join(', ')}
+                                      </div>
                                     </div>
-                                  )) : '-';
+                                  ));
                                 })()}
                               </div>
                             </td>
@@ -966,29 +965,14 @@ const handleEditarTipoAsig = async () => {
       </div>
 
       {/* Paginación */}
-      {totalPaginas > 1 && (
-        <div className="flex items-center justify-between mt-6 bg-slate-800/80 border border-slate-700/60 rounded-2xl px-5 py-4">
-          <span className="text-slate-400 text-sm">
-            Página {paginaActualSegura} de {totalPaginas}
-          </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPaginaActual(p => Math.max(1, p - 1))}
-              disabled={paginaActualSegura === 1}
-              className="px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-slate-300 text-sm hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              Anterior
-            </button>
-            <button
-              onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))}
-              disabled={paginaActualSegura === totalPaginas}
-              className="px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-slate-300 text-sm hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              Siguiente
-            </button>
-          </div>
-        </div>
-      )}
+      <PaginationBar
+        paginaActual={paginaActualSegura}
+        totalPaginas={totalPaginas}
+        totalRegistros={totalCount}
+        mostrando={asignacionesPaginadas.length}
+        etiqueta="asignaciones"
+        onPageChange={setPaginaActual}
+      />
 
       {/* Modal - Nueva Asignación */}
       {showModal && (

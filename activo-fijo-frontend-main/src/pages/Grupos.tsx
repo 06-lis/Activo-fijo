@@ -1,4 +1,4 @@
-import Pagination from '../components/ui/Pagination';
+import PaginationBar from '../components/ui/PaginationBar';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
@@ -176,7 +176,7 @@ export default function Grupos() {
   const [busquedaGrupo, setBusquedaGrupo] = useState('');
   const [pagina, setPagina] = useState(1);
   const [filtroNivel, setFiltroNivel] = useState(0);
-  const [porPagina, setPorPagina] = useState(30);
+  const porPagina = 9;
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState({
@@ -400,12 +400,13 @@ export default function Grupos() {
           </tbody>
         </table>
       </div>
-      <Pagination
-        pagina={paginaActual}
+      <PaginationBar
+        paginaActual={paginaActual}
+        totalPaginas={totalPaginas}
         totalRegistros={gruposFiltrados.length}
-        porPagina={porPagina}
-        onPaginaChange={setPagina}
-        onPorPaginaChange={setPorPagina}
+        mostrando={tree.length}
+        etiqueta="grupos"
+        onPageChange={setPagina}
       />
 
       {showModal && (

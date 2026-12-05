@@ -1,4 +1,4 @@
-import Pagination from '../components/ui/Pagination';
+import PaginationBar from '../components/ui/PaginationBar';
 import { createPortal } from 'react-dom';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -154,7 +154,7 @@ export default function Vehiculos() {
 
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
-  const [ITEMS_POR_PAGINA, setItemsPorPagina] = useState(30);
+  const ITEMS_POR_PAGINA = 9;
 
   const getSoatBadge = (soatDateStr: string) => {
     if (!soatDateStr) return <span style={{ padding: '3px 6px', borderRadius: '12px', background: '#e2e8f0', color: '#475569', fontSize: '0.7rem', fontWeight: 'bold' }}>S/D</span>;
@@ -791,12 +791,13 @@ export default function Vehiculos() {
             </table>
           </div>
         )}
-        <Pagination
-          pagina={paginaActualSegura}
+        <PaginationBar
+          paginaActual={paginaActualSegura}
+          totalPaginas={totalPaginas}
           totalRegistros={totalCount}
-          porPagina={ITEMS_POR_PAGINA}
-          onPaginaChange={setPaginaActual}
-          onPorPaginaChange={setItemsPorPagina}
+          mostrando={filteredVehiculos.length}
+          etiqueta="vehículos"
+          onPageChange={setPaginaActual}
         />
       </div>
 
