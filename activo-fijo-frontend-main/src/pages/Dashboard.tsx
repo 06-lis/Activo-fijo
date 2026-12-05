@@ -403,7 +403,7 @@ export default function Dashboard() {
         title="Panel de Control (Dashboard)"
         subtitle="Resumen ejecutivo y estadísticas clave del sistema"
         actions={[
-          { label: 'Imprimir Corte / Resumen (PDF)', icon: '↓', variant: 'primary', onClick: handlePrint, show: hasAnyReport },
+          { label: 'Imprimir (PDF)', icon: '↓', variant: 'primary', onClick: handlePrint, show: hasAnyReport && tab === 'reportes' },
         ]}
       >
         {!hasAnyReport ? (
