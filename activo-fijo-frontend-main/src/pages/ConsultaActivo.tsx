@@ -15,6 +15,11 @@ const GET_ACTIVO_CONSULTA = gql`
       fecAdqui
       monto
       estadoRegistro
+      nroIngreso {
+        nroIngreso
+        tipoIngreso
+        glosa
+      }
       codGrupo {
         codGrupo
         desGrupo
@@ -692,6 +697,17 @@ export default function ConsultaActivo() {
               <span style={{ color: '#64748b', fontWeight: 600 }}>Condición Física:</span>
               <span style={{ color: '#0f172a', fontWeight: 700 }}>
                 {activo.codCond?.desCond || 'No especificada'}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '8px', borderBottom: '1px solid #f1f5f9' }}>
+              <span style={{ color: '#64748b', fontWeight: 600 }}>Modalidad de Ingreso:</span>
+              <span style={{ color: '#0f172a', fontWeight: 700 }}>
+                {(() => {
+                  const labels: Record<number, string> = { 1: 'Compra', 2: 'Donación', 3: 'Reposición', 4: 'Regularización' };
+                  const tipo = activo.nroIngreso?.tipoIngreso;
+                  return tipo ? (labels[tipo] || `Tipo ${tipo}`) : 'No especificada';
+                })()}
               </span>
             </div>
 

@@ -17,6 +17,13 @@ const money = (value: any): string => {
   return `Bs. ${n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
+const tipoIngresoLabel: Record<number, string> = {
+  1: 'Compra',
+  2: 'Donación',
+  3: 'Reposición',
+  4: 'Regularización',
+};
+
 const dateFmt = (value?: string | null): string => {
   if (!value) return '-';
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -404,7 +411,7 @@ function FichaTecnicaSheet({ ficha }: { ficha: any }) {
               <td className="ft-label">Ingreso</td>
               <td>
                 {a.nroIngreso?.nroIngreso
-                  ? `N° ${a.nroIngreso.nroIngreso}${a.nroIngreso.glosa ? ` — ${a.nroIngreso.glosa}` : ''}`
+                  ? `N° ${a.nroIngreso.nroIngreso}${a.nroIngreso?.tipoIngreso ? ` (${tipoIngresoLabel[a.nroIngreso.tipoIngreso] || `Tipo ${a.nroIngreso.tipoIngreso}`})` : ''}${a.nroIngreso.glosa ? ` — ${a.nroIngreso.glosa}` : ''}`
                   : '-'}
               </td>
             </tr>

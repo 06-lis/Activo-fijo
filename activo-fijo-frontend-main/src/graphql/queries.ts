@@ -497,6 +497,7 @@ export const GET_FICHA_TECNICA_ACTIVO = gql`
       }
       nroIngreso {
         nroIngreso
+        tipoIngreso
         glosa
         gestion
         fechaRecep
@@ -666,10 +667,12 @@ export const GET_ASIGNACIONES_PAGINADAS = gql`  query GetAsignacionesPaginadas($
           codPadre {
             codOfic
             codDpto
+            desDpto
             nivel
             codPadre {
               codOfic
               codDpto
+              desDpto
               nivel
             }
           }

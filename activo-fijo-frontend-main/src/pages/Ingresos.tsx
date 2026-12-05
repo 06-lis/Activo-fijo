@@ -37,6 +37,11 @@ const GET_INGRESOS = gql`
       nroFactura
       fechaFactura
       nroEgreso
+      codEmpRecep
+      codEmpDest
+      voBoNombre
+      voBoCargo
+      voBoFecha
       codProv { codProv nombre }
       codOficDest {
         codOfic
@@ -46,10 +51,12 @@ const GET_INGRESOS = gql`
         codPadre {
           codOfic
           codDpto
+          desDpto
           nivel
           codPadre {
             codOfic
             codDpto
+            desDpto
             nivel
           }
         }
@@ -71,10 +78,12 @@ const GET_CATALOGOS = gql`
       codPadre {
         codOfic
         codDpto
+        desDpto
         nivel
         codPadre {
           codOfic
           codDpto
+          desDpto
           nivel
         }
       }
@@ -99,6 +108,7 @@ const GET_CATALOGOS = gql`
       nombre
       apellido
       cargo
+      codOfic { codOfic }
     }
   }
 `;
@@ -125,7 +135,22 @@ const CREAR_INGRESO = gql`
       voBoNombre: $voBoNombre, voBoCargo: $voBoCargo,
       voBoFecha: $voBoFecha, voBoAprobadoPor: $voBoAprobadoPor
     ) {
-      ingreso { nroIngreso glosa estado fotoBien fotoPlaca voBoNombre voBoCargo voBoFecha voBoAprobadoPor }
+      ingreso {
+        nroIngreso gestion tipoIngreso actaRecep glosa estado
+        fechaRecep nroFactura fechaFactura nroEgreso
+        codEmpRecep codEmpDest
+        fotoBien fotoPlaca voBoNombre voBoCargo voBoFecha voBoAprobadoPor
+        codProv { codProv nombre }
+        codOficDest {
+          codOfic codDpto desDpto nivel
+          codPadre {
+            codOfic codDpto desDpto nivel
+            codPadre {
+              codOfic codDpto desDpto nivel
+            }
+          }
+        }
+      }
     }
   }
 `;
@@ -133,7 +158,22 @@ const CREAR_INGRESO = gql`
 const estadoLabel: Record<string, string> = { 'E': 'Elaborado', 'A': 'Aprobado', 'C': 'Cerrado' };
 const estadoClass: Record<string, string> = { 'E': 'badge-warning', 'A': 'badge-success', 'C': 'badge-info' };
 
+const TIPOS_INGRESO = [
+  { value: '1', label: 'Compra' },
+  { value: '2', label: 'Donación' },
+  { value: '3', label: 'Reposición' },
+  { value: '4', label: 'Regularización' },
+];
+
+const tipoIngresoLabel: Record<number, string> = {
+  1: 'Compra',
+  2: 'Donación',
+  3: 'Reposición',
+  4: 'Regularización',
+};
+
 const FORM_VACIO = {
+  tipoIngreso: '1',
   gestion: '', actaRecep: '', glosa: '', codProv: '', codOficDest: '',
   codEmpRecep: '', codEmpDest: '', nroFactura: '', fechaFactura: '',
   fechaRecep: '', nroEgreso: '', estado: 'A',
@@ -146,14 +186,11 @@ export default function Ingresos() {
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_ingreso');
 
   const [showModal, setShowModal] = useState(false);
+  const [ingresoVista, setIngresoVista] = useState<any>(null);
   const [form, setForm] = useState<any>(FORM_VACIO);
   const [paginaActual, setPaginaActual] = useState(1);
   const [busqueda, setBusqueda] = useState('');
-  const [filtroGestion, setFiltroGestion] = useState('');
-  const [filtroMes, setFiltroMes] = useState('');
   const [filtroFecha, setFiltroFecha] = useState('');
-  const [filtroTipo, setFiltroTipo] = useState('');
-  const [filtroEstado, setFiltroEstado] = useState('');
   const ingresosPorPagina = 15;
 
   const [oficinaSearch, setOficinaSearch] = useState('');
@@ -170,11 +207,11 @@ export default function Ingresos() {
       limit: ingresosPorPagina,
       offset: (paginaActual - 1) * ingresosPorPagina,
       search: busqueda.trim() || null,
-      anio: filtroGestion ? parseInt(filtroGestion, 10) : null,
-      mes: filtroMes ? parseInt(filtroMes, 10) : null,
+      anio: null,
+      mes: null,
       fecha: filtroFecha || null,
-      tipoIngreso: filtroTipo ? parseInt(filtroTipo, 10) : null,
-      estado: filtroEstado || null,
+      tipoIngreso: null,
+      estado: null,
     },
   });
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS);
@@ -190,8 +227,16 @@ export default function Ingresos() {
   };
 
   const handleSubmit = async () => {
-    if (!form.codProv || !form.codOficDest || !form.codEmpRecep || !form.codEmpDest) {
-      alert('Por favor selecciona un Proveedor, Oficina Destino y ambos Responsables.');
+    const tipoSel = parseInt(form.tipoIngreso || '1', 10);
+    const esCompra = tipoSel === 1;
+    const esRegularizacion = tipoSel === 4;
+
+    if (esCompra && !form.codProv) {
+      alert('Para un ingreso por Compra debes seleccionar un Proveedor.');
+      return;
+    }
+    if (!form.codOficDest || !form.codEmpRecep || !form.codEmpDest) {
+      alert('Por favor selecciona Oficina Destino y ambos Responsables.');
       return;
     }
     const oficSel = cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(form.codOficDest));
@@ -201,20 +246,21 @@ export default function Ingresos() {
     }
 
     try {
-      await crearIngreso({ variables: {
+      const res = await crearIngreso({ variables: {
+          tipoIngreso: tipoSel,
           gestion: form.gestion ? parseInt(form.gestion) : null,
           actaRecep: form.actaRecep || null,
-          codProv: form.codProv ? parseInt(form.codProv) : null,
+          codProv: !esRegularizacion && form.codProv ? parseInt(form.codProv) : null,
           codOficDest: form.codOficDest ? parseInt(form.codOficDest) : null,
           codEmpRecep: form.codEmpRecep ? parseInt(form.codEmpRecep) : null,
           tipoEmpRecep: form.codEmpRecep ? 2 : null, // 2 = Responsable
           codEmpDest: form.codEmpDest ? parseInt(form.codEmpDest) : null,
           tipoEmpDest: form.codEmpDest ? 2 : null, // 2 = Responsable
           glosa: form.glosa || null,
-          nroFactura: form.nroFactura ? parseInt(form.nroFactura) : null,
-          fechaFactura: form.fechaFactura || null,
+          nroFactura: esCompra && form.nroFactura ? parseInt(form.nroFactura) : null,
+          fechaFactura: esCompra && form.fechaFactura ? form.fechaFactura : null,
           fechaRecep: form.fechaRecep || null,
-          nroEgreso: form.nroEgreso ? parseInt(form.nroEgreso) : null,
+          nroEgreso: esCompra && form.nroEgreso ? parseInt(form.nroEgreso) : null,
           estado: form.estado,
           fotoBien: form.fotoBien || null,
           fotoPlaca: form.fotoPlaca || null,
@@ -224,8 +270,13 @@ export default function Ingresos() {
           voBoAprobadoPor: form.voBoAprobadoPor ? parseInt(form.voBoAprobadoPor) : null,
       }});
       setShowModal(false);
+      setBusqueda('');
+      setFiltroFecha('');
+      setPaginaActual(1);
       await Promise.all([refetch(), refetchCats()]);
-      alert('Ingreso registrado con exito.');
+      if (res.data?.crearIngreso?.ingreso) {
+        setIngresoVista(res.data.crearIngreso.ingreso);
+      }
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
@@ -233,7 +284,7 @@ export default function Ingresos() {
   const handleSelectOficina = (o: any) => {
     const unified = getOfficeUnifiedCode(o);
     setForm({ ...form, codOficDest: o.codOfic });
-    setOficinaSearch(unified);
+    setOficinaSearch(`${unified}${o.desDpto ? ` ${o.desDpto}` : ''}`);
     setShowOficinasDropdown(false);
   };
 
@@ -262,9 +313,11 @@ export default function Ingresos() {
     const matches = all.filter((o: any) => {
       const fullCode = getOfficeFullCode(o).toLowerCase();
       const unifiedCode = fullCode.replace(/-/g, '');
+      const nombre = (o.desDpto || '').toLowerCase();
       return (
         fullCode.includes(query) ||
-        unifiedCode.includes(queryNoHyphen)
+        unifiedCode.includes(queryNoHyphen) ||
+        nombre.includes(query)
       );
     });
 
@@ -279,20 +332,24 @@ export default function Ingresos() {
     });
   }, [cats?.todasOficinas, oficinaSearch]);
 
-  const filteredResponsiblesRecep = cats?.todosResponsables?.filter((r: any) => {
-    return String(r.codEstprog || '').toLowerCase().includes(recepSearch.trim().toLowerCase());
-  }) || [];
-
-  const [mostrarTodosRespDest, setMostrarTodosRespDest] = useState(false);
+  const filteredResponsiblesRecep = (cats?.todosResponsables || []).filter((r: any) => {
+    // Solo personal de Sede General / Activo Fijo central (sin oficina de facultad asignada)
+    if (r.codEmp?.codOfic) return false;
+    const q = recepSearch.trim().toLowerCase();
+    if (!q) return true;
+    const code = String(r.codEstprog || '').toLowerCase();
+    const name = `${r.codEmp?.nombre || ''} ${r.codEmp?.apellido || ''}`.toLowerCase();
+    return code.includes(q) || name.includes(q);
+  });
 
   const oficinaDestObj = cats?.todasOficinas?.find(
     (o: any) => String(o.codOfic) === String(form.codOficDest)
   );
-  const {
-    lista: respDestPorSede,
-    filtradoPorSede: destFiltradoPorSede,
-    sedeNombre: sedeDestNombre,
-  } = filtrarResponsablesPorSede(cats?.todosResponsables || [], oficinaDestObj, mostrarTodosRespDest);
+  const { lista: respDestPorSede } = filtrarResponsablesPorSede(
+    cats?.todosResponsables || [],
+    oficinaDestObj,
+    false
+  );
 
   const filteredResponsiblesDest = respDestPorSede.filter((r: any) => {
     const code = String(r.codEstprog || '').toLowerCase();
@@ -312,52 +369,121 @@ export default function Ingresos() {
 
   if (error) return <div className="error">Error: {error.message}</div>;
 
+  const hayFiltrosActivos = Boolean(busqueda.trim() || filtroFecha);
+
+  const limpiarFiltros = () => {
+    setBusqueda('');
+    setFiltroFecha('');
+    setPaginaActual(1);
+  };
+
   return (
     <PageLayout
       title="Ingresos de Bienes"
-      actions={[
-        ...(puedeCrear ? [{ label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo }] : []),
-        { label: 'Actualizar', icon: '\u21BA', onClick: () => refetch() },
-      ]}
+      toolbar={
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          width: '100%',
+          padding: '6px 4px',
+        }}>
+          <input
+            autoComplete="off"
+            type="text"
+            className="search-input"
+            value={busqueda}
+            onChange={e => actualizarFiltro(() => setBusqueda(e.target.value))}
+            placeholder="Buscar por código, Nro., acta, glosa, proveedor u oficina..."
+            style={{
+              width: '450px',
+              maxWidth: '100%',
+              flex: '0 1 450px',
+              height: '40px',
+              padding: '0 12px',
+              fontSize: '14px',
+              border: '1px solid #94a9bf',
+              borderRadius: '4px',
+              boxSizing: 'border-box',
+            }}
+          />
+          <input
+            type="date"
+            value={filtroFecha}
+            onChange={e => actualizarFiltro(() => setFiltroFecha(e.target.value))}
+            aria-label="Fecha"
+            title="Filtrar por fecha"
+            style={{
+              height: '40px',
+              padding: '0 12px',
+              fontSize: '14px',
+              border: '1px solid #94a9bf',
+              borderRadius: '4px',
+              background: '#ffffff',
+              boxSizing: 'border-box',
+            }}
+          />
+          {hayFiltrosActivos && (
+            <button
+              type="button"
+              onClick={limpiarFiltros}
+              style={{
+                height: '40px',
+                padding: '0 12px',
+                fontSize: '13px',
+                fontWeight: 600,
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                background: '#ffffff',
+                color: '#475569',
+                cursor: 'pointer',
+              }}
+            >
+              × Limpiar
+            </button>
+          )}
+          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+            {puedeCrear && (
+              <button
+                type="button"
+                onClick={abrirNuevo}
+                style={{
+                  height: '40px',
+                  padding: '0 18px',
+                  background: '#1a3c6e',
+                  color: '#ffffff',
+                  border: '1px solid #1a3c6e',
+                  borderRadius: '4px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                + Nuevo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => refetch()}
+              style={{
+                height: '40px',
+                padding: '0 14px',
+                background: '#ffffff',
+                color: '#334155',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              ↺ Actualizar
+            </button>
+          </div>
+        </div>
+      }
     >
-
-      <div className="flex flex-wrap gap-3 mb-4 items-end">
-        <div className="form-group">
-          <label>Buscar por código, Nro., acta, proveedor u oficina</label>
-          <input value={busqueda} onChange={e => actualizarFiltro(() => setBusqueda(e.target.value))} placeholder="Código o texto..." />
-        </div>
-        <div className="form-group">
-          <label>Año</label>
-          <input type="number" value={filtroGestion} onChange={e => actualizarFiltro(() => setFiltroGestion(e.target.value))} placeholder="Gestión" />
-        </div>
-        <div className="form-group">
-          <label>Mes</label>
-          <select value={filtroMes} onChange={e => actualizarFiltro(() => setFiltroMes(e.target.value))}>
-            <option value="">Todos</option>
-            {Array.from({ length: 12 }, (_, index) => (
-              <option key={index + 1} value={index + 1}>{index + 1}</option>
-            ))}
-          </select>
-        </div>
-        <div className="form-group">
-          <label>Fecha (recepción, factura o egreso)</label>
-          <input type="date" value={filtroFecha} onChange={e => actualizarFiltro(() => setFiltroFecha(e.target.value))} />
-        </div>
-        <div className="form-group">
-          <label>Tipo de ingreso (código)</label>
-          <input type="number" value={filtroTipo} onChange={e => actualizarFiltro(() => setFiltroTipo(e.target.value))} placeholder="Tipo" />
-        </div>
-        <div className="form-group">
-          <label>Estado</label>
-          <select value={filtroEstado} onChange={e => actualizarFiltro(() => setFiltroEstado(e.target.value))}>
-            <option value="">Todos</option>
-            <option value="E">Elaborado</option>
-            <option value="A">Aprobado</option>
-            <option value="C">Cerrado</option>
-            <option value="B">Anulado</option>
-          </select>
-        </div>
-      </div>
 
       <div className="table-container">
         <table>
@@ -373,6 +499,7 @@ export default function Ingresos() {
               <th>Fecha Recep.</th>
               <th>Nro. Factura</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -389,19 +516,20 @@ export default function Ingresos() {
                   <td><div className="h-4 bg-slate-700 rounded w-20"></div></td>
                   <td><div className="h-4 bg-slate-700 rounded w-16"></div></td>
                   <td><div className="h-5 bg-slate-700 rounded-full w-16"></div></td>
+                  <td><div className="h-5 bg-slate-700 rounded w-16"></div></td>
                 </tr>
               ))
             ) : (
               <>
                 {ingresos.length === 0 && (
-                  <tr><td colSpan={10} className="empty">No hay ingresos registrados</td></tr>
+                  <tr><td colSpan={11} className="empty">No hay ingresos registrados</td></tr>
                 )}
                 {ingresos.map((i: any) => (
 
                   <tr key={i.nroIngreso} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                     <td><strong>#{i.nroIngreso}</strong></td>
                     <td>{i.gestion || '-'}</td>
-                    <td>{i.tipoIngreso ?? '-'}</td>
+                    <td>{i.tipoIngreso ? (tipoIngresoLabel[i.tipoIngreso] || i.tipoIngreso) : '-'}</td>
                     <td>{i.actaRecep || '-'}</td>
                     <td className="max-w-[200px] truncate" title={i.glosa}>{i.glosa || '-'}</td>
                    <td>{i.codProv?.codProv ?? '-'}</td>
@@ -409,7 +537,7 @@ export default function Ingresos() {
                 
 <td>
   {i.codOficDest
-    ? getOfficeUnifiedCode(i.codOficDest)
+    ? `${getOfficeUnifiedCode(i.codOficDest)}${i.codOficDest.desDpto ? ` ${i.codOficDest.desDpto}` : ''}`
     : '-'}
 </td>
 
@@ -419,6 +547,25 @@ export default function Ingresos() {
                   <span className={`badge ${estadoClass[i.estado] || 'badge-secondary'}`}>
                     {estadoLabel[i.estado] || i.estado || '-'}
                   </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() => setIngresoVista(i)}
+                    style={{
+                      backgroundColor: '#1a3c6e',
+                      color: '#ffffff',
+                      border: '1px solid #1a3c6e',
+                      borderRadius: '4px',
+                      padding: '5px 12px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Ver / Imprimir
+                  </button>
                 </td>
               </tr>
             ))}
@@ -447,20 +594,39 @@ export default function Ingresos() {
 
             <div className="form-grid">
               <>
-                  <div className="form-group">
-                    <label>Gestión (año)</label>
-<select
-  value={form.gestion}
-  onChange={e => setForm({...form, gestion: e.target.value})}
->
-  <option value="">Seleccionar gestión...</option>
-  {cats?.todasGestiones?.map((g: any) => (
-    <option key={g.codGest} value={g.gestIni}>
-      {g.gestIni}
-    </option>
-  ))}
-</select>
-                  </div>
+                <div className="form-group">
+                  <label>Tipo de Ingreso *</label>
+                  <select
+                    value={form.tipoIngreso}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setForm({
+                        ...form,
+                        tipoIngreso: val,
+                        ...(val !== '1' ? { nroFactura: '', fechaFactura: '', nroEgreso: '' } : {}),
+                        ...(val === '4' ? { codProv: '' } : {}),
+                      });
+                    }}
+                  >
+                    {TIPOS_INGRESO.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Gestión (año)</label>
+                  <select
+                    value={form.gestion}
+                    onChange={e => setForm({...form, gestion: e.target.value})}
+                  >
+                    <option value="">Seleccionar gestión...</option>
+                    {cats?.todasGestiones?.map((g: any) => (
+                      <option key={g.codGest} value={g.gestIni}>
+                        {g.gestIni}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="form-group">
                   <label>Acta de Recepción</label>
                   <input autoComplete="off" value={form.actaRecep} onChange={e => setForm({...form, actaRecep: e.target.value})} placeholder="Nro. acta" />
@@ -473,16 +639,20 @@ export default function Ingresos() {
               </div>
 
               <>
-                <div className="section-label">Proveedor y Destino</div>
-                <div className="form-group">
-                  <label>Proveedor</label>
-                  <select value={form.codProv} onChange={e => setForm({...form, codProv: e.target.value})}>
-                    <option value="">Seleccionar...</option>
-                    {cats?.todosProvedores?.map((p: any) => (
-                      <option key={p.codProv} value={p.codProv}>[{p.codProv}] {p.nombre}</option>
-                    ))}
-                  </select>
+                <div className="section-label">
+                  {form.tipoIngreso === '4' ? 'Destino' : form.tipoIngreso === '1' ? 'Proveedor y Destino' : 'Donante / Proveedor y Destino'}
                 </div>
+                {form.tipoIngreso !== '4' && (
+                  <div className="form-group">
+                    <label>{form.tipoIngreso === '1' ? 'Proveedor *' : 'Donante / Proveedor (opcional)'}</label>
+                    <select value={form.codProv} onChange={e => setForm({...form, codProv: e.target.value})}>
+                      <option value="">Seleccionar...</option>
+                      {cats?.todosProvedores?.map((p: any) => (
+                        <option key={p.codProv} value={p.codProv}>[{p.codProv}] {p.nombre}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 
                 <div className="form-group">
                   <label>Oficina Destino (Nivel 3) *</label>
@@ -501,7 +671,7 @@ export default function Ingresos() {
                         }
                       }}
                       onBlur={() => setTimeout(() => setShowOficinasDropdown(false), 200)}
-                      placeholder="Buscar por código (1-01-01)..."
+                      placeholder="Buscar por código (1-01-04) o nombre..."
                     />
                     {showOficinasDropdown && oficinaSearch.trim().length > 0 && (
                       <ul className="autocomplete-dropdown">
@@ -513,7 +683,7 @@ export default function Ingresos() {
                               className="autocomplete-item"
                               onMouseDown={() => handleSelectOficina(o)}
                             >
-                              {unified}
+                              {unified}{o.desDpto ? ` ${o.desDpto}` : ''}
                             </li>
                           );
                         })}
@@ -527,7 +697,7 @@ export default function Ingresos() {
 
                 <div className="section-label">Responsables</div>
                 <div className="form-group">
-                  <label>Unidad/Administración que Recepciona (código) *</label>
+                  <label>Responsable que Recepciona *</label>
                   <div className="autocomplete-container">
                     <input autoComplete="off"
                       type="text"
@@ -539,7 +709,7 @@ export default function Ingresos() {
                       }}
                       onFocus={() => setShowRecepDropdown(true)}
                       onBlur={() => setTimeout(() => setShowRecepDropdown(false), 200)}
-                      placeholder="Código de unidad (ej. 1221)"
+                      placeholder="Buscar por código (ej. 1221)..."
                     />
                     {showRecepDropdown && (
                       <ul className="autocomplete-dropdown">
@@ -549,7 +719,7 @@ export default function Ingresos() {
                             style={{ padding: '0.5rem', cursor: 'pointer', borderBottom: '1px solid #f1f5f9' }}
                             onMouseDown={() => handleSelectRecep(r)}
                           >
-                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}
+                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}{r.codEmp?.cargo ? ` (${r.codEmp.cargo})` : ''}
                           </li>
                         ))}
                         {filteredResponsiblesRecep.length === 0 && (
@@ -561,18 +731,7 @@ export default function Ingresos() {
                 </div>
 
                 <div className="form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <label style={{ margin: 0 }}>Unidad/Administración de Destino (código) *</label>
-                    {(destFiltradoPorSede || mostrarTodosRespDest) && oficinaDestObj && (
-                      <button
-                        type="button"
-                        onClick={() => setMostrarTodosRespDest(v => !v)}
-                        style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
-                      >
-                        {mostrarTodosRespDest ? 'Filtrar por sede' : `${sedeDestNombre} · Ver todos`}
-                      </button>
-                    )}
-                  </div>
+                  <label>Responsable Destino *</label>
                   <div className="autocomplete-container">
                     <input autoComplete="off"
                       type="text"
@@ -584,7 +743,7 @@ export default function Ingresos() {
                       }}
                       onFocus={() => setShowDestDropdown(true)}
                       onBlur={() => setTimeout(() => setShowDestDropdown(false), 200)}
-                      placeholder="Código de unidad (ej. 1221)"
+                      placeholder="Buscar por código o nombre..."
                     />
                     {showDestDropdown && (
                       <ul className="autocomplete-dropdown">
@@ -594,7 +753,7 @@ export default function Ingresos() {
                             style={{ padding: '0.5rem', cursor: 'pointer', borderBottom: '1px solid #f1f5f9' }}
                             onMouseDown={() => handleSelectDest(r)}
                           >
-                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}
+                            {r.codEstprog} — {r.codEmp.nombre} {r.codEmp.apellido}{r.codEmp?.cargo ? ` (${r.codEmp.cargo})` : ''}
                           </li>
                         ))}
                         {filteredResponsiblesDest.length === 0 && (
@@ -610,39 +769,43 @@ export default function Ingresos() {
                   <label>Fecha Recepción</label>
                   <input autoComplete="off" type="date" value={form.fechaRecep} onChange={e => setForm({...form, fechaRecep: e.target.value})} />
                 </div>
-                <div className="form-group">
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="mb-0">Nro. Factura</label>
-                    <span 
-                      className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
-                      title="Opcional. Número de la factura comercial asociada a la adquisición."
-                    >
-                      ?
-                    </span>
-                  </div>
-                  <input autoComplete="off" type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
-                </div>
-                <div className="form-group">
-                  <label>Fecha Factura</label>
-                  <input autoComplete="off" type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
-                </div>
-                <div className="form-group">
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="mb-0">Nro. Egreso</label>
-                    <span 
-                      className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
-                      title="Opcional. Número de comprobante de egreso de caja/banco si aplica."
-                    >
-                      ?
-                    </span>
-                  </div>
-                  <input autoComplete="off" type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
-                </div>
+                {form.tipoIngreso === '1' && (
+                  <>
+                    <div className="form-group">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <label className="mb-0">Nro. Factura</label>
+                        <span 
+                          className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
+                          title="Opcional. Número de la factura comercial asociada a la adquisición."
+                        >
+                          ?
+                        </span>
+                      </div>
+                      <input autoComplete="off" type="number" value={form.nroFactura} onChange={e => setForm({...form, nroFactura: e.target.value})} />
+                    </div>
+                    <div className="form-group">
+                      <label>Fecha Factura</label>
+                      <input autoComplete="off" type="date" value={form.fechaFactura} onChange={e => setForm({...form, fechaFactura: e.target.value})} />
+                    </div>
+                    <div className="form-group">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <label className="mb-0">Nro. Egreso</label>
+                        <span 
+                          className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
+                          title="Opcional. Número de comprobante de egreso de caja/banco si aplica."
+                        >
+                          ?
+                        </span>
+                      </div>
+                      <input autoComplete="off" type="number" value={form.nroEgreso} onChange={e => setForm({...form, nroEgreso: e.target.value})} />
+                    </div>
+                  </>
+                )}
               </>
 
-              <div className="section-label">Visto Bueno de Autoridad Facultativa</div>
+              <div className="section-label">Visto Bueno / Autorización</div>
               <div className="form-group">
-                <label>Autoridad facultativa (seleccionar por código)</label>
+                <label>Autoridad que autoriza (código)</label>
                 <select
                   value={form.voBoAprobadoPor}
                   onChange={e => {
@@ -656,7 +819,9 @@ export default function Ingresos() {
                   }}
                 >
                   <option value="">Seleccionar código...</option>
-                  {cats?.todosEmpleados?.map((empleado: any) => (
+                  {cats?.todosEmpleados
+                    ?.filter((empleado: any) => !empleado.codOfic)
+                    .map((empleado: any) => (
                     <option key={empleado.idEmpleado} value={empleado.idEmpleado}>
                       {empleado.idEmpleado} — {empleado.nombre} {empleado.apellido}
                     </option>
@@ -686,6 +851,354 @@ export default function Ingresos() {
           </div>
         </div>
       )}
+
+      {ingresoVista && (() => {
+        const respRecepObj = cats?.todosResponsables?.find(
+          (r: any) => String(r.codResp) === String(ingresoVista.codEmpRecep)
+        );
+        const respDestObj = cats?.todosResponsables?.find(
+          (r: any) => String(r.codResp) === String(ingresoVista.codEmpDest)
+        );
+        const getRespNombre = (r: any, fallbackId: any) => {
+          if (!r) return fallbackId ? `Responsable #${fallbackId}` : 'No asignado';
+          return `${r.codEmp?.nombre || ''} ${r.codEmp?.apellido || ''}`.trim() || 'No asignado';
+        };
+        const getRespCargo = (r: any) => (r?.codEmp?.cargo ? String(r.codEmp.cargo).trim() : '');
+        const formatRespTabla = (r: any, fallbackId: any) => {
+          const nombre = getRespNombre(r, fallbackId);
+          const cargo = getRespCargo(r);
+          return cargo ? `${nombre} (${cargo})` : nombre;
+        };
+        const formatDateES = (value?: string | null) => {
+          if (!value) return '-';
+          const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (!match) return String(value);
+          return `${match[3]}/${match[2]}/${match[1]}`;
+        };
+
+        const oficDest = ingresoVista.codOficDest;
+        const oficFullFromCats = oficDest?.codOfic
+          ? cats?.todasOficinas?.find((o: any) => String(o.codOfic) === String(oficDest.codOfic))
+          : null;
+        const oficRef = oficFullFromCats || oficDest;
+        const jerarquiaPartes = [
+          oficRef?.codPadre?.codPadre?.desDpto,
+          oficRef?.codPadre?.desDpto,
+          oficRef?.desDpto,
+        ]
+          .filter(Boolean)
+          .map((s: any) => String(s).trim());
+        const oficRuta = jerarquiaPartes.length > 0 ? jerarquiaPartes.join(' / ') : '-';
+
+        const tipoTexto = ingresoVista.tipoIngreso
+          ? (tipoIngresoLabel[ingresoVista.tipoIngreso] || String(ingresoVista.tipoIngreso))
+          : '-';
+
+        return (
+          <div
+            className="modal-overlay"
+            style={{ zIndex: 9999, alignItems: 'flex-start', overflowY: 'auto', padding: '20px 12px', background: 'rgba(15, 23, 42, 0.72)' }}
+            onClick={() => setIngresoVista(null)}
+          >
+            <style>{`
+              @page { size: A4 portrait; margin: 0; }
+              .ing-sheet {
+                width: 100%;
+                max-width: 820px;
+                background: #ffffff;
+                color: #111827;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 11px;
+                line-height: 1.35;
+                padding: 28px 34px;
+                box-sizing: border-box;
+                box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+                border-radius: 0 0 8px 8px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+              .ing-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding-bottom: 10px;
+                border-bottom: 2.5px solid #0d2347;
+              }
+              .ing-uni {
+                font-family: 'Times New Roman', Georgia, serif;
+                font-size: 17px;
+                font-weight: 700;
+                color: #0d2347;
+                letter-spacing: 0.3px;
+              }
+              .ing-dir {
+                font-size: 11px;
+                font-weight: 700;
+                color: #1e3a8a;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                margin-top: 2px;
+              }
+              .ing-sub { font-size: 10px; color: #64748b; margin-top: 1px; }
+              .ing-nro-box {
+                border: 1px solid #94a3b8;
+                border-radius: 4px;
+                padding: 6px 14px;
+                text-align: center;
+                background: #f8fafc;
+                min-width: 110px;
+              }
+              .ing-title-band {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #0d2347;
+                color: #ffffff;
+                padding: 6px 10px;
+                margin: 12px 0 10px;
+                font-size: 11.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.45px;
+              }
+              .ing-sec-title {
+                background: #e8eef7;
+                border-left: 3.5px solid #0d2347;
+                color: #0d2347;
+                padding: 4px 8px;
+                margin: 12px 0 6px;
+                font-size: 10.5px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+              }
+              .ing-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+              .ing-table td {
+                border: 1px solid #cbd5e1;
+                padding: 6px 8px;
+                font-size: 11px;
+                vertical-align: top;
+                word-wrap: break-word;
+              }
+              .ing-lbl {
+                background: #f8fafc;
+                color: #334155;
+                font-weight: 700;
+                width: 22%;
+              }
+              .ing-signatures {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 28px;
+                margin-top: 48px;
+                padding-top: 12px;
+              }
+              .ing-sign { text-align: center; padding-top: 28px; }
+              .ing-sign-line { border-top: 1px solid #334155; margin: 0 6px 4px; }
+              .ing-sign-name { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #0f172a; }
+              .ing-sign-role { font-size: 9.5px; color: #475569; margin-top: 2px; }
+              .ing-footer {
+                display: flex;
+                justify-content: space-between;
+                border-top: 1px solid #cbd5e1;
+                margin-top: 24px;
+                padding-top: 6px;
+                font-size: 9px;
+                color: #64748b;
+                text-transform: uppercase;
+              }
+              @media print {
+                body * { visibility: hidden !important; }
+                #hoja-carta-ingreso, #hoja-carta-ingreso * { visibility: visible !important; }
+                #hoja-carta-ingreso {
+                  position: fixed !important;
+                  left: 0 !important;
+                  top: 0 !important;
+                  width: 100% !important;
+                  max-width: none !important;
+                  margin: 0 !important;
+                  padding: 18px 26px !important;
+                  box-shadow: none !important;
+                  border-radius: 0 !important;
+                }
+              }
+            `}</style>
+            <div style={{ width: '100%', maxWidth: '820px', margin: '0 auto' }} onClick={e => e.stopPropagation()}>
+              <div
+                style={{
+                  backgroundColor: '#f8fafc',
+                  padding: '10px 18px',
+                  borderRadius: '8px 8px 0 0',
+                  borderBottom: '1px solid #cbd5e1',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 800, color: '#0d2347', fontSize: '14px' }}>
+                    COMPROBANTE DE INGRESO N° {ingresoVista.nroIngreso}
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+                    Vista previa institucional • U.A.G.R.M.
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    style={{
+                      backgroundColor: '#0d2347',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '5px',
+                      padding: '7px 14px',
+                      fontWeight: 700,
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Imprimir / Guardar PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIngresoVista(null)}
+                    style={{
+                      backgroundColor: '#e2e8f0',
+                      color: '#334155',
+                      border: 'none',
+                      borderRadius: '5px',
+                      padding: '7px 14px',
+                      fontWeight: 600,
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+
+              <div id="hoja-carta-ingreso" className="ing-sheet">
+                <div className="ing-header">
+                  <div>
+                    <div className="ing-uni">UNIVERSIDAD AUTÓNOMA "GABRIEL RENÉ MORENO"</div>
+                    <div className="ing-dir">DIRECCIÓN ADMINISTRATIVA FINANCIERA • DEPARTAMENTO DE ACTIVO FIJO</div>
+                    <div className="ing-sub">Sistema Integrado de Activo Fijo • Santa Cruz de la Sierra - Bolivia</div>
+                  </div>
+                  <div className="ing-nro-box">
+                    <div style={{ fontSize: '9px', fontWeight: 700, color: '#475569', textTransform: 'uppercase' }}>Comprobante</div>
+                    <div style={{ fontSize: '18px', fontWeight: 900, color: '#0d2347' }}>N° {ingresoVista.nroIngreso}</div>
+                    <div style={{ fontSize: '9.5px', fontWeight: 700, color: '#334155' }}>Gestión {ingresoVista.gestion || '-'}</div>
+                  </div>
+                </div>
+
+                <div className="ing-title-band">
+                  <span>ACTA DE RECEPCIÓN E INGRESO DE BIENES</span>
+                  <span>MODALIDAD: {tipoTexto}</span>
+                </div>
+
+                <div className="ing-sec-title">1. DATOS GENERALES DEL INGRESO</div>
+                <table className="ing-table">
+                  <tbody>
+                    <tr>
+                      <td className="ing-lbl">Tipo de Ingreso</td>
+                      <td style={{ width: '28%', fontWeight: 700 }}>{tipoTexto}</td>
+                      <td className="ing-lbl">Estado</td>
+                      <td style={{ width: '28%', fontWeight: 700 }}>{estadoLabel[ingresoVista.estado] || ingresoVista.estado || '-'}</td>
+                    </tr>
+                    <tr>
+                      <td className="ing-lbl">Acta de Recepción</td>
+                      <td>{ingresoVista.actaRecep || '-'}</td>
+                      <td className="ing-lbl">Fecha de Recepción</td>
+                      <td>{formatDateES(ingresoVista.fechaRecep)}</td>
+                    </tr>
+                    <tr>
+                      <td className="ing-lbl">Glosa / Descripción</td>
+                      <td colSpan={3}>{ingresoVista.glosa || '-'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="ing-sec-title">2. DESTINO Y PROCEDENCIA</div>
+                <table className="ing-table">
+                  <tbody>
+                    <tr>
+                      <td className="ing-lbl">Unidad / Oficina Destino</td>
+                      <td colSpan={3} style={{ fontWeight: 700 }}>{oficRuta}</td>
+                    </tr>
+                    {ingresoVista.codProv && (
+                      <tr>
+                        <td className="ing-lbl">{ingresoVista.tipoIngreso === 1 ? 'Proveedor' : 'Donante / Proveedor'}</td>
+                        <td colSpan={3}>{ingresoVista.codProv.nombre || '-'}</td>
+                      </tr>
+                    )}
+                    {ingresoVista.tipoIngreso === 1 && (
+                      <tr>
+                        <td className="ing-lbl">Nro. de Factura</td>
+                        <td>{ingresoVista.nroFactura || '-'}</td>
+                        <td className="ing-lbl">Fecha Factura / Egreso</td>
+                        <td>
+                          {formatDateES(ingresoVista.fechaFactura)}
+                          {ingresoVista.nroEgreso ? ` (Egreso N° ${ingresoVista.nroEgreso})` : ''}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+
+                <div className="ing-sec-title">3. RESPONSABLES Y AUTORIZACIÓN</div>
+                <table className="ing-table">
+                  <tbody>
+                    <tr>
+                      <td className="ing-lbl">Recepcionado por</td>
+                      <td colSpan={3}>{formatRespTabla(respRecepObj, ingresoVista.codEmpRecep)}</td>
+                    </tr>
+                    <tr>
+                      <td className="ing-lbl">Responsable Destino</td>
+                      <td colSpan={3}>{formatRespTabla(respDestObj, ingresoVista.codEmpDest)}</td>
+                    </tr>
+                    <tr>
+                      <td className="ing-lbl">Visto Bueno / Autoriza</td>
+                      <td>
+                        {ingresoVista.voBoNombre
+                          ? `${ingresoVista.voBoNombre}${ingresoVista.voBoCargo ? ` (${ingresoVista.voBoCargo})` : ''}`
+                          : 'Por asignar'}
+                      </td>
+                      <td className="ing-lbl">Fecha Autorización</td>
+                      <td>{formatDateES(ingresoVista.voBoFecha)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="ing-signatures">
+                  <div className="ing-sign">
+                    <div className="ing-sign-line"></div>
+                    <div className="ing-sign-name">{getRespNombre(respRecepObj, ingresoVista.codEmpRecep)}</div>
+                    <div className="ing-sign-role">Recepcionado por{getRespCargo(respRecepObj) ? ` • ${getRespCargo(respRecepObj)}` : ''}</div>
+                  </div>
+                  <div className="ing-sign">
+                    <div className="ing-sign-line"></div>
+                    <div className="ing-sign-name">{getRespNombre(respDestObj, ingresoVista.codEmpDest)}</div>
+                    <div className="ing-sign-role">Responsable Destino{getRespCargo(respDestObj) ? ` • ${getRespCargo(respDestObj)}` : ''}</div>
+                  </div>
+                  <div className="ing-sign">
+                    <div className="ing-sign-line"></div>
+                    <div className="ing-sign-name">{ingresoVista.voBoNombre || 'AUTORIDAD COMPETENTE'}</div>
+                    <div className="ing-sign-role">V°B° Autorización{ingresoVista.voBoCargo ? ` • ${ingresoVista.voBoCargo}` : ''}</div>
+                  </div>
+                </div>
+
+                <div className="ing-footer">
+                  <span>U.A.G.R.M. • Departamento de Activo Fijo</span>
+                  <span>Comprobante Oficial de Ingreso</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </PageLayout>
   );
 }

@@ -507,7 +507,6 @@ export default function Activos() {
 
   const validarFormulario = () => {
     const missing: string[] = [];
-    if (!form.codGest) missing.push('Gestión');
     if (!form.nroIngreso) missing.push('Ingreso');
     if (!form.codGrupo) missing.push('Grupo');
     if (!form.codActivo) missing.push('Código Activo');
@@ -554,7 +553,7 @@ export default function Activos() {
       try {
         const resultado = await crearActivo({
           variables: {
-            codGest: parseInt(form.codGest),
+            codGest: parseInt(form.codGest || cats?.todasGestiones?.[0]?.codGest || '1'),
             codActivo: codigoCompleto,
             codGrupo: parseInt(form.codGrupo),
             descripcion: form.descripcion,
@@ -716,7 +715,7 @@ export default function Activos() {
     try {
       const resultado = await crearActivo({
         variables: {
-          codGest: parseInt(form.codGest),
+          codGest: parseInt(form.codGest || cats?.todasGestiones?.[0]?.codGest || '1'),
           codActivo: form.codActivo,
           codGrupo: parseInt(form.codGrupo),
           descripcion: form.descripcion,
@@ -1169,74 +1168,68 @@ toolbar={
           </div>
         )}
         <div className="space-y-4">
-          <div className="form-grid">
-            <div className="form-group">
-              <label>Gestión *</label>
-              <select name="codGest" value={form.codGest} onChange={handleChange} disabled={editId !== null} style={modalError && !form.codGest ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}>
-                <option value="">Seleccionar...</option>
-                {cats?.todasGestiones?.map((g: any, idx: number) => (
-                  <option key={`gest-${g.codGest}-${idx}`} value={g.codGest}>{g.gestIni}</option>
-                ))}
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Ingreso *</label>
-              <select
-                name="nroIngreso"
-                style={modalError && !form.nroIngreso ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}
-                value={form.nroIngreso}
-                onChange={e => {
-                  const val = e.target.value;
-                  const selectedIng = cats?.todosIngresos?.find((i: any) => String(i.nroIngreso) === String(val));
-                  setForm((prev: any) => {
-                    const nextCode = val && prev.codGrupo ? autoGenerateCode(val, prev.codGrupo) : '';
-                    return {
-                      ...prev,
-                      nroIngreso: val,
-                      codActivo: nextCode,
-                      codProve: selectedIng?.codProv?.codProv ? String(selectedIng.codProv.codProv) : prev.codProve
-                    };
-                  });
-                }}
-                disabled={editId !== null}
-              >
-                <option value="">Seleccione el Ingreso...</option>
-                {(() => {
-                  const usados = new Set(
-                    (cats?.todosActivos || [])
-                      .map((a: any) => a.nroIngreso?.nroIngreso)
-                      .filter((n: any) => n !== undefined && n !== null)
-                      .map((n: any) => String(n))
-                  );
-                  const lista = [...(cats?.todosIngresos || [])]
-                    .filter((i: any) => {
-                      if (editId !== null) return String(i.nroIngreso) === String(form.nroIngreso);
-                      if (i.estado === 'B') return false;
-                      return !usados.has(String(i.nroIngreso));
-                    })
-                    .sort((a: any, b: any) => Number(a.nroIngreso) - Number(b.nroIngreso));
+          <div className="form-group form-group-full">
+            <label>Ingreso *</label>
+            <select
+              name="nroIngreso"
+              style={modalError && !form.nroIngreso ? { borderColor: '#ef4444', borderWidth: '1.5px' } : undefined}
+              value={form.nroIngreso}
+              onChange={e => {
+                const val = e.target.value;
+                const selectedIng = cats?.todosIngresos?.find((i: any) => String(i.nroIngreso) === String(val));
+                const gestMatch = selectedIng?.gestion
+                  ? cats?.todasGestiones?.find((g: any) => String(g.gestIni) === String(selectedIng.gestion))
+                  : null;
+                const fallbackGest = gestMatch || cats?.todasGestiones?.[0];
+                setForm((prev: any) => {
+                  const nextCode = val && prev.codGrupo ? autoGenerateCode(val, prev.codGrupo) : '';
+                  return {
+                    ...prev,
+                    nroIngreso: val,
+                    codGest: fallbackGest ? String(fallbackGest.codGest) : prev.codGest,
+                    codActivo: nextCode,
+                    codProve: selectedIng?.codProv?.codProv ? String(selectedIng.codProv.codProv) : prev.codProve
+                  };
+                });
+              }}
+              disabled={editId !== null}
+            >
+              <option value="">Seleccione el Ingreso...</option>
+              {(() => {
+                const usados = new Set(
+                  (cats?.todosActivos || [])
+                    .map((a: any) => a.nroIngreso?.nroIngreso)
+                    .filter((n: any) => n !== undefined && n !== null)
+                    .map((n: any) => String(n))
+                );
+                const lista = [...(cats?.todosIngresos || [])]
+                  .filter((i: any) => {
+                    if (editId !== null) return String(i.nroIngreso) === String(form.nroIngreso);
+                    if (i.estado === 'B') return false;
+                    return !usados.has(String(i.nroIngreso));
+                  })
+                  .sort((a: any, b: any) => Number(a.nroIngreso) - Number(b.nroIngreso));
 
-                  if (lista.length === 0 && editId === null) {
-                    return <option value="" disabled>No hay ingresos pendientes por registrar</option>;
-                  }
-                  return lista.map((i: any) => (
-                    <option key={`ing-${i.nroIngreso}`} value={String(i.nroIngreso)}>
-                      #{i.nroIngreso} - {i.glosa || 'Sin glosa'}
-                    </option>
-                  ));
-                })()}
-              </select>
-            </div>
+                if (lista.length === 0 && editId === null) {
+                  return <option value="" disabled>No hay ingresos pendientes por registrar</option>;
+                }
+                return lista.map((i: any) => (
+                  <option key={`ing-${i.nroIngreso}`} value={String(i.nroIngreso)}>
+                    #{i.nroIngreso}{i.gestion ? ` (${i.gestion})` : ''} - {i.glosa || 'Sin glosa'}
+                  </option>
+                ));
+              })()}
+            </select>
           </div>
 
           <div className="form-group form-group-full">
-            <label>Código Activo (Autogenerado automáticamente por el Sistema)</label>
+            <label>Código Activo</label>
             <input autoComplete="off"
               name="codActivo"
               value={form.codActivo || ''}
               readOnly={true}
               disabled={true}
-              placeholder="Codigo autogenerado"
+              placeholder="Autogenerado"
               style={{
                 backgroundColor: '#f1f5f9',
                 color: form.codActivo ? '#1a3c6e' : '#94a3b8',
@@ -1248,15 +1241,6 @@ toolbar={
               }}
               title="Este código es calculado automáticamente por el sistema según normativa UAGRM."
             />
-            {form.codActivo ? (
-              <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700, display: 'block', marginTop: '4px' }}>
-                ✓ Código institucional UAGRM generado con éxito (correlativo único asignado)
-              </span>
-            ) : (
-              <span style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginTop: '4px' }}>
-                * Seleccione el Ingreso y el Grupo en las listas desplegables para generar el código oficial.
-              </span>
-            )}
           </div>
 
           <div className="form-group form-group-full">
@@ -1312,7 +1296,7 @@ toolbar={
                         onClick={() => handleSelectGrupo(g)}
                       >
                         <div style={{ fontWeight: 600 }}>[{unified}] {specificPath}</div>
-                        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>📁 {rootName}</div>
+                        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{rootName}</div>
                       </li>
                     ))}
                     {filteredGrupos.length === 0 && (

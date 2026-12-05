@@ -24,10 +24,12 @@ const GET_CATS = gql`
       codPadre {
         codOfic
         codDpto
+        desDpto
         nivel
         codPadre {
           codOfic
           codDpto
+          desDpto
           nivel
         }
       }
@@ -74,10 +76,12 @@ const GET_ASIGNACIONES_ACTIVAS = gql`
           codPadre {
             codOfic
             codDpto
+            desDpto
             nivel
             codPadre {
               codOfic
               codDpto
+              desDpto
               nivel
             }
           }
@@ -959,7 +963,8 @@ const handleEditarTipoAsig = async () => {
                                     title={documento.title}
                                     onClick={() => {
                                       const activosAsignados = (a.inDetAsigSet || []).filter((d: any) => d.nroActivo?.aB !== 'B');
-                                      if (!(resp || a.empleadoResponsable)?.nombre) {
+                                      const respEmp = resp?.codEmp || resp || a.empleadoResponsable;
+                                      if (!respEmp?.nombre) {
                                         window.alert('No se puede generar el documento: la asignación no tiene un responsable identificado.');
                                         return;
                                       }
@@ -969,7 +974,7 @@ const handleEditarTipoAsig = async () => {
                                       }
                                       setActaPrintData({
                                         asig: a,
-                                        oficinaNombre: office ? `[${unified || office.codOfic}] ${path.join(' > ')}` : 'Sin Oficina',
+                                        oficinaNombre: path.length > 0 ? path.join(' / ') : (office?.desDpto || 'Sin Oficina'),
                                         resp: resp || a.empleadoResponsable,
                                         documentType: documento.type
                                       });
@@ -1969,7 +1974,7 @@ function FormularioOficialUAGRMModal({
                   <td style={{ padding: '3px 0', border: 'none', fontWeight: 800, color: '#000000' }}>CARGO:</td>
                   <td style={{ padding: '3px 0', border: 'none', color: '#000000' }}>{cargo || '-'}</td>
                   <td style={{ padding: '3px 0', border: 'none', fontWeight: 800, color: '#000000' }}>CÓD. RESPONSABLE:</td>
-                  <td style={{ padding: '3px 0', border: 'none', color: '#000000' }}>{asig.codResp ? `#${asig.codResp}` : '-'}</td>
+                  <td style={{ padding: '3px 0', border: 'none', color: '#000000', fontWeight: 600 }}>{resp?.codEstprog || (asig.codResp ? String(asig.codResp) : '-')}</td>
                 </tr>
                 <tr style={{ background: 'transparent', border: 'none' }}>
                   <td style={{ padding: '3px 0', border: 'none', fontWeight: 800, color: '#000000' }}>UNIDAD / UBICACIÓN:</td>
@@ -2000,7 +2005,7 @@ function FormularioOficialUAGRMModal({
                   {esTemporal ? (
                     <>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '55px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>UNIDAD</th>
-                      <th style={{ padding: '7px 8px', textAlign: 'left', color: '#000000', borderRight: '1px solid #cbd5e1' }}>GRUPO / DESCRIPCIÓN</th>
+                      <th style={{ padding: '7px 8px', textAlign: 'left', color: '#000000', borderRight: '1px solid #cbd5e1' }}>DESCRIPCIÓN</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '95px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>MARCA / MODELO</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '80px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>SERIE</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '75px', color: '#000000' }}>ESTADO</th>
@@ -2008,7 +2013,7 @@ function FormularioOficialUAGRMModal({
                   ) : (
                     <>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '55px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>CANT.</th>
-                      <th style={{ padding: '7px 8px', textAlign: 'left', color: '#000000', borderRight: '1px solid #cbd5e1' }}>DESCRIPCIÓN / GRUPO</th>
+                      <th style={{ padding: '7px 8px', textAlign: 'left', color: '#000000', borderRight: '1px solid #cbd5e1' }}>DESCRIPCIÓN</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '100px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>MARCA / MODELO</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '90px', color: '#000000', borderRight: '1px solid #cbd5e1' }}>SERIE</th>
                       <th style={{ padding: '7px 8px', textAlign: 'left', width: '75px', color: '#000000' }}>ESTADO</th>
@@ -2040,7 +2045,6 @@ function FormularioOficialUAGRMModal({
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>{unidad || '-'}</td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
                             <div style={{ fontWeight: 600 }}>{descripcion || '-'}</div>
-                            {grupo && <div style={{ fontSize: '9.5px', color: '#475569' }}>Grupo: {grupo}</div>}
                           </td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>{[marca, modelo].filter(Boolean).join(' / ') || '-'}</td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>{serie || '-'}</td>
@@ -2051,7 +2055,6 @@ function FormularioOficialUAGRMModal({
                           <td style={{ padding: '7px 8px', textAlign: 'center', borderRight: '1px solid #e2e8f0', fontWeight: 700, color: '#000000' }}>{d.cantidad || 1}</td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>
                             <div style={{ fontWeight: 600 }}>{descripcion || '-'}</div>
-                            {grupo && <div style={{ fontSize: '9.5px', color: '#475569' }}>Grupo: {grupo}</div>}
                           </td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>{[marca, modelo].filter(Boolean).join(' / ') || '-'}</td>
                           <td style={{ padding: '7px 8px', borderRight: '1px solid #e2e8f0', color: '#000000' }}>{serie || '-'}</td>
@@ -2084,7 +2087,11 @@ function FormularioOficialUAGRMModal({
             <strong>TOTAL DE ACTIVOS:</strong>
             <span>{activos.length}</span>
             <strong>OBSERVACIONES:</strong>
-            <span>{String(asig.observaciones || asig.obs || '').trim() || 'Sin observaciones registradas.'}</span>
+            {String(asig.observaciones || asig.obs || '').trim() ? (
+              <span>{String(asig.observaciones || asig.obs || '').trim()}</span>
+            ) : (
+              <span style={{ display: 'inline-block', minHeight: '14px', borderBottom: '1px dotted #94a3b8', width: '100%' }}>&nbsp;</span>
+            )}
           </div>
 
           {/* Constancia institucional */}

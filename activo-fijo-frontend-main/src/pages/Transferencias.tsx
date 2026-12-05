@@ -340,7 +340,8 @@ export default function Transferencias() {
   
   // Selection states for new transfer active list
   const [selectedActivos, setSelectedActivos] = useState<any[]>([]);
-  const [cantidadTransf, setCantidadTransf] = useState<string>('1');
+  const [selectedLoteIds, setSelectedLoteIds] = useState<string[]>([]);
+  const [loteSearch, setLoteSearch] = useState('');
 
   // Autocomplete search states - Destino
   const [oficinaDestSearch, setOficinaDestSearch] = useState('');
@@ -443,7 +444,8 @@ const transferenciasVisibles = [...transferenciasFiltradas]
   const handleSelectAssetForForm = (asset: any) => {
     if (asset) {
       setSelectedActivos([asset]);
-      setCantidadTransf('1');
+      setSelectedLoteIds([String(asset.nroActivo)]);
+      setLoteSearch('');
     }
     setActivoNewSearch('');
     setShowActivoNewDropdown(false);
@@ -463,7 +465,8 @@ const transferenciasVisibles = [...transferenciasFiltradas]
 
   const handleRemoveAssetFromForm = (nroActivo: string) => {
     setSelectedActivos(selectedActivos.filter(a => String(a.nroActivo) !== String(nroActivo)));
-    setCantidadTransf('1');
+    setSelectedLoteIds([]);
+    setLoteSearch('');
   };
 
   const formatOfficeShortNivel3 = (o: any) => {
@@ -526,16 +529,14 @@ const transferenciasVisibles = [...transferenciasFiltradas]
     });
   }, [cats?.todasOficinas, oficinaDestSearch]);
 
-  const [mostrarTodosResp, setMostrarTodosResp] = useState(false);
-
   const oficinaDestTransfObj = cats?.todasOficinas?.find(
     (o: any) => String(o.codOfic) === String(form.codOfiDest)
   );
-  const {
-    lista: respTransfPorSede,
-    filtradoPorSede: respTransfFiltradoPorSede,
-    sedeNombre: sedeTransfNombre,
-  } = filtrarResponsablesPorSede(cats?.todosResponsables || [], oficinaDestTransfObj, mostrarTodosResp);
+  const { lista: respTransfPorSede } = filtrarResponsablesPorSede(
+    cats?.todosResponsables || [],
+    oficinaDestTransfObj,
+    false
+  );
 
   const filteredResponsables = respTransfPorSede.filter((r: any) => {
     if (!r.codEmp) return false;
@@ -624,19 +625,14 @@ const transferenciasVisibles = [...transferenciasFiltradas]
       return;
     }
 
-    const qtyParsed = parseInt(String(cantidadTransf), 10);
-    if (loteDisponible.length > 1) {
-      if (isNaN(qtyParsed) || qtyParsed < 1) {
-        alert('Debe ingresar una cantidad válida (mínimo 1).');
-        return;
-      }
-      if (qtyParsed > loteDisponible.length) {
-        alert(`Cantidad no disponible. Solo hay ${loteDisponible.length} unidad(es) disponible(s) en este origen.`);
-        return;
-      }
+    const activosATransferir = loteDisponible.length > 1
+      ? loteDisponible.filter((x: any) => selectedLoteIds.includes(String(x.nroActivo)))
+      : selectedActivos;
+
+    if (activosATransferir.length === 0) {
+      alert('Debe seleccionar al menos un activo de la lista para transferir.');
+      return;
     }
-    const qty = loteDisponible.length > 0 ? Math.max(1, qtyParsed || 1) : 1;
-    const activosATransferir = loteDisponible.length > 0 ? loteDisponible.slice(0, qty) : selectedActivos;
 
     // Resolve source office, origin custodian, and active assignment for each selected asset
     const assetsWithOffice = activosATransferir.map((asset: any) => {
@@ -925,7 +921,7 @@ toolbar={
                     </td>
                   </tr>
                 )}
-                {data?.todasTransferencias?.map((t: any) => (
+                {transferenciasVisibles.map((t: any) => (
                   <tr key={t.codTransf} className="border-b border-slate-700 hover:bg-slate-700/30 transition">
                 <td><strong>#{t.codTransf}</strong></td>
                 <td>{formatOfficeName(t.codOfiRem) || '-'}</td>
@@ -1073,7 +1069,7 @@ toolbar={
                               <li
                                 key={a.nroActivo}
                                 className="autocomplete-item"
-                                onClick={() => handleSelectAssetForForm(a)}
+                                onMouseDown={(e) => { e.preventDefault(); handleSelectAssetForForm(a); }}
                                 style={{ padding: '8px 12px' }}
                               >
                                 <strong style={{ color: '#2563eb' }}>{a.codActivo}</strong> — {a.descripcion}
@@ -1126,49 +1122,139 @@ toolbar={
                                     <span>👤 <strong>A cargo:</strong> {custodioLabel || <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
                                   </div>
                                   {loteDisponible.length > 1 && (() => {
-                                    const qtyParsed = parseInt(cantidadTransf, 10);
-                                    const cantidadExcedida = !isNaN(qtyParsed) && qtyParsed > loteDisponible.length;
-                                    const cantidadInvalida = cantidadTransf !== '' && (isNaN(qtyParsed) || qtyParsed < 1);
+                                    const qLote = loteSearch.trim().toLowerCase();
+                                    const loteFiltrado = qLote
+                                      ? loteDisponible.filter((x: any) => String(x.codActivo || '').toLowerCase().includes(qLote))
+                                      : loteDisponible;
+                                    const visibles = loteFiltrado.slice(0, 5);
+                                    const toggleItem = (id: string) => {
+                                      setSelectedLoteIds(prev =>
+                                        prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+                                      );
+                                    };
+                                    const seleccionadosObj = loteDisponible.filter((x: any) =>
+                                      selectedLoteIds.includes(String(x.nroActivo))
+                                    );
                                     return (
                                     <div style={{
                                       marginTop: '8px',
                                       paddingTop: '8px',
                                       borderTop: '1px dashed #cbd5e1',
-                                      display: 'flex',
-                                      flexWrap: 'wrap',
-                                      alignItems: 'center',
-                                      gap: '10px',
                                       fontSize: '0.75rem'
                                     }}>
-                                      <span style={{ color: '#0f766e', fontWeight: 700 }}>
-                                        Disponibles iguales en este origen: {loteDisponible.length}
-                                      </span>
-                                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', margin: 0, fontWeight: 700, color: '#1e293b' }}>
-                                        Cantidad a transferir:
-                                        <input
-                                          type="number"
-                                          min={1}
-                                          value={cantidadTransf}
-                                          onChange={e => setCantidadTransf(e.target.value)}
-                                          style={{
-                                            width: '75px',
-                                            padding: '3px 6px',
-                                            borderRadius: '4px',
-                                            border: `1.5px solid ${(cantidadExcedida || cantidadInvalida) ? '#dc2626' : '#94a3b8'}`,
-                                            fontWeight: 700,
-                                            color: (cantidadExcedida || cantidadInvalida) ? '#b91c1c' : '#0f172a'
-                                          }}
-                                        />
-                                      </label>
-                                      {cantidadExcedida && (
-                                        <span style={{ color: '#dc2626', fontWeight: 700 }}>
-                                          No disponible esa cantidad (máximo {loteDisponible.length})
+                                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                                        <span style={{ color: '#0f766e', fontWeight: 700 }}>
+                                          Disponibles en este origen: {loteDisponible.length} • Seleccionados: {seleccionadosObj.length}
                                         </span>
+                                        <div style={{ display: 'flex', gap: '6px' }}>
+                                          <button
+                                            type="button"
+                                            onClick={() => setSelectedLoteIds(loteDisponible.map((x: any) => String(x.nroActivo)))}
+                                            style={{ fontSize: '0.7rem', padding: '2px 7px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#f8fafc', color: '#1e3a5f', cursor: 'pointer', fontWeight: 600 }}
+                                          >
+                                            Todos
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setSelectedLoteIds([])}
+                                            style={{ fontSize: '0.7rem', padding: '2px 7px', borderRadius: '4px', border: '1px solid #cbd5e1', background: '#f8fafc', color: '#475569', cursor: 'pointer', fontWeight: 600 }}
+                                          >
+                                            Limpiar
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <input
+                                        type="text"
+                                        value={loteSearch}
+                                        onChange={e => setLoteSearch(e.target.value)}
+                                        placeholder="Buscar código específico (ej. 0003, 0045)..."
+                                        style={{
+                                          width: '100%',
+                                          padding: '5px 8px',
+                                          fontSize: '0.75rem',
+                                          borderRadius: '4px',
+                                          border: '1px solid #94a3b8',
+                                          marginBottom: '6px',
+                                          boxSizing: 'border-box'
+                                        }}
+                                      />
+
+                                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', border: '1px solid #e2e8f0', borderRadius: '5px', padding: '6px', background: '#f8fafc' }}>
+                                        {visibles.map((item: any) => {
+                                          const idStr = String(item.nroActivo);
+                                          const checked = selectedLoteIds.includes(idStr);
+                                          return (
+                                            <label
+                                              key={idStr}
+                                              style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                margin: 0,
+                                                padding: '3px 6px',
+                                                borderRadius: '4px',
+                                                cursor: 'pointer',
+                                                background: checked ? '#eff6ff' : 'transparent',
+                                                fontWeight: checked ? 700 : 500,
+                                                color: '#0f172a'
+                                              }}
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                onChange={() => toggleItem(idStr)}
+                                                style={{ cursor: 'pointer', margin: 0 }}
+                                              />
+                                              <span style={{ fontFamily: 'monospace', color: '#1d4ed8' }}>{item.codActivo}</span>
+                                              {item.nroSerie && <span style={{ color: '#64748b', fontSize: '0.7rem' }}>S/N: {item.nroSerie}</span>}
+                                            </label>
+                                          );
+                                        })}
+                                        {visibles.length === 0 && (
+                                          <div style={{ color: '#64748b', fontStyle: 'italic', padding: '4px' }}>
+                                            No hay códigos que coincidan con "{loteSearch}"
+                                          </div>
+                                        )}
+                                      </div>
+
+                                      {loteFiltrado.length > 5 && (
+                                        <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '4px' }}>
+                                          Mostrando 5 de {loteFiltrado.length} — escribe arriba para buscar otros códigos.
+                                        </div>
                                       )}
-                                      {!cantidadExcedida && !isNaN(qtyParsed) && qtyParsed > 1 && (
-                                        <span style={{ fontFamily: 'monospace', color: '#2563eb', fontSize: '0.72rem' }}>
-                                          ({loteDisponible[0]?.codActivo} — {loteDisponible[qtyParsed - 1]?.codActivo})
-                                        </span>
+
+                                      {seleccionadosObj.length > 0 && (
+                                        <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center', maxHeight: '64px', overflowY: 'auto' }}>
+                                          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#334155' }}>A transferir:</span>
+                                          {seleccionadosObj.map((sel: any) => (
+                                            <span
+                                              key={sel.nroActivo}
+                                              style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '4px',
+                                                background: '#dbeafe',
+                                                color: '#1e40af',
+                                                padding: '1px 6px',
+                                                borderRadius: '4px',
+                                                fontFamily: 'monospace',
+                                                fontSize: '0.7rem',
+                                                fontWeight: 700
+                                              }}
+                                            >
+                                              {sel.codActivo}
+                                              <button
+                                                type="button"
+                                                onClick={() => toggleItem(String(sel.nroActivo))}
+                                                style={{ background: 'none', border: 'none', color: '#1e40af', cursor: 'pointer', padding: 0, fontWeight: 900, lineHeight: 1 }}
+                                                title="Quitar"
+                                              >
+                                                ×
+                                              </button>
+                                            </span>
+                                          ))}
+                                        </div>
                                       )}
                                     </div>
                                     );
@@ -1233,7 +1319,7 @@ toolbar={
                                 <li
                                   key={o.codOfic}
                                   className="autocomplete-item"
-                                  onClick={() => handleSelectOficinaDest(o)}
+                                  onMouseDown={(e) => { e.preventDefault(); handleSelectOficinaDest(o); }}
                                 >
                                   {formatOfficeShortNivel3(o)}
                                 </li>
@@ -1247,18 +1333,7 @@ toolbar={
                       </div>
 
                       <div className="form-group">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                          <label style={{ margin: 0 }}>Nuevo Responsable Receptor *</label>
-                          {(respTransfFiltradoPorSede || mostrarTodosResp) && oficinaDestTransfObj && (
-                            <button
-                              type="button"
-                              onClick={() => setMostrarTodosResp(v => !v)}
-                              style={{ background: 'none', border: 'none', color: '#0284c7', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
-                            >
-                              {mostrarTodosResp ? 'Filtrar por sede' : `${sedeTransfNombre} · Ver todos`}
-                            </button>
-                          )}
-                        </div>
+                        <label>Nuevo Responsable Receptor *</label>
                         <div className="autocomplete-container">
                           <input
                             type="text"
@@ -1274,7 +1349,7 @@ toolbar={
                                 <li
                                   key={r.codResp}
                                   className="autocomplete-item"
-                                  onClick={() => handleSelectNuevoResp(r)}
+                                  onMouseDown={(e) => { e.preventDefault(); handleSelectNuevoResp(r); }}
                                 >
                                   <strong>{r.codEmp.nombre} {r.codEmp.apellido}</strong>
                                   {r.codEmp.cargo && <span style={{ color: '#64748b', fontSize: '0.75rem', marginLeft: '6px' }}>({r.codEmp.cargo})</span>}
@@ -1332,7 +1407,7 @@ toolbar={
                             <li
                               key={a.nroActivo}
                               className="autocomplete-item"
-                              onClick={() => handleSelectAssetForExist(a)}
+                              onMouseDown={(e) => { e.preventDefault(); handleSelectAssetForExist(a); }}
                             >
                               <strong style={{ color: '#2563eb' }}>{a.codActivo}</strong> — {a.descripcion} ({officeLabel})
                             </li>
