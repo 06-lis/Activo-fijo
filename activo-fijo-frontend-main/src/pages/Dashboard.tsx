@@ -5,6 +5,32 @@ import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import DashboardEjecutivo, { BarraPestanas } from '../components/DashboardEjecutivo';
 
+type PeriodoFiltro = 'mes' | 'semestre' | 'anio' | 'todo';
+
+const PERIODO_LABELS: Record<PeriodoFiltro, string> = {
+  mes: 'Este Mes',
+  semestre: 'Último Semestre',
+  anio: 'Año Actual (Gestión)',
+  todo: 'Histórico Total',
+};
+
+function estaEnPeriodo(fechaStr: string | null | undefined, periodo: PeriodoFiltro): boolean {
+  if (periodo === 'todo') return true;
+  if (!fechaStr) return false;
+  const d = new Date(fechaStr.slice(0, 10) + 'T00:00:00');
+  if (isNaN(d.getTime())) return false;
+  const hoy = new Date();
+  if (periodo === 'mes') {
+    return d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth();
+  }
+  if (periodo === 'semestre') {
+    const limite = new Date(hoy);
+    limite.setMonth(limite.getMonth() - 6);
+    return d >= limite && d <= hoy;
+  }
+  return d.getFullYear() === hoy.getFullYear();
+}
+
 type ExcelValue = string | number | null | undefined;
 
 const escapeXml = (value: string) => value
@@ -170,27 +196,38 @@ const GET_DASHBOARD_DATA = gql`
       codActivo
       descripcion
       monto
+      fecAdqui
       aB
       estadoRegistro
     }
     todasAsignaciones {
       codAsig
       estado
+      fechaAsig
     }
     todosIngresos {
       nroIngreso
       glosa
       estado
+      fechaRecep
+      gestion
     }
-    ultimasDepreciaciones {
-      nroSerie
-      depresiacion
-      acumulada
-      valorActual
+    todasTransferencias {
+      codTransf
+      estado
+      fechaTransf
     }
     todasBajasDetalladas {
       nro
       valorFinal
+      estado
+      fechaBajaTe
+      fechaBajaEf
+    }
+    todasIncidencias {
+      nroIncidencia
+      estado
+      fechaReporte
     }
   }
 `;
@@ -199,7 +236,8 @@ export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState('resumen');
-  const { data, loading, error, refetch } = useQuery(GET_DASHBOARD_DATA, {
+  const [periodo, setPeriodo] = useState<PeriodoFiltro>('anio');
+  const { data, loading, error } = useQuery(GET_DASHBOARD_DATA, {
     fetchPolicy: 'cache-and-network'
   });
 
@@ -208,225 +246,95 @@ export default function Dashboard() {
   const puedeVerIngresos = !!(user?.esAdmin || user?.permisos?.includes('ver_ingresos'));
   const puedeVerAsignaciones = !!(user?.esAdmin || user?.permisos?.includes('ver_asignaciones'));
   const puedeVerBajas = !!(user?.esAdmin || user?.permisos?.includes('ver_bajas'));
-  const puedeVerDepreciaciones = !!(user?.esAdmin || user?.permisos?.includes('ver_depreciaciones'));
 
-  // Calculations
+  // Calculations (filtered by periodo where applicable)
   const statsActivos = useMemo(() => {
     if (!data?.todosActivos) return null;
     const list = data.todosActivos;
     const activos = list.filter((a: any) => a.aB !== 'B');
     const bajas = list.filter((a: any) => a.aB === 'B');
+    const enPeriodo = activos.filter((a: any) => estaEnPeriodo(a.fecAdqui, periodo));
     const totalValoration = activos.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
+    const valPeriodo = enPeriodo.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
     return {
       total: list.length,
       activosCount: activos.length,
       bajasCount: bajas.length,
       valoracion: totalValoration,
-      promedio: activos.length ? totalValoration / activos.length : 0
+      promedio: activos.length ? totalValoration / activos.length : 0,
+      enPeriodoCount: enPeriodo.length,
+      enPeriodoVal: valPeriodo,
     };
-  }, [data]);
+  }, [data, periodo]);
 
   const statsIngresos = useMemo(() => {
     if (!data?.todosIngresos) return null;
     const list = data.todosIngresos;
-    const activos = list.filter((i: any) => i.estado === 'A' || i.estado === '1');
+    const filtrados = list.filter((i: any) =>
+      periodo === 'todo'
+        ? true
+        : i.fechaRecep
+        ? estaEnPeriodo(i.fechaRecep, periodo)
+        : periodo === 'anio' && Number(i.gestion) === new Date().getFullYear()
+    );
+    const activos = filtrados.filter((i: any) => i.estado === 'A' || i.estado === '1');
     return {
-      total: list.length,
+      total: filtrados.length,
+      totalHistorico: list.length,
       activosCount: activos.length,
-      recientes: list.slice(-3).reverse()
+      recientes: filtrados.slice(-4).reverse()
     };
-  }, [data]);
+  }, [data, periodo]);
 
   const statsAsignaciones = useMemo(() => {
     if (!data?.todasAsignaciones) return null;
     const list = data.todasAsignaciones;
     const activas = list.filter((a: any) => a.estado === 'A');
+    const enPeriodo = list.filter((a: any) => estaEnPeriodo(a.fechaAsig, periodo));
     return {
       total: list.length,
-      activasCount: activas.length
+      activasCount: activas.length,
+      enPeriodoCount: enPeriodo.length,
     };
-  }, [data]);
+  }, [data, periodo]);
+
+  const statsTransferencias = useMemo(() => {
+    const list = data?.todasTransferencias || [];
+    const filtradas = list.filter((t: any) => estaEnPeriodo(t.fechaTransf, periodo));
+    const pendientes = list.filter((t: any) => t.estado === 'P').length;
+    const completadas = filtradas.filter((t: any) => t.estado === 'C').length;
+    return {
+      totalPeriodo: filtradas.length,
+      completadasPeriodo: completadas,
+      pendientesTotal: pendientes,
+    };
+  }, [data, periodo]);
 
   const statsBajas = useMemo(() => {
     if (!data?.todasBajasDetalladas) return null;
     const list = data.todasBajasDetalladas;
-    const totalImpacto = list.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorFinal) || 0), 0);
+    const filtradas = list.filter((b: any) => estaEnPeriodo(b.fechaBajaEf || b.fechaBajaTe, periodo));
+    const efectivas = filtradas.filter((b: any) => (b.estado || 'A') === 'A');
+    const pendientesTotal = list.filter((b: any) => b.estado === 'P').length;
+    const totalImpacto = efectivas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorFinal) || 0), 0);
     return {
-      total: list.length,
+      total: efectivas.length,
+      pendientesTotal,
       impacto: totalImpacto
     };
-  }, [data]);
+  }, [data, periodo]);
 
-  const statsDepreciaciones = useMemo(() => {
-    if (!data?.ultimasDepreciaciones) return null;
-    const list = data.ultimasDepreciaciones;
-    const totalAcumulada = list.reduce((acc: number, curr: any) => acc + (parseFloat(curr.acumulada) || 0), 0);
-    const totalActual = list.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorActual) || 0), 0);
-    return {
-      total: list.length,
-      acumulada: totalAcumulada,
-      actual: totalActual,
-      recientes: list.slice(-3).reverse()
-    };
+  const incidenciasPendientes = useMemo(() => {
+    return (data?.todasIncidencias || []).filter((inc: any) => inc.estado === 'P').length;
   }, [data]);
 
   if (loading) return <div className="loading">Cargando panel de control...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
 
-  const hasAnyReport = puedeVerActivos || puedeVerIngresos || puedeVerAsignaciones || puedeVerBajas || puedeVerDepreciaciones;
+  const hasAnyReport = puedeVerActivos || puedeVerIngresos || puedeVerAsignaciones || puedeVerBajas;
 
   const handlePrint = () => {
     window.print();
-  };
-
-  const handleExportValuacionCSV = () => {
-    if (!statsActivos) return;
-    const headers = ['Concepto', 'Monto/Cantidad', 'Detalle'];
-    const rows = [
-      ['Valoración Total del Inventario', `${statsActivos.valoracion.toFixed(2)} Bs.`, 'Suma de adquisición de activos vigentes'],
-      ['Valor Promedio por Activo', `${statsActivos.promedio.toFixed(2)} Bs.`, 'Promedio de adquisición por activo vigente'],
-      ['Activos Fijos Vigentes', String(statsActivos.activosCount), 'Cantidad física activa'],
-      ['Activos Dados de Baja', String(statsActivos.bajasCount), 'Cantidad física dada de baja']
-    ];
-
-    const csvContent = "\uFEFF"
-      + [headers.join(';'), ...rows.map(r => r.map(val => `"${val.replace(/"/g, '""')}"`).join(';'))].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `reporte_valoracion_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleExportDepreciacionCSV = () => {
-    if (!data?.ultimasDepreciaciones) return;
-    const headers = ['Nro Serie', 'Depreciación del Período', 'Depreciación Acumulada', 'Valor Actual Neto'];
-    const rows = data.ultimasDepreciaciones.map((d: any) => [
-      d.nroSerie || '',
-      parseFloat(d.depresiacion).toFixed(2),
-      parseFloat(d.acumulada).toFixed(2),
-      parseFloat(d.valorActual).toFixed(2)
-    ]);
-
-    const csvContent = "\uFEFF"
-      + [headers.join(';'), ...rows.map((r: any) => r.map((val: any) => `"${String(val).replace(/"/g, '""')}"`).join(';'))].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `reporte_depreciaciones_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleExportIngresosCSV = () => {
-    if (!data?.todosIngresos) return;
-    const headers = ['Nro Ingreso', 'Glosa', 'Estado'];
-    const rows = data.todosIngresos.map((i: any) => [
-      i.nroIngreso || '',
-      i.glosa || 'Sin glosa',
-      i.estado === 'A' || i.estado === '1' ? 'Activo' : 'Cerrado'
-    ]);
-
-    const csvContent = "\uFEFF"
-      + [headers.join(';'), ...rows.map((r: any) => r.map((val: any) => `"${String(val).replace(/"/g, '""')}"`).join(';'))].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `reporte_ingresos_${new Date().toISOString().slice(0,10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleExportExcel = async () => {
-    if (!data) return;
-
-    const activos = data.todosActivos || [];
-    const totalVigentes = statsActivos?.activosCount ?? activos.filter((a: any) => a.aB !== 'B').length;
-    const totalBajas = statsActivos?.bajasCount ?? activos.filter((a: any) => a.aB === 'B').length;
-    const valoracionTotal = statsActivos?.valoracion ?? activos.filter((a: any) => a.aB !== 'B').reduce((s: number, a: any) => s + (parseFloat(a.monto) || 0), 0);
-    const ingresosTotal = statsIngresos?.total ?? (data.todosIngresos || []).length;
-    const asignacionesActivas = statsAsignaciones?.activasCount ?? (data.todasAsignaciones || []).filter((a: any) => a.estado === 'A').length;
-
-    const kpis = [
-      { label: 'Activos Vigentes', value: `${totalVigentes} uds.` },
-      { label: 'Valoración Total', value: `Bs ${valoracionTotal.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-      { label: 'Asignaciones Activas', value: `${asignacionesActivas}` },
-      { label: 'Ingresos / Bajas', value: `${ingresosTotal} / ${totalBajas}` },
-    ];
-
-    const resumenes = [
-      {
-        titulo: 'Estado del Parque de Activos',
-        tipoGrafico: 'doughnut',
-        colCategoria: 'Estado',
-        colValor: 'Cantidad',
-        esMoneda: false,
-        datos: [
-          { label: 'Activos Vigentes', valor: totalVigentes, cantidad: totalVigentes },
-          { label: 'Dados de Baja', valor: totalBajas, cantidad: totalBajas },
-        ].filter(x => x.valor > 0),
-      },
-      {
-        titulo: 'Movimientos Operativos Registrados',
-        tipoGrafico: 'barh',
-        colCategoria: 'Módulo',
-        colValor: 'Cantidad',
-        esMoneda: false,
-        datos: [
-          { label: 'Ingresos', valor: ingresosTotal, cantidad: ingresosTotal },
-          { label: 'Asignaciones Vigentes', valor: asignacionesActivas, cantidad: asignacionesActivas },
-          { label: 'Bajas Registradas', valor: statsBajas?.total ?? totalBajas, cantidad: statsBajas?.total ?? totalBajas },
-        ],
-      },
-    ];
-
-    const headers = ['Nro. Activo', 'Código de Activo', 'Descripción', 'Estado Físico', 'Registro', 'Valor (Bs.)'];
-    const rows = activos.map((a: any) => [
-      a.nroActivo ?? '-',
-      a.codActivo || '-',
-      a.descripcion || '-',
-      a.aB === 'B' ? 'De Baja' : 'Vigente',
-      a.estadoRegistro || '-',
-      Number(a.monto) || 0,
-    ]);
-
-    try {
-      const apiHost = window.location.hostname || 'localhost';
-      const resp = await fetch(`http://${apiHost}:8000/export_reporte_xlsx/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tipo: 'dashboard',
-          titulo: 'Resumen Ejecutivo de Activos Fijos y Movimientos',
-          kpis,
-          resumenes,
-          headers,
-          rows,
-        }),
-      });
-      if (!resp.ok) throw new Error('No se pudo generar el archivo XLSX');
-      const blob = await resp.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Dashboard_ActivoFijo_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } catch (err: any) {
-      alert('Error al exportar Excel: ' + err.message);
-    }
   };
 
   return (
@@ -458,8 +366,7 @@ export default function Dashboard() {
         title="Panel de Control (Dashboard)"
         subtitle="Resumen ejecutivo y estadísticas clave del sistema"
         actions={[
-          { label: 'Exportar Excel', icon: '↓', variant: 'primary', onClick: handleExportExcel, disabled: !data, show: hasAnyReport },
-          { label: 'Exportar Reporte (PDF)', icon: '↓', variant: 'primary', onClick: handlePrint },
+          { label: 'Imprimir Corte / Resumen (PDF)', icon: '↓', variant: 'primary', onClick: handlePrint, show: hasAnyReport },
         ]}
       >
         {!hasAnyReport ? (
@@ -473,6 +380,70 @@ export default function Dashboard() {
             {puedeVerActivos && tab !== 'reportes' && <DashboardEjecutivo vista={tab} />}
 
             {tab === 'reportes' && (<>
+            {/* Selector Rápido de Período (1 clic) */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', marginBottom: '12px' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1a3c6e' }}>
+                Corte de Gestión: <span style={{ color: '#0f766e' }}>{PERIODO_LABELS[periodo]}</span>
+              </div>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {(['mes', 'semestre', 'anio', 'todo'] as PeriodoFiltro[]).map(p => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPeriodo(p)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '6px',
+                      border: periodo === p ? '1px solid #1a3c6e' : '1px solid #cbd5e1',
+                      background: periodo === p ? '#1a3c6e' : '#f8fafc',
+                      color: periodo === p ? '#ffffff' : '#334155',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {PERIODO_LABELS[p]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Semáforo de Pendientes / Alertas Operativas */}
+            {(statsTransferencias.pendientesTotal > 0 || (statsBajas?.pendientesTotal || 0) > 0 || incidenciasPendientes > 0) && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+                <div
+                  onClick={() => navigate('/transferencias')}
+                  style={{ cursor: 'pointer', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '8px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase' }}>Transferencias Pendientes</div>
+                    <div style={{ fontSize: '0.75rem', color: '#b45309' }}>Clic para revisar y aprobar</div>
+                  </div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#b45309' }}>{statsTransferencias.pendientesTotal}</div>
+                </div>
+                <div
+                  onClick={() => navigate('/bajas')}
+                  style={{ cursor: 'pointer', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '8px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#991b1b', textTransform: 'uppercase' }}>Bajas Pendientes</div>
+                    <div style={{ fontSize: '0.75rem', color: '#b91c1c' }}>Esperando resolución</div>
+                  </div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#b91c1c' }}>{statsBajas?.pendientesTotal || 0}</div>
+                </div>
+                <div
+                  onClick={() => navigate('/gestionar-incidencias')}
+                  style={{ cursor: 'pointer', background: '#eff6ff', border: '1px solid #93c5fd', borderRadius: '8px', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1e40af', textTransform: 'uppercase' }}>Incidencias Pendientes</div>
+                    <div style={{ fontSize: '0.75rem', color: '#1d4ed8' }}>Reportes sin atender</div>
+                  </div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1d4ed8' }}>{incidenciasPendientes}</div>
+                </div>
+              </div>
+            )}
+
             {/* Fila de Tarjetas Resumen Principales */}
             <div className="dashboard-grid-4">
               {puedeVerActivos && statsActivos && (
@@ -533,9 +504,9 @@ export default function Dashboard() {
             </div>
 
             {/* Gráficos Estadísticos */}
-            {(puedeVerActivos || puedeVerDepreciaciones) && (
+            {puedeVerActivos && (
               <div className="dashboard-grid-2" style={{ marginTop: '12px' }}>
-                {puedeVerActivos && statsActivos && (
+                {statsActivos && (
                   <div className="panel">
                     <div className="panel-header">Composición Física de Activos</div>
                     <div className="panel-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '180px', background: 'var(--bg-white)' }}>
@@ -550,17 +521,15 @@ export default function Dashboard() {
                     </div>
                   </div>
                 )}
-                {puedeVerActivos && statsActivos && (
+                {statsActivos && (
                   <div className="panel">
-                    <div className="panel-header">Distribución Monetaria del Inventario</div>
+                    <div className="panel-header">Distribución Monetaria (Vigentes vs. Bajas)</div>
                     <div className="panel-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '180px', background: 'var(--bg-white)' }}>
                       <BarChart
                         valoracion={statsActivos.valoracion}
-                        acumulada={statsDepreciaciones?.acumulada || 0}
-                        actual={statsDepreciaciones?.actual || 0}
                         bajas={statsBajas?.impacto || 0}
                         onBarClick={(label) => {
-                          if (label === 'Val. Inicial') navigate('/activos');
+                          if (label === 'Val. Vigente') navigate('/activos');
                           if (label === 'Imp. Bajas') navigate('/bajas');
                         }}
                       />
@@ -572,122 +541,29 @@ export default function Dashboard() {
 
             {/* Reportes Detallados Agrupados */}
             <div className="dash-panel-group">
-              
-              {/* Reporte de Activos & Valoración */}
-              {puedeVerActivos && statsActivos && (
-                <div className="panel">
-                  <div className="panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>Valoración del Inventario</span>
-                    <button 
-                      className="btn btn-secondary btn-sm" 
-                      style={{ padding: '1px 6px', fontSize: '0.65rem', color: 'white', borderColor: 'rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.1)', cursor: 'pointer' }}
-                      onClick={handleExportValuacionCSV}
-                    >
-                      Exportar CSV
-                    </button>
-                  </div>
-                  <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div className="dash-stat-inner-grid">
-                      <div className="dash-stat-inner-box">
-                        <span className="dash-stat-inner-label">VALORACIÓN TOTAL</span>
-                        <span className="dash-stat-inner-val">
-                          {statsActivos.valoracion.toFixed(2)} Bs.
-                        </span>
-                      </div>
-                      <div className="dash-stat-inner-box">
-                        <span className="dash-stat-inner-label">VALOR PROMEDIO ACTIVO</span>
-                        <span className="dash-stat-inner-val" style={{ color: '#4a6490' }}>
-                          {statsActivos.promedio.toFixed(2)} Bs.
-                        </span>
-                      </div>
-                    </div>
-                    <div className="dash-list-items">
-                      <div className="dash-row-details">
-                        <span>Activos registrados (Borradores + Aprobados)</span>
-                        <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsActivos.total}</span>
-                      </div>
-                      <div className="dash-row-details">
-                        <span>Activos dados de baja físicamente</span>
-                        <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsActivos.bajasCount}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
 
-              {/* Reporte de Depreciación */}
-              {puedeVerDepreciaciones && statsDepreciaciones && (
-                <div className="panel">
-                  <div className="panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>Depreciación Contable Consolidada</span>
-                    <button 
-                      className="btn btn-secondary btn-sm" 
-                      style={{ padding: '1px 6px', fontSize: '0.65rem', color: 'white', borderColor: 'rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.1)', cursor: 'pointer' }}
-                      onClick={handleExportDepreciacionCSV}
-                    >
-                      Exportar CSV
-                    </button>
-                  </div>
-                  <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div className="dash-stat-inner-grid">
-                      <div className="dash-stat-inner-box">
-                        <span className="dash-stat-inner-label">DEPRECIACIÓN ACUMULADA</span>
-                        <span className="dash-stat-inner-val depreciacion">
-                          {statsDepreciaciones.acumulada.toFixed(2)} Bs.
-                        </span>
-                      </div>
-                      <div className="dash-stat-inner-box">
-                        <span className="dash-stat-inner-label">VALOR ACTUAL NETO</span>
-                        <span className="dash-stat-inner-val actual">
-                          {statsDepreciaciones.actual.toFixed(2)} Bs.
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div>
-                      <span className="dash-sub-panel-title" style={{ display: 'block', fontSize: '0.62rem', marginBottom: '6px' }}>Últimos Cálculos de Depreciación</span>
-                      <div className="dash-list-items">
-                        {statsDepreciaciones.recientes.length === 0 ? (
-                          <div style={{ fontSize: '0.7rem', color: '#7a96b8', fontStyle: 'italic' }}>No hay registros de depreciación recientes.</div>
-                        ) : (
-                          statsDepreciaciones.recientes.map((d: any, idx: number) => (
-                            <div key={`${d.nroSerie}-${idx}`} className="dash-list-item">
-                              <span>Depreciación Serie #{d.nroSerie}</span>
-                              <span className="dash-stat-inner-val depreciacion" style={{ fontSize: '0.72rem' }}>
-                                -{parseFloat(d.depresiacion).toFixed(2)} Bs.
-                              </span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Reporte de Ingresos Recientes */}
+              {/* Resumen de Ingresos Recientes */}
               {puedeVerIngresos && statsIngresos && (
                 <div className="panel">
-                  <div className="panel-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>Resumen de Ingresos de Bienes</span>
-                    <button 
-                      className="btn btn-secondary btn-sm" 
-                      style={{ padding: '1px 6px', fontSize: '0.65rem', color: 'white', borderColor: 'rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.1)', cursor: 'pointer' }}
-                      onClick={handleExportIngresosCSV}
-                    >
-                      Exportar CSV
-                    </button>
+                  <div className="panel-header">
+                    <span>Resumen de Ingresos ({PERIODO_LABELS[periodo]})</span>
                   </div>
                   <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div className="dash-row-details">
-                      <span>Total de transacciones de ingreso:</span>
+                      <span>Ingresos registrados en el período:</span>
                       <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsIngresos.total}</span>
                     </div>
+                    {statsActivos && (
+                      <div className="dash-row-details">
+                        <span>Activos incorporados en el período:</span>
+                        <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsActivos.enPeriodoCount} uds.</span>
+                      </div>
+                    )}
                     <div>
                       <span className="dash-sub-panel-title" style={{ display: 'block', fontSize: '0.62rem', marginBottom: '6px' }}>Últimas Actas / Glosas de Ingreso</span>
                       <div className="dash-list-items">
                         {statsIngresos.recientes.length === 0 ? (
-                          <div style={{ fontSize: '0.7rem', color: '#7a96b8', fontStyle: 'italic' }}>No hay ingresos recientes.</div>
+                          <div style={{ fontSize: '0.7rem', color: '#7a96b8', fontStyle: 'italic' }}>No hay ingresos en este período.</div>
                         ) : (
                           statsIngresos.recientes.map((i: any, idx: number) => (
                             <div key={`${i.nroIngreso}-${idx}`} className="dash-list-item">
@@ -712,22 +588,47 @@ export default function Dashboard() {
                 </div>
               )}
 
+              {/* Resumen de Transferencias del Período */}
+              <div className="panel">
+                <div className="panel-header">Transferencias ({PERIODO_LABELS[periodo]})</div>
+                <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div className="dash-stat-inner-grid">
+                    <div className="dash-stat-inner-box">
+                      <span className="dash-stat-inner-label">COMPLETADAS EN PERÍODO</span>
+                      <span className="dash-stat-inner-val" style={{ color: '#15803d' }}>
+                        {statsTransferencias.completadasPeriodo}
+                      </span>
+                    </div>
+                    <div className="dash-stat-inner-box">
+                      <span className="dash-stat-inner-label">PENDIENTES ACTUALES</span>
+                      <span className="dash-stat-inner-val" style={{ color: '#b45309' }}>
+                        {statsTransferencias.pendientesTotal}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="dash-row-details">
+                    <span>Total de transferencias registradas en el período:</span>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsTransferencias.totalPeriodo}</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Reporte de Bajas e Impacto Financiero */}
               {puedeVerBajas && statsBajas && (
                 <div className="panel">
-                  <div className="panel-header">Bajas de Activos Consolidadas</div>
+                  <div className="panel-header">Bajas de Activos Consolidadas ({PERIODO_LABELS[periodo]})</div>
                   <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     <div className="dash-stat-full-box">
-                      <span className="dash-stat-inner-label">IMPACTO FINANCIERO TOTAL</span>
+                      <span className="dash-stat-inner-label">IMPACTO FINANCIERO DEL PERÍODO</span>
                       <span className="dash-stat-inner-val bajas" style={{ fontSize: '1.5rem' }}>
                         -{statsBajas.impacto.toFixed(2)} Bs.
                       </span>
                       <p style={{ color: '#4a6490', fontSize: '0.65rem', marginTop: '6px', lineHeight: '1.3' }}>
-                        Valor total de los activos retirados del servicio por obsolescencia, daño o desuso.
+                        Valor de activos retirados por baja efectiva (D.S. 0181) en el período seleccionado.
                       </p>
                     </div>
                     <div className="dash-row-details">
-                      <span>Cantidad de actas de baja técnica formal:</span>
+                      <span>Bajas efectivas en el período:</span>
                       <span style={{ fontFamily: 'monospace', fontWeight: 'bold' }}>{statsBajas.total}</span>
                     </div>
                   </div>
@@ -742,17 +643,18 @@ export default function Dashboard() {
 
       {/* HIDDEN PRINT COMPONENT */}
       <div className="print-container">
-        <PrintableDashboard 
+        <PrintableDashboard
+          periodoLabel={PERIODO_LABELS[periodo]}
           statsActivos={statsActivos}
           statsIngresos={statsIngresos}
           statsAsignaciones={statsAsignaciones}
+          statsTransferencias={statsTransferencias}
           statsBajas={statsBajas}
-          statsDepreciaciones={statsDepreciaciones}
+          incidenciasPendientes={incidenciasPendientes}
           puedeVerActivos={puedeVerActivos}
           puedeVerIngresos={puedeVerIngresos}
           puedeVerAsignaciones={puedeVerAsignaciones}
           puedeVerBajas={puedeVerBajas}
-          puedeVerDepreciaciones={puedeVerDepreciaciones}
         />
       </div>
     </>
@@ -873,9 +775,9 @@ function DonutChart({ vigentes, bajas, onSliceClick }: { vigentes: number, bajas
   );
 }
 
-function BarChart({ valoracion, acumulada, actual, bajas, onBarClick }: { valoracion: number, acumulada: number, actual: number, bajas: number, onBarClick?: (label: string) => void }) {
-  const values = [valoracion, acumulada, actual, bajas];
-  const maxVal = Math.max(...values, 100); // Evitar división por cero, escala mínima 100
+function BarChart({ valoracion, bajas, onBarClick }: { valoracion: number, bajas: number, onBarClick?: (label: string) => void }) {
+  const values = [valoracion, bajas];
+  const maxVal = Math.max(...values, 100);
   
   const formatBs = (v: number) => {
     if (v >= 1000000) return `${(v / 1000000).toFixed(1)}M Bs.`;
@@ -884,9 +786,7 @@ function BarChart({ valoracion, acumulada, actual, bajas, onBarClick }: { valora
   };
 
   const categories = [
-    { label: 'Val. Inicial', val: valoracion, color: 'var(--blue)' },
-    { label: 'Dep. Acum.', val: acumulada, color: 'var(--orange)' },
-    { label: 'Valor Neto', val: actual, color: '#006600' },
+    { label: 'Val. Vigente', val: valoracion, color: 'var(--blue)' },
     { label: 'Imp. Bajas', val: bajas, color: '#cc0000' }
   ];
 
@@ -993,27 +893,29 @@ function BarChart({ valoracion, acumulada, actual, bajas, onBarClick }: { valora
 
 // ==================== PRINTABLE DASHBOARD SHEET ====================
 function PrintableDashboard({
+  periodoLabel,
   statsActivos,
   statsIngresos,
   statsAsignaciones,
+  statsTransferencias,
   statsBajas,
-  statsDepreciaciones,
+  incidenciasPendientes,
   puedeVerActivos,
   puedeVerIngresos,
   puedeVerAsignaciones,
-  puedeVerBajas,
-  puedeVerDepreciaciones
+  puedeVerBajas
 }: {
+  periodoLabel: string;
   statsActivos: any;
   statsIngresos: any;
   statsAsignaciones: any;
+  statsTransferencias: any;
   statsBajas: any;
-  statsDepreciaciones: any;
+  incidenciasPendientes: number;
   puedeVerActivos: boolean;
   puedeVerIngresos: boolean;
   puedeVerAsignaciones: boolean;
   puedeVerBajas: boolean;
-  puedeVerDepreciaciones: boolean;
 }) {
   const formatBs = (v: number) => {
     return `Bs. ${v.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -1029,26 +931,26 @@ function PrintableDashboard({
         </div>
         <div style={{ textAlign: 'right' }}>
           <span style={{ display: 'inline-block', border: '2px solid #0f6fc5', padding: '4px 10px', fontSize: '11px', fontWeight: 'bold', color: '#0f6fc5' }}>
-            REPORTE CONSOLIDADO EJECUTIVO
+            CORTE EJECUTIVO DE GESTIÓN
           </span>
         </div>
       </div>
 
       <div style={{ marginBottom: '15px', fontSize: '10px', color: '#64748b' }}>
         <span><strong>Fecha de Emisión:</strong> {new Date().toLocaleString('es-BO')}</span>
-        <span style={{ marginLeft: '20px' }}><strong>Tipo de Reporte:</strong> Resumen General de Módulos</span>
+        <span style={{ marginLeft: '20px' }}><strong>Período Evaluado:</strong> {periodoLabel}</span>
       </div>
 
-      {/* 1. RESUMEN FÍSICO */}
+      {/* 1. RESUMEN FÍSICO Y OPERATIVO */}
       <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10.5px', fontWeight: 'bold', margin: '0 0 10px 0', textTransform: 'uppercase', borderLeft: '4px solid #0f6fc5' }}>
-        1. Resumen Físico del Inventario (Cantidades)
+        1. Resumen Físico y Movimientos ({periodoLabel})
       </h2>
       <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '25px', fontSize: '10px' }}>
         <thead>
           <tr style={{ borderBottom: '1.5px solid #0f172a', background: '#f8fafc' }}>
             <th style={{ padding: '6px', textAlign: 'left' }}>Módulo</th>
             <th style={{ padding: '6px', textAlign: 'left' }}>Métrica de Control</th>
-            <th style={{ padding: '6px', textAlign: 'right' }}>Total Registrado</th>
+            <th style={{ padding: '6px', textAlign: 'right' }}>Total</th>
             <th style={{ padding: '6px', textAlign: 'left' }}>Detalle/Estado</th>
           </tr>
         </thead>
@@ -1056,51 +958,57 @@ function PrintableDashboard({
           {puedeVerActivos && statsActivos && (
             <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
               <td style={{ padding: '6px', fontWeight: 'bold' }}>Activos Fijos</td>
-              <td style={{ padding: '6px' }}>Bienes de Uso Activos</td>
+              <td style={{ padding: '6px' }}>Bienes de Uso Vigentes</td>
               <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{statsActivos.activosCount}</td>
-              <td style={{ padding: '6px', color: '#475569' }}>De un total de {statsActivos.total} bienes registrados (incluyendo bajas)</td>
+              <td style={{ padding: '6px', color: '#475569' }}>{statsActivos.enPeriodoCount} incorporados en {periodoLabel.toLowerCase()}</td>
             </tr>
           )}
           {puedeVerIngresos && statsIngresos && (
             <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
               <td style={{ padding: '6px', fontWeight: 'bold' }}>Ingresos</td>
-              <td style={{ padding: '6px' }}>Actas de Ingreso</td>
+              <td style={{ padding: '6px' }}>Actas de Ingreso ({periodoLabel})</td>
               <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{statsIngresos.total}</td>
-              <td style={{ padding: '6px', color: '#475569' }}>{statsIngresos.activosCount} actas en estado activo</td>
+              <td style={{ padding: '6px', color: '#475569' }}>{statsIngresos.activosCount} en estado activo (Histórico: {statsIngresos.totalHistorico})</td>
             </tr>
           )}
           {puedeVerAsignaciones && statsAsignaciones && (
             <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
               <td style={{ padding: '6px', fontWeight: 'bold' }}>Asignaciones</td>
-              <td style={{ padding: '6px' }}>Actas de Asignación Activas</td>
+              <td style={{ padding: '6px' }}>Actas de Custodia Vigentes</td>
               <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{statsAsignaciones.activasCount}</td>
-              <td style={{ padding: '6px', color: '#475569' }}>Total de actas de custodia vigentes en oficinas</td>
+              <td style={{ padding: '6px', color: '#475569' }}>{statsAsignaciones.enPeriodoCount} emitidas en {periodoLabel.toLowerCase()}</td>
             </tr>
           )}
+          <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+            <td style={{ padding: '6px', fontWeight: 'bold' }}>Transferencias</td>
+            <td style={{ padding: '6px' }}>Movimientos entre Oficinas</td>
+            <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{statsTransferencias.totalPeriodo}</td>
+            <td style={{ padding: '6px', color: '#475569' }}>{statsTransferencias.completadasPeriodo} completadas · {statsTransferencias.pendientesTotal} pendientes actuales</td>
+          </tr>
           {puedeVerBajas && statsBajas && (
             <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
               <td style={{ padding: '6px', fontWeight: 'bold' }}>Bajas</td>
-              <td style={{ padding: '6px' }}>Actas de Baja Técnica</td>
+              <td style={{ padding: '6px' }}>Bajas Efectivas ({periodoLabel})</td>
               <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>{statsBajas.total}</td>
-              <td style={{ padding: '6px', color: '#475569' }}>Retirados formalmente de la contabilidad</td>
+              <td style={{ padding: '6px', color: '#475569' }}>{statsBajas.pendientesTotal} solicitudes pendientes de resolución</td>
             </tr>
           )}
         </tbody>
       </table>
 
-      {/* 2. VALORACIÓN FINANCIERA */}
+      {/* 2. VALORACIÓN Y PENDIENTES */}
       <h2 style={{ background: '#f1f5f9', padding: '4px 8px', fontSize: '10.5px', fontWeight: 'bold', margin: '20px 0 10px 0', textTransform: 'uppercase', borderLeft: '4px solid #0f6fc5' }}>
-        2. Estado Financiero Contable Consolidado
+        2. Valoración Patrimonial y Control de Pendientes
       </h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '25px', marginBottom: '25px' }}>
         <div>
-          <h3 style={{ fontSize: '9.5px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#475569' }}>Valoración de Activos Vigentes</h3>
+          <h3 style={{ fontSize: '9.5px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#475569' }}>Valoración de Activos</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
             <tbody>
               {puedeVerActivos && statsActivos && (
                 <>
                   <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '5px 0', fontWeight: 'bold' }}>Valoración Total Inicial:</td>
+                    <td style={{ padding: '5px 0', fontWeight: 'bold' }}>Valoración Total Vigente:</td>
                     <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold' }}>{formatBs(statsActivos.valoracion)}</td>
                   </tr>
                   <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
@@ -1111,7 +1019,7 @@ function PrintableDashboard({
               )}
               {puedeVerBajas && statsBajas && (
                 <tr>
-                  <td style={{ padding: '5px 0', fontWeight: 'bold', color: '#cc0000' }}>Impacto de Bajas Acumulado:</td>
+                  <td style={{ padding: '5px 0', fontWeight: 'bold', color: '#cc0000' }}>Impacto de Bajas ({periodoLabel}):</td>
                   <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold', color: '#cc0000' }}>-{formatBs(statsBajas.impacto)}</td>
                 </tr>
               )}
@@ -1119,21 +1027,21 @@ function PrintableDashboard({
           </table>
         </div>
         <div>
-          <h3 style={{ fontSize: '9.5px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#475569' }}>Cálculos de Depreciación</h3>
+          <h3 style={{ fontSize: '9.5px', fontWeight: 'bold', margin: '0 0 6px 0', color: '#475569' }}>Pendientes de Atención</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10px' }}>
             <tbody>
-              {puedeVerDepreciaciones && statsDepreciaciones && (
-                <>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '5px 0', fontWeight: 'bold', color: '#ea580c' }}>Depreciación Acumulada:</td>
-                    <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold', color: '#ea580c' }}>-{formatBs(statsDepreciaciones.acumulada)}</td>
-                  </tr>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                    <td style={{ padding: '5px 0', fontWeight: 'bold', color: '#006600' }}>Valor Neto Actual:</td>
-                    <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold', color: '#006600' }}>{formatBs(statsDepreciaciones.actual)}</td>
-                  </tr>
-                </>
-              )}
+              <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                <td style={{ padding: '5px 0', fontWeight: 'bold' }}>Transferencias Pendientes:</td>
+                <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold' }}>{statsTransferencias.pendientesTotal}</td>
+              </tr>
+              <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
+                <td style={{ padding: '5px 0', fontWeight: 'bold' }}>Solicitudes de Baja Pendientes:</td>
+                <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold' }}>{statsBajas?.pendientesTotal || 0}</td>
+              </tr>
+              <tr>
+                <td style={{ padding: '5px 0', fontWeight: 'bold' }}>Incidencias por Atender:</td>
+                <td style={{ padding: '5px 0', textAlign: 'right', fontWeight: 'bold' }}>{incidenciasPendientes}</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1155,8 +1063,6 @@ function PrintableDashboard({
             <span style={{ fontSize: '8px', fontWeight: 'bold', display: 'block', marginBottom: '8px', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Distribución Monetaria (Bs.)</span>
             <BarChart
               valoracion={statsActivos.valoracion}
-              acumulada={statsDepreciaciones?.acumulada || 0}
-              actual={statsDepreciaciones?.actual || 0}
               bajas={statsBajas?.impacto || 0}
             />
           </div>
