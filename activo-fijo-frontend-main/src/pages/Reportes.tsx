@@ -41,6 +41,10 @@ const GET_REPORTES_DATA = gql`
       estado
       tipoResp
       codResp
+      empleadoResponsable {
+        nombre
+        apellido
+      }
       tipoAsig { tipoAsig des }
       codOfic {
         codOfic
@@ -131,6 +135,7 @@ export default function Reportes() {
 
   // Estados de Filtros
   // Reporte 1: Inventario General
+  const [filterInvBusqueda, setFilterInvBusqueda] = useState('');
   const [filterInvGrupo, setFilterInvGrupo] = useState('');
   const [filterInvEstado, setFilterInvEstado] = useState('');
   const [filterInvCondicion, setFilterInvCondicion] = useState('');
@@ -175,6 +180,16 @@ export default function Reportes() {
     let list = data?.todosActivos || [];
     list = list.filter((a: any) => a.aB !== 'B');
 
+    if (filterInvBusqueda.trim()) {
+      const q = filterInvBusqueda.trim().toLowerCase();
+      list = list.filter((a: any) =>
+        (a.codActivo || '').toLowerCase().includes(q) ||
+        (a.descripcion || '').toLowerCase().includes(q) ||
+        (a.codGrupo?.desGrupo || '').toLowerCase().includes(q) ||
+        (a.nroSerie || '').toLowerCase().includes(q) ||
+        (a.codMarca?.desMarca || '').toLowerCase().includes(q)
+      );
+    }
     if (filterInvGrupo) {
       list = list.filter((a: any) => a.codGrupo?.codGrupo === parseInt(filterInvGrupo));
     }
@@ -191,7 +206,7 @@ export default function Reportes() {
       list = list.filter((a: any) => a.fecAdqui <= filterInvFechaHasta);
     }
     return list;
-  }, [data, filterInvGrupo, filterInvEstado, filterInvCondicion, filterInvFechaDesde, filterInvFechaHasta]);
+  }, [data, filterInvBusqueda, filterInvGrupo, filterInvEstado, filterInvCondicion, filterInvFechaDesde, filterInvFechaHasta]);
 
   // 2. Estado de Depreciación y Libros
   const depreciacionFiltrada = useMemo(() => {
@@ -214,12 +229,20 @@ export default function Reportes() {
   const asignacionFiltrada = useMemo(() => {
     let list = data?.todasAsignaciones || [];
 
-    if (filterAsigOficina) {
-      list = list.filter((a: any) => a.codOfic?.codOfic === parseInt(filterAsigOficina));
+    if (filterAsigOficina.trim()) {
+      const q = filterAsigOficina.trim().toLowerCase();
+      list = list.filter((a: any) =>
+        (a.codOfic?.desDpto || '').toLowerCase().includes(q) ||
+        (a.codOfic?.codDpto || '').toLowerCase().includes(q) ||
+        String(a.codOfic?.codOfic || '') === q
+      );
     }
-    if (filterAsigResponsable) {
-      const q = filterAsigResponsable.toLowerCase();
-      list = list.filter((a: any) => String(a.codResp).includes(q)); // En BD se almacena codResp (ID de responsable)
+    if (filterAsigResponsable.trim()) {
+      const q = filterAsigResponsable.trim().toLowerCase();
+      list = list.filter((a: any) => {
+        const nom = `${a.empleadoResponsable?.nombre || ''} ${a.empleadoResponsable?.apellido || ''}`.toLowerCase();
+        return nom.includes(q) || String(a.codResp).includes(q);
+      });
     }
     return list;
   }, [data, filterAsigOficina, filterAsigResponsable]);
@@ -488,6 +511,15 @@ export default function Reportes() {
         return (
           <div className="report-filters-grid">
             <div className="filter-item">
+              <label>Buscar Activo / Código</label>
+              <input
+                type="text"
+                placeholder="Escribir código, descripción, serie..."
+                value={filterInvBusqueda}
+                onChange={e => setFilterInvBusqueda(e.target.value)}
+              />
+            </div>
+            <div className="filter-item">
               <label>Grupo Contable</label>
               <select value={filterInvGrupo} onChange={e => setFilterInvGrupo(e.target.value)}>
                 <option value="">Todos los grupos...</option>
@@ -554,18 +586,24 @@ export default function Reportes() {
           <div className="report-filters-grid">
             <div className="filter-item">
               <label>Oficina / Unidad</label>
-              <select value={filterAsigOficina} onChange={e => setFilterAsigOficina(e.target.value)}>
-                <option value="">Todas las oficinas...</option>
+              <input
+                type="text"
+                list="reporte-oficinas-list"
+                placeholder="Escribir nombre o código de oficina..."
+                value={filterAsigOficina}
+                onChange={e => setFilterAsigOficina(e.target.value)}
+              />
+              <datalist id="reporte-oficinas-list">
                 {oficinas.map((o: any) => (
-                  <option key={o.codOfic} value={o.codOfic}>{o.desDpto}</option>
+                  <option key={o.codOfic} value={o.desDpto}>{o.codDpto}</option>
                 ))}
-              </select>
+              </datalist>
             </div>
             <div className="filter-item">
-              <label>ID de Responsable</label>
+              <label>Responsable</label>
               <input 
                 type="text" 
-                placeholder="ID de responsable..." 
+                placeholder="Escribir nombre o ID de responsable..." 
                 value={filterAsigResponsable} 
                 onChange={e => setFilterAsigResponsable(e.target.value)} 
               />
@@ -1925,9 +1963,6 @@ export default function Reportes() {
         <ul>
           <li className={selectedReport === 'inventario' ? 'active' : ''} onClick={() => setSelectedReport('inventario')}>
             Inventario General
-          </li>
-          <li className={selectedReport === 'depreciacion' ? 'active' : ''} onClick={() => setSelectedReport('depreciacion')}>
-            Estado de Depreciación
           </li>
           <li className={selectedReport === 'asignacion' ? 'active' : ''} onClick={() => setSelectedReport('asignacion')}>
             Asignación por Oficina
