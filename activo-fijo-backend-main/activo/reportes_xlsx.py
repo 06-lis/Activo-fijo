@@ -8,13 +8,27 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.chart import BarChart, DoughnutChart, Reference
 from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.series import DataPoint
+from openpyxl.formatting.rule import DataBarRule
 
 
 THIN_GRAY = Side(style='thin', color='CBD5E1')
 MED_NAVY = Side(style='medium', color='0D47A1')
 BORDER_CELL = Border(left=THIN_GRAY, right=THIN_GRAY, top=THIN_GRAY, bottom=THIN_GRAY)
 
-KPI_ACCENTS = ['2563EB', '0F766E', 'D97706', 'DC2626']
+KPI_ACCENTS = ['2563EB', '10B981', 'F59E0B', 'EF4444']
+POWERBI_PALETTE = [
+    '2563EB',  # Cobalt Blue
+    '10B981',  # Emerald
+    'F59E0B',  # Amber
+    '8B5CF6',  # Violet
+    '06B6D4',  # Cyan
+    'EF4444',  # Coral Red
+    'EC4899',  # Pink
+    '14B8A6',  # Teal
+    '4F46E5',  # Indigo
+    '84CC16',  # Lime
+]
 
 
 def _safe_num(val):
@@ -33,6 +47,12 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
     ws = wb.active
     ws.title = 'Resumen Ejecutivo'
     ws.views.sheetView[0].showGridLines = False
+
+    # Fondo tipo lienzo Power BI (#F1F5F9)
+    canvas_fill = PatternFill('solid', fgColor='F1F5F9')
+    for r_bg in range(1, 52):
+        for c_bg in range(1, 16):
+            ws.cell(row=r_bg, column=c_bg).fill = canvas_fill
 
     # Banner institucional (B1:M3)
     ws.merge_cells('B1:M1')
@@ -112,7 +132,7 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
             continue
 
         # Título de tabla resumen
-        ws.merge_cells(start_row=current_row, start_column=2, end_row=current_row, end_column=4)
+        ws.merge_cells(start_row=current_row, start_column=2, end_row=current_row, end_column=5 if es_moneda else 4)
         t_cell = ws.cell(row=current_row, column=2, value=titulo_bloque)
         t_cell.font = Font(name='Calibri', size=11, bold=True, color='0F172A')
         t_cell.alignment = Alignment(horizontal='left', vertical='center')
@@ -120,22 +140,24 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
 
         header_row = current_row + 1
         ws.row_dimensions[header_row].height = 22
-        headers_res = [col_cat, 'Cant.', col_val] if es_moneda else [col_cat, col_val]
+        headers_res = [col_cat, 'Cant.', col_val, '%'] if es_moneda else [col_cat, col_val, '%']
         for c_off, h_text in enumerate(headers_res):
             hc = ws.cell(row=header_row, column=2 + c_off, value=h_text)
             hc.font = Font(name='Calibri', size=10, bold=True, color='FFFFFF')
-            hc.fill = PatternFill('solid', fgColor='0D47A1')
+            hc.fill = PatternFill('solid', fgColor='1E3A8A')
             hc.alignment = Alignment(horizontal='left' if c_off == 0 else 'right', vertical='center')
             hc.border = BORDER_CELL
 
+        total_bloque = sum(float(item.get('valor', 0) or 0) for item in datos) or 1.0
         data_start = header_row + 1
         for i, item in enumerate(datos):
             row_num = data_start + i
-            ws.row_dimensions[row_num].height = 19
+            ws.row_dimensions[row_num].height = 20
             fill_row = PatternFill('solid', fgColor='F8FAFC' if i % 2 == 1 else 'FFFFFF')
+            val_num = float(item.get('valor', 0) or 0)
 
             c1 = ws.cell(row=row_num, column=2, value=str(item.get('label', '-')))
-            c1.font = Font(name='Calibri', size=10, color='1E293B')
+            c1.font = Font(name='Calibri', size=10, bold=True, color='1E293B')
             c1.alignment = Alignment(horizontal='left', vertical='center')
             c1.fill = fill_row
             c1.border = BORDER_CELL
@@ -148,72 +170,109 @@ def _build_resumen_sheet(wb, titulo, kpis, resumenes, total_rows):
                 c_qty.fill = fill_row
                 c_qty.border = BORDER_CELL
 
-                c_val = ws.cell(row=row_num, column=4, value=float(item.get('valor', 0)))
+                c_val = ws.cell(row=row_num, column=4, value=val_num)
                 c_val.font = Font(name='Calibri', size=10, bold=True, color='0F172A')
                 c_val.number_format = '#,##0.00'
                 c_val.alignment = Alignment(horizontal='right', vertical='center')
                 c_val.fill = fill_row
                 c_val.border = BORDER_CELL
+
+                c_pct = ws.cell(row=row_num, column=5, value=val_num / total_bloque)
+                c_pct.font = Font(name='Calibri', size=10, bold=True, color='2563EB')
+                c_pct.number_format = '0.0%'
+                c_pct.alignment = Alignment(horizontal='right', vertical='center')
+                c_pct.fill = fill_row
+                c_pct.border = BORDER_CELL
             else:
-                c_val = ws.cell(row=row_num, column=3, value=float(item.get('valor', 0)))
+                c_val = ws.cell(row=row_num, column=3, value=val_num)
                 c_val.font = Font(name='Calibri', size=10, bold=True, color='0F172A')
                 c_val.number_format = '#,##0'
                 c_val.alignment = Alignment(horizontal='right', vertical='center')
                 c_val.fill = fill_row
                 c_val.border = BORDER_CELL
 
+                c_pct = ws.cell(row=row_num, column=4, value=val_num / total_bloque)
+                c_pct.font = Font(name='Calibri', size=10, bold=True, color='2563EB')
+                c_pct.number_format = '0.0%'
+                c_pct.alignment = Alignment(horizontal='right', vertical='center')
+                c_pct.fill = fill_row
+                c_pct.border = BORDER_CELL
+
         data_end = data_start + len(datos) - 1
         val_col_idx = 4 if es_moneda else 3
+        pct_col_letter = get_column_letter(val_col_idx + 1)
+        ws.conditional_formatting.add(
+            f'{pct_col_letter}{data_start}:{pct_col_letter}{data_end}',
+            DataBarRule(start_type='num', start_value=0, end_type='max', color=POWERBI_PALETTE[r_idx % len(POWERBI_PALETTE)])
+        )
 
-        # Gráfico nativo Excel
+        # Gráfico nativo Excel con paleta Power BI
         if tipo_grafico == 'doughnut':
             chart = DoughnutChart()
             chart.holeSize = 55
             chart.title = titulo_bloque
-            chart.style = 10
+            chart.varyColors = True
             data_ref = Reference(ws, min_col=val_col_idx, min_row=header_row, max_row=data_end)
             cats_ref = Reference(ws, min_col=2, min_row=data_start, max_row=data_end)
             chart.add_data(data_ref, titles_from_data=True)
             chart.set_categories(cats_ref)
+            if chart.series:
+                pts = []
+                for p_idx in range(len(datos)):
+                    pt = DataPoint(idx=p_idx)
+                    pt.graphicalProperties.solidFill = POWERBI_PALETTE[p_idx % len(POWERBI_PALETTE)]
+                    pt.graphicalProperties.line.solidFill = 'FFFFFF'
+                    pts.append(pt)
+                chart.series[0].data_points = pts
             chart.dataLabels = DataLabelList()
             chart.dataLabels.showPercent = True
             chart.dataLabels.showVal = False
             chart.dataLabels.showCatName = False
             chart.dataLabels.showSerName = False
             chart.dataLabels.showLeaderLines = True
-            chart.holeSize = 55
             chart.legend.position = 'r'
             chart.width = 17.5
             chart.height = 9.5
         else:
             chart = BarChart()
             chart.type = 'bar' if tipo_grafico == 'barh' else 'col'
-            chart.style = 10
             chart.title = titulo_bloque
+            chart.varyColors = True
+            chart.gapWidth = 65
             chart.legend = None
             data_ref = Reference(ws, min_col=val_col_idx, min_row=header_row, max_row=data_end)
             cats_ref = Reference(ws, min_col=2, min_row=data_start, max_row=data_end)
             chart.add_data(data_ref, titles_from_data=True)
             chart.set_categories(cats_ref)
+            if chart.series:
+                pts = []
+                for p_idx in range(len(datos)):
+                    pt = DataPoint(idx=p_idx)
+                    pt.graphicalProperties.solidFill = POWERBI_PALETTE[p_idx % len(POWERBI_PALETTE)]
+                    pt.graphicalProperties.line.noFill = True
+                    pts.append(pt)
+                chart.series[0].data_points = pts
             chart.dataLabels = DataLabelList()
             chart.dataLabels.showVal = True
             chart.dataLabels.showSerName = False
             chart.dataLabels.showCatName = False
-            chart.y_axis.majorGridlines = None if tipo_grafico == 'barh' else chart.y_axis.majorGridlines
+            chart.y_axis.majorGridlines = None
+            chart.x_axis.majorGridlines = None
             chart.width = 17.5
             chart.height = 9.0
 
-        ws.add_chart(chart, f'F{current_row}')
+        ws.add_chart(chart, f'G{current_row}')
         current_row = max(data_end + 3, current_row + 19)
 
     # Anchos de columnas del Resumen Ejecutivo
     ws.column_dimensions['A'].width = 3
-    ws.column_dimensions['B'].width = 34
-    ws.column_dimensions['C'].width = 14
-    ws.column_dimensions['D'].width = 18
-    ws.column_dimensions['E'].width = 4
-    for col_let in ['F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']:
-        ws.column_dimensions[col_let].width = 13
+    ws.column_dimensions['B'].width = 30
+    ws.column_dimensions['C'].width = 12
+    ws.column_dimensions['D'].width = 16
+    ws.column_dimensions['E'].width = 11
+    ws.column_dimensions['F'].width = 3
+    for col_let in ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']:
+        ws.column_dimensions[col_let].width = 12
 
 
 def _build_detalle_sheet(wb, titulo, headers, rows):
