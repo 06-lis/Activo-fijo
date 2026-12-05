@@ -8,7 +8,6 @@ import {
   GET_LOGS_ASIGNADOS_PAGINADOS,
   GET_LOGS_DET_ASIG_PAGINADOS,
   GET_LOGS_OFICINA_PAGINADOS,
-  GET_LOGS_DET_REVAL_PAGINADOS,
   GET_LOGS_BAJA_ACT_PAGINADOS
 } from '../graphql/queries';
 
@@ -18,7 +17,7 @@ export default function Logs() {
   const { user } = useAuth();
   const puedeVerAuditoria = user?.esAdmin || user?.permisos.includes('ver_auditoria');
 
-  const [activeTab, setActiveTab] = useState<'activos' | 'ingresos' | 'asignaciones' | 'det_asignaciones' | 'oficinas' | 'revaluos' | 'bajas'>('activos');
+  const [activeTab, setActiveTab] = useState<'activos' | 'ingresos' | 'asignaciones' | 'det_asignaciones' | 'oficinas' | 'bajas'>('activos');
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
 
@@ -34,7 +33,6 @@ export default function Logs() {
   const { data: dataAsignados, loading: loadingAsignados } = useQuery(GET_LOGS_ASIGNADOS_PAGINADOS, { variables, skip: activeTab !== 'asignaciones' });
   const { data: dataDetAsig, loading: loadingDetAsig } = useQuery(GET_LOGS_DET_ASIG_PAGINADOS, { variables, skip: activeTab !== 'det_asignaciones' });
   const { data: dataOficina, loading: loadingOficina } = useQuery(GET_LOGS_OFICINA_PAGINADOS, { variables, skip: activeTab !== 'oficinas' });
-  const { data: dataDetReval, loading: loadingDetReval } = useQuery(GET_LOGS_DET_REVAL_PAGINADOS, { variables, skip: activeTab !== 'revaluos' });
   const { data: dataBajaAct, loading: loadingBajaAct } = useQuery(GET_LOGS_BAJA_ACT_PAGINADOS, { variables, skip: activeTab !== 'bajas' });
 
 
@@ -71,12 +69,6 @@ export default function Logs() {
           totalCount: dataOficina?.todosLogsOficinaPaginados?.totalCount || 0,
           loading: loadingOficina
         };
-      case 'revaluos':
-        return {
-          currentList: dataDetReval?.todosLogsDetRevalPaginados?.results || [],
-          totalCount: dataDetReval?.todosLogsDetRevalPaginados?.totalCount || 0,
-          loading: loadingDetReval
-        };
       case 'bajas':
         return {
           currentList: dataBajaAct?.todosLogsBajaActPaginados?.results || [],
@@ -93,7 +85,6 @@ export default function Logs() {
     dataAsignados, loadingAsignados,
     dataDetAsig, loadingDetAsig,
     dataOficina, loadingOficina,
-    dataDetReval, loadingDetReval,
     dataBajaAct, loadingBajaAct
   ]);
 
@@ -157,7 +148,6 @@ export default function Logs() {
           { id: 'asignaciones', label: 'Asignaciones' },
           { id: 'det_asignaciones', label: 'Detalle Asignaciones' },
           { id: 'oficinas', label: 'Oficinas' },
-          { id: 'revaluos', label: 'Revalúos' },
           { id: 'bajas', label: 'Bajas' }
         ].map(tab => (
           <button
@@ -267,18 +257,6 @@ export default function Logs() {
                   <th className="px-4 py-3">Operación</th>
                 </tr>
               )}
-              {activeTab === 'revaluos' && (
-                <tr>
-                  <th className="px-4 py-3">ID</th>
-                  <th className="px-4 py-3">Cod Reval</th>
-                  <th className="px-4 py-3">Nro Activo</th>
-                  <th className="px-4 py-3">Vida Útil (Mes/Año)</th>
-                  <th className="px-4 py-3">Costo</th>
-                  <th className="px-4 py-3">Fecha Reval</th>
-                  <th className="px-4 py-3">Fecha Log</th>
-                  <th className="px-4 py-3">Operación</th>
-                </tr>
-              )}
               {activeTab === 'bajas' && (
                 <tr>
                   <th className="px-4 py-3">ID</th>
@@ -373,19 +351,6 @@ export default function Logs() {
                   </td>
                   <td className="px-4 py-2.5 text-xs text-slate-500">{formatDateTime(item.fechaMe)}</td>
                   <td className="px-4 py-2.5">{getTipoActualLabel(item.tipoMe)}</td>
-                </tr>
-              ))}
-
-              {activeTab === 'revaluos' && paginatedList.map((item: any) => (
-                <tr key={item.id} className="hover:bg-slate-50 transition">
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500">#{item.id}</td>
-                  <td className="px-4 py-2.5 text-slate-600 font-semibold">Resol. #{item.codReval}</td>
-                  <td className="px-4 py-2.5 text-xs font-semibold text-blue-600">Activo #{item.nroActivo}</td>
-                  <td className="px-4 py-2.5 text-xs">{item.vidaUtilMes} mes / {item.vidaUtilAno} año</td>
-                  <td className="px-4 py-2.5 font-medium text-emerald-600">Bs. {parseFloat(item.costo).toLocaleString('es-BO', { minimumFractionDigits: 2 })}</td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">{item.fechaReval || '-'}</td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">{formatDateTime(item.fechaActual)}</td>
-                  <td className="px-4 py-2.5">{getTipoActualLabel(item.tipoActual)}</td>
                 </tr>
               ))}
 

@@ -65,9 +65,9 @@ export default function GestionarIncidencias() {
   const [filtroEstado, setFiltroEstado] = useState<string>('TODOS');
   const [filtroBusqueda, setFiltroBusqueda] = useState<string>('');
 
-  // Edición rápida de estado
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editEstado, setEditEstado] = useState('');
+  // Modal de atención de incidencia
+  const [atenderInc, setAtenderInc] = useState<any>(null);
+  const [editEstado, setEditEstado] = useState('A');
   const [editObs, setEditObs] = useState('');
 
   // Modal para reportar nueva incidencia
@@ -82,7 +82,6 @@ export default function GestionarIncidencias() {
 
   const estadoLabel: Record<string, string> = {
     P: 'Pendiente',
-    E: 'En proceso',
     A: 'Atendida',
     C: 'Cerrada',
   };
@@ -114,21 +113,21 @@ export default function GestionarIncidencias() {
 
   const handleAtender = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editEstado) {
+    if (!atenderInc || !editEstado) {
       alert('Seleccione un estado de atención.');
       return;
     }
     try {
       await atenderIncidencia({
         variables: {
-          nroIncidencia: editingId,
+          nroIncidencia: atenderInc.nroIncidencia,
           estado: editEstado,
           observacionAtencion: editObs || null,
         },
       });
       showToast('Incidencia actualizada correctamente.');
-      setEditingId(null);
-      setEditEstado('');
+      setAtenderInc(null);
+      setEditEstado('A');
       setEditObs('');
       refetch();
     } catch (err: any) {
@@ -190,7 +189,6 @@ export default function GestionarIncidencias() {
   }
 
   const conteoPendientes = incidencias.filter((i: any) => i.estado === 'P').length;
-  const conteoProceso = incidencias.filter((i: any) => i.estado === 'E').length;
   const conteoAtendidas = incidencias.filter((i: any) => i.estado === 'A' || i.estado === 'C').length;
 
   return (
@@ -219,11 +217,6 @@ export default function GestionarIncidencias() {
         </div>
 
         <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div style={{ fontSize: '0.72rem', color: '#1d4ed8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '.3px' }}>En Proceso</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#2563eb', marginTop: '4px' }}>{conteoProceso}</div>
-        </div>
-
-        <div style={{ background: 'var(--bg-white)', border: '1px solid var(--border)', borderRadius: '8px', padding: '1rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
           <div style={{ fontSize: '0.72rem', color: '#15803d', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '.3px' }}>Atendidas / Cerradas</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#16a34a', marginTop: '4px' }}>{conteoAtendidas}</div>
         </div>
@@ -249,7 +242,6 @@ export default function GestionarIncidencias() {
           {[
             { id: 'TODOS', label: 'Todas' },
             { id: 'P', label: 'Pendientes' },
-            { id: 'E', label: 'En proceso' },
             { id: 'A', label: 'Atendidas' },
             { id: 'C', label: 'Cerradas' },
           ].map(tab => (
@@ -313,157 +305,197 @@ export default function GestionarIncidencias() {
                 </td>
               </tr>
             )}
-            {incidenciasFiltradas.map((inc: any) => {
-              const isEditing = editingId === inc.nroIncidencia;
-              return (
-                <tr key={inc.nroIncidencia} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
-                    INC-{inc.nroIncidencia}
-                  </td>
-                  <td style={{ padding: '10px 12px' }}>
-                    <div style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0f172a' }}>
-                      {inc.nroActivo?.codActivo}
+            {incidenciasFiltradas.map((inc: any) => (
+              <tr key={inc.nroIncidencia} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#1a3c6e' }}>
+                  INC-{inc.nroIncidencia}
+                </td>
+                <td style={{ padding: '10px 12px' }}>
+                  <div style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0f172a' }}>
+                    {inc.nroActivo?.codActivo}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                    {inc.nroActivo?.descripcion}
+                  </div>
+                </td>
+                <td style={{ padding: '10px 12px' }}>
+                  <div style={{ fontWeight: 600, color: '#1e293b' }}>
+                    {inc.idEmpleado?.nombre} {inc.idEmpleado?.apellido}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                    C.I.: {inc.idEmpleado?.numeroDocumento || '-'}
+                  </div>
+                </td>
+                <td style={{ padding: '10px 12px', color: '#1e293b' }}>
+                  <div>{inc.descripcion}</div>
+                  {inc.observacionAtencion && (
+                    <div style={{ marginTop: '4px', fontSize: '0.74rem', color: '#0369a1', background: '#f0f9ff', padding: '2px 6px', borderRadius: '4px', display: 'inline-block' }}>
+                      Nota de atención: {inc.observacionAtencion}
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                      {inc.nroActivo?.descripcion}
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 12px' }}>
-                    <div style={{ fontWeight: 600, color: '#1e293b' }}>
-                      {inc.idEmpleado?.nombre} {inc.idEmpleado?.apellido}
-                    </div>
-                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                      C.I.: {inc.idEmpleado?.numeroDocumento || '-'}
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 12px', color: '#1e293b' }}>
-                    <div>{inc.descripcion}</div>
-                    {inc.observacionAtencion && (
-                      <div style={{ marginTop: '4px', fontSize: '0.74rem', color: '#0369a1', background: '#f0f9ff', padding: '2px 6px', borderRadius: '4px', display: 'inline-block' }}>
-                        Nota de atención: {inc.observacionAtencion}
-                      </div>
-                    )}
-                  </td>
-                  <td style={{ padding: '10px 12px', color: '#64748b', fontSize: '0.78rem' }}>
-                    {inc.fechaReporte || '-'}
-                  </td>
-                  <td style={{ padding: '10px 12px' }}>
-                    <span
+                  )}
+                </td>
+                <td style={{ padding: '10px 12px', color: '#64748b', fontSize: '0.78rem' }}>
+                  {inc.fechaReporte || '-'}
+                </td>
+                <td style={{ padding: '10px 12px' }}>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      padding: '3px 8px',
+                      borderRadius: '4px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      background:
+                        inc.estado === 'P'
+                          ? '#fef3c7'
+                          : inc.estado === 'A'
+                          ? '#dcfce7'
+                          : '#f1f5f9',
+                      color:
+                        inc.estado === 'P'
+                          ? '#b45309'
+                          : inc.estado === 'A'
+                          ? '#15803d'
+                          : '#475569',
+                    }}
+                  >
+                    {estadoLabel[inc.estado] || inc.estado}
+                  </span>
+                </td>
+                <td style={{ padding: '10px 12px', textAlign: 'center' }}>
+                  {inc.estado === 'P' && puedeAtender ? (
+                    <button
+                      onClick={() => {
+                        setAtenderInc(inc);
+                        setEditEstado('A');
+                        setEditObs(inc.observacionAtencion || '');
+                      }}
                       style={{
-                        display: 'inline-block',
-                        padding: '3px 8px',
+                        padding: '5px 12px',
                         borderRadius: '4px',
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        background:
-                          inc.estado === 'P'
-                            ? '#fef3c7'
-                            : inc.estado === 'E'
-                            ? '#dbeafe'
-                            : inc.estado === 'A'
-                            ? '#dcfce7'
-                            : '#f1f5f9',
-                        color:
-                          inc.estado === 'P'
-                            ? '#b45309'
-                            : inc.estado === 'E'
-                            ? '#1d4ed8'
-                            : inc.estado === 'A'
-                            ? '#15803d'
-                            : '#475569',
+                        background: '#1a3c6e',
+                        color: '#ffffff',
+                        border: 'none',
+                        fontWeight: 600,
+                        fontSize: '0.75rem',
+                        cursor: 'pointer',
                       }}
                     >
-                      {estadoLabel[inc.estado] || inc.estado}
+                      Atender
+                    </button>
+                  ) : (
+                    <span style={{ fontSize: '0.78rem', color: '#64748b', fontFamily: 'monospace' }}>
+                      {inc.fechaResolucion || inc.fechaReporte || '-'}
                     </span>
-                  </td>
-                  <td style={{ padding: '10px 12px', textAlign: 'center' }}>
-                    {isEditing ? (
-                      <form onSubmit={handleAtender} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <select
-                          value={editEstado}
-                          onChange={e => setEditEstado(e.target.value)}
-                          style={{ padding: '4px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }}
-                        >
-                          <option value="P">Pendiente</option>
-                          <option value="E">En proceso</option>
-                          <option value="A">Atendida</option>
-                          <option value="C">Cerrada</option>
-                        </select>
-                        <input
-                          type="text"
-                          value={editObs}
-                          onChange={e => setEditObs(e.target.value)}
-                          placeholder="Observación técnica..."
-                          style={{ padding: '4px 6px', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '0.75rem' }}
-                        />
-                        <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
-                          <button
-                            type="submit"
-                            style={{
-                              padding: '4px 8px',
-                              borderRadius: '4px',
-                              background: '#1a3c6e',
-                              color: '#ffffff',
-                              border: 'none',
-                              fontWeight: 700,
-                              fontSize: '0.72rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Guardar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingId(null);
-                              setEditEstado('');
-                              setEditObs('');
-                            }}
-                            style={{
-                              padding: '4px 8px',
-                              borderRadius: '4px',
-                              background: '#f1f5f9',
-                              color: '#475569',
-                              border: '1px solid #cbd5e1',
-                              fontWeight: 600,
-                              fontSize: '0.72rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      puedeAtender && (
-                        <button
-                          onClick={() => {
-                            setEditingId(inc.nroIncidencia);
-                            setEditEstado(inc.estado);
-                            setEditObs(inc.observacionAtencion || '');
-                          }}
-                          style={{
-                            padding: '4px 10px',
-                            borderRadius: '4px',
-                            background: '#ffffff',
-                            color: '#1a3c6e',
-                            border: '1px solid #cbd5e1',
-                            fontWeight: 600,
-                            fontSize: '0.75rem',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Atender
-                        </button>
-                      )
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
+
+      {/* Modal Centrado para Atender Incidencia */}
+      {atenderInc && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem',
+          }}
+        >
+          <div
+            style={{
+              background: '#ffffff',
+              borderRadius: '8px',
+              maxWidth: '500px',
+              width: '100%',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.18)',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                background: '#1a3c6e',
+                color: '#ffffff',
+                padding: '1rem 1.25rem',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.4px' }}>
+                Atender Incidencia INC-{atenderInc.nroIncidencia}
+              </h3>
+              <button
+                onClick={() => setAtenderInc(null)}
+                style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '1.2rem', cursor: 'pointer', lineHeight: 1 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleAtender} style={{ padding: '1.25rem' }}>
+              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px 12px', marginBottom: '1rem', fontSize: '0.82rem' }}>
+                <div><strong>Activo:</strong> {atenderInc.nroActivo?.codActivo} — {atenderInc.nroActivo?.descripcion}</div>
+                <div style={{ marginTop: '4px' }}><strong>Reporta:</strong> {atenderInc.idEmpleado?.nombre} {atenderInc.idEmpleado?.apellido}</div>
+                <div style={{ marginTop: '4px', color: '#475569' }}><strong>Problema:</strong> {atenderInc.descripcion}</div>
+              </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
+                  Resolución / Estado *
+                </label>
+                <select
+                  value={editEstado}
+                  onChange={e => setEditEstado(e.target.value)}
+                  style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.84rem', background: '#f8fafc' }}
+                >
+                  <option value="A">Atendida</option>
+                  <option value="C">Cerrada</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '4px', textTransform: 'uppercase' }}>
+                  Observación Técnica / Detalle de Atención
+                </label>
+                <textarea
+                  value={editObs}
+                  onChange={e => setEditObs(e.target.value)}
+                  rows={3}
+                  placeholder="Describa la reparación, revisión o solución realizada..."
+                  style={{ width: '100%', padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.84rem', background: '#f8fafc' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '1rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setAtenderInc(null)}
+                  style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', color: '#475569', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  style={{ padding: '8px 20px', border: 'none', borderRadius: '6px', background: '#1a3c6e', color: '#ffffff', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+                >
+                  Guardar Atención
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal para Reportar Nueva Incidencia */}
       {modalAbierto && (

@@ -132,6 +132,7 @@ export default function Reportes() {
 
   const [selectedReport, setSelectedReport] = useState<'inventario' | 'depreciacion' | 'asignacion' | 'transferencia' | 'solicitud' | 'bajas'>('inventario');
   const [maximizedChart, setMaximizedChart] = useState<string | null>(null);
+  const [exportandoXlsx, setExportandoXlsx] = useState(false);
 
   // Estados de Filtros
   // Reporte 1: Inventario General
@@ -394,110 +395,163 @@ export default function Reportes() {
     return Object.values(map).sort((x, y) => y.valor - x.valor);
   }, [bajasFiltradas]);
 
-  // ==================== OPERACIONES DE EXPORTACIÓN ====================
-  const exportarCSV = (tipo: string) => {
+  // ==================== OPERACIONES DE EXPORTACIÓN (.XLSX CON GRÁFICOS) ====================
+  const exportarExcel = async (tipo: string) => {
     let headers: string[] = [];
-    let rows: string[][] = [];
-    let filename = `Reporte_${tipo}_${new Date().toISOString().slice(0, 10)}.csv`;
+    let rows: any[][] = [];
+    let titulo = getReportTitle();
+    let kpis: { label: string; value: string }[] = [];
+    let resumenes: any[] = [];
 
     if (tipo === 'inventario') {
       headers = ['Código de Activo', 'Descripción', 'Grupo Contable', 'Marca', 'Modelo', 'Estado Físico', 'Condición', 'Fecha Adquisición', 'Valor Original (Bs)'];
       rows = inventarioFiltrado.map((a: any) => [
         a.codActivo || '-',
-        `"${(a.descripcion || '').replace(/"/g, '""')}"`,
-        `"${a.codGrupo?.desGrupo || '-'}"`,
-        `"${a.codMarca?.desMarca || '-'}"`,
-        `"${a.codModelo?.desModelo || '-'}"`,
+        a.descripcion || '',
+        a.codGrupo?.desGrupo || '-',
+        a.codMarca?.desMarca || '-',
+        a.codModelo?.desModelo || '-',
         a.codEstado?.desEstado || '-',
         a.codCond?.desCond || '-',
         a.fecAdqui || '-',
-        String(a.monto || 0)
+        Number(a.monto || 0)
       ]);
-    } else if (tipo === 'depreciacion') {
-      headers = ['Código de Activo', 'Descripción', 'Grupo Contable', 'Costo Original (Bs)', 'Depreciación Período (Bs)', 'Depreciación Acumulada (Bs)', 'Valor Residual Neto (Bs)', '% Depreciado'];
-      rows = depreciacionFiltrada.map((d: any) => {
-        const costo = d.nroActivo?.monto || 0;
-        const pct = costo > 0 ? ((d.acumulada / costo) * 100).toFixed(1) : '0.0';
-        return [
-          d.nroActivo?.codActivo || '-',
-          `"${(d.nroActivo?.descripcion || '').replace(/"/g, '""')}"`,
-          `"${d.nroActivo?.codGrupo?.desGrupo || '-'}"`,
-          String(costo),
-          String(d.depresiacion || 0),
-          String(d.acumulada || 0),
-          String(d.valorActual || 0),
-          pct
-        ];
-      });
+      const totalAmt = inventarioFiltrado.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
+      kpis = [
+        { label: 'Total Activos', value: `${inventarioFiltrado.length} uds.` },
+        { label: 'Valor Inventario', value: `Bs ${totalAmt.toLocaleString('es-BO', { minimumFractionDigits: 2 })}` },
+        { label: 'Grupos Activos', value: `${inventarioChartData.length}` },
+      ];
+      resumenes = [
+        {
+          titulo: 'Valoración por Grupo Contable',
+          tipoGrafico: 'barh',
+          colCategoria: 'Grupo Contable',
+          colValor: 'Valor (Bs)',
+          esMoneda: true,
+          datos: inventarioChartData.slice(0, 10),
+        }
+      ];
     } else if (tipo === 'asignacion') {
-      headers = ['Código Asignación', 'Fecha Registro', 'Código Responsable', 'Tipo de Asignación', 'Oficina / Unidad', 'Nivel Oficina', 'Total Activos Custodiados', 'Valor Total Custodiado (Bs)'];
+      headers = ['Código Asignación', 'Fecha Registro', 'Responsable', 'Tipo de Asignación', 'Oficina / Unidad', 'Nivel Oficina', 'Total Activos', 'Valor Total Custodiado (Bs)'];
       rows = asignacionFiltrada.map((as: any) => {
         const qty = as.inDetAsigSet?.reduce((acc: number, curr: any) => acc + (curr.cantidad || 1), 0) || 0;
         const val = as.inDetAsigSet?.reduce((acc: number, curr: any) => acc + ((curr.nroActivo?.monto || 0) * (curr.cantidad || 1)), 0) || 0;
+        const respName = as.empleadoResponsable
+          ? `${as.empleadoResponsable.nombre} ${as.empleadoResponsable.apellido}`.trim()
+          : `Resp #${as.codResp}`;
         return [
-          `#${as.codAsig}`,
+          `ASIG-${as.codAsig}`,
           as.fechaAsig || '-',
-          `Resp #${as.codResp}`,
+          respName,
           as.tipoAsig?.des || '-',
-          `"${as.codOfic?.desDpto || '-'}"`,
-          String(as.codOfic?.nivel || 0),
-          String(qty),
-          String(val)
+          as.codOfic?.desDpto || '-',
+          Number(as.codOfic?.nivel || 0),
+          Number(qty),
+          Number(val)
         ];
       });
+      const officesCount = new Set(asignacionFiltrada.map((a: any) => a.codOfic?.codOfic)).size;
+      const totalCust = asignacionFiltrada.reduce((acc: number, curr: any) => {
+        const sub = curr.inDetAsigSet?.reduce((a2: number, d: any) => a2 + ((parseFloat(d.nroActivo?.monto) || 0) * (d.cantidad || 1)), 0) || 0;
+        return acc + sub;
+      }, 0);
+      kpis = [
+        { label: 'Asignaciones Vigentes', value: `${asignacionFiltrada.length}` },
+        { label: 'Oficinas con Custodia', value: `${officesCount}` },
+        { label: 'Valor Custodiado', value: `Bs ${totalCust.toLocaleString('es-BO', { minimumFractionDigits: 2 })}` },
+      ];
+      resumenes = [
+        {
+          titulo: 'Top Oficinas por Valor en Custodia',
+          tipoGrafico: 'barh',
+          colCategoria: 'Oficina',
+          colValor: 'Valor (Bs)',
+          esMoneda: true,
+          datos: asignacionChartData,
+        }
+      ];
     } else if (tipo === 'transferencia') {
       headers = ['Nro Transferencia', 'Fecha Movimiento', 'Estado', 'Oficina Remitente', 'Oficina Destinataria', 'Activos Transferidos'];
       rows = transferenciaFiltrada.map((t: any) => {
         const assetsText = t.inDetTranfSet?.map((d: any) => `${d.nroActivo?.codActivo || ''} (${d.nroActivo?.descripcion || ''})`).join(', ') || '-';
         const labels: Record<string, string> = { 'P': 'Pendiente', 'A': 'Aprobada', 'C': 'Completada', 'R': 'Rechazada' };
         return [
-          `#${t.codTransf}`,
+          `TR-${t.codTransf}`,
           t.fechaTransf || '-',
           labels[t.estado] || t.estado,
-          `"${t.codOfiRem?.desDpto || '-'}"`,
-          `"${t.codOfiDest?.desDpto || '-'}"`,
-          `"${assetsText.replace(/"/g, '""')}"`
+          t.codOfiRem?.desDpto || '-',
+          t.codOfiDest?.desDpto || '-',
+          assetsText
         ];
       });
-    } else if (tipo === 'solicitud') {
-      headers = ['Nro Solicitud', 'Gestión Anual', 'Estructura Prog.', 'Concepto / Glosa', 'Fecha Solicitud', 'Solicitado Por', 'Autorizador Resp.', 'Estado Proceso'];
-      rows = solicitudFiltrada.map((s: any) => {
-        const labels: Record<string, string> = { 'A': 'Pendiente', 'P': 'Aprobada', 'R': 'Rechazada', 'B': 'Anulada' };
-        return [
-          `#${s.nroSol}`,
-          String(s.gestion),
-          s.codEstprog || '-',
-          `"${(s.glosa || '').replace(/"/g, '""')}"`,
-          s.fecha || '-',
-          `"${s.empSol ? `${s.empSol.codEmp?.nombre || ''} ${s.empSol.codEmp?.apellido || ''}`.trim() : '-'}"`,
-          `"${s.empResp ? `${s.empResp.codEmp?.nombre || ''} ${s.empResp.codEmp?.apellido || ''}`.trim() : '-'}"`,
-          labels[s.aB] || s.aB
-        ];
-      });
+      const completed = transferenciaFiltrada.filter((t: any) => t.estado === 'C').length;
+      kpis = [
+        { label: 'Total Transferencias', value: `${transferenciaFiltrada.length}` },
+        { label: 'Completadas', value: `${completed}` },
+        { label: 'Pendientes / Aprobadas', value: `${transferenciaFiltrada.length - completed}` },
+      ];
+      resumenes = [
+        {
+          titulo: 'Transferencias por Estado',
+          tipoGrafico: 'doughnut',
+          colCategoria: 'Estado',
+          colValor: 'Cantidad',
+          esMoneda: false,
+          datos: transferenciaChartData.map(x => ({ label: x.label, valor: x.count, cantidad: x.count })),
+        }
+      ];
     } else if (tipo === 'bajas') {
       headers = ['Código de Activo', 'Descripción', 'Grupo Contable', 'Marca', 'Modelo', 'Fecha Adquisición', 'Costo Eliminado (Bs)'];
       rows = bajasFiltradas.map((a: any) => [
         a.codActivo || '-',
-        `"${(a.descripcion || '').replace(/"/g, '""')}"`,
-        `"${a.codGrupo?.desGrupo || '-'}"`,
-        `"${a.codMarca?.desMarca || '-'}"`,
-        `"${a.codModelo?.desModelo || '-'}"`,
+        a.descripcion || '',
+        a.codGrupo?.desGrupo || '-',
+        a.codMarca?.desMarca || '-',
+        a.codModelo?.desModelo || '-',
         a.fecAdqui || '-',
-        String(a.monto || 0)
+        Number(a.monto || 0)
       ]);
+      const totalBaja = bajasFiltradas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
+      kpis = [
+        { label: 'Bajas Efectivas', value: `${bajasFiltradas.length} uds.` },
+        { label: 'Valor Neto Retirado', value: `Bs ${totalBaja.toLocaleString('es-BO', { minimumFractionDigits: 2 })}` },
+      ];
+      resumenes = [
+        {
+          titulo: 'Bajas por Grupo Contable',
+          tipoGrafico: 'doughnut',
+          colCategoria: 'Grupo Contable',
+          colValor: 'Cantidad',
+          esMoneda: false,
+          datos: bajasChartData.map(x => ({ label: x.label, valor: x.cantidad, cantidad: x.cantidad })),
+        }
+      ];
     }
 
-    // Exportación con BOM de UTF-8 para Excel en español y punto y coma
-    const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map((e: string[]) => e.join(";"))].join("\n");
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    setExportandoXlsx(true);
+    try {
+      const apiHost = window.location.hostname || 'localhost';
+      const resp = await fetch(`http://${apiHost}:8000/export_reporte_xlsx/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo, titulo, kpis, resumenes, headers, rows }),
+      });
+      if (!resp.ok) throw new Error('No se pudo generar el archivo XLSX');
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Reporte_${tipo}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      alert('Error al exportar Excel: ' + err.message);
+    } finally {
+      setExportandoXlsx(false);
+    }
   };
 
   const handlePrint = () => {
@@ -1970,9 +2024,6 @@ export default function Reportes() {
           <li className={selectedReport === 'transferencia' ? 'active' : ''} onClick={() => setSelectedReport('transferencia')}>
             Historial Transferencias
           </li>
-          <li className={selectedReport === 'solicitud' ? 'active' : ''} onClick={() => setSelectedReport('solicitud')}>
-            Solicitudes de Compra
-          </li>
           <li className={selectedReport === 'bajas' ? 'active' : ''} onClick={() => setSelectedReport('bajas')}>
             Bajas de Activos
           </li>
@@ -2005,8 +2056,8 @@ export default function Reportes() {
                 <button className="btn btn-secondary" onClick={handlePrint}>
                   Imprimir Reporte
                 </button>
-                <button className="btn btn-success" onClick={() => exportarCSV(selectedReport)}>
-                  Exportar CSV (Excel)
+                <button className="btn btn-success" onClick={() => exportarExcel(selectedReport)} disabled={exportandoXlsx}>
+                  {exportandoXlsx ? 'Generando Excel...' : 'Exportar Excel (.xlsx)'}
                 </button>
               </div>
             )}
