@@ -5,30 +5,46 @@ import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import DashboardEjecutivo, { BarraPestanas } from '../components/DashboardEjecutivo';
 
-type PeriodoFiltro = 'mes' | 'semestre' | 'anio' | 'todo';
+type PeriodoFiltro = 'mes' | 'sem1' | 'sem2' | 'anio' | 'todo' | 'custom';
 
 const PERIODO_LABELS: Record<PeriodoFiltro, string> = {
   mes: 'Este Mes',
-  semestre: 'Último Semestre',
-  anio: 'Año Actual (Gestión)',
+  sem1: '1er Semestre',
+  sem2: '2do Semestre',
+  anio: 'Año Actual',
   todo: 'Histórico Total',
+  custom: 'Personalizado',
 };
 
-function estaEnPeriodo(fechaStr: string | null | undefined, periodo: PeriodoFiltro): boolean {
-  if (periodo === 'todo') return true;
-  if (!fechaStr) return false;
-  const d = new Date(fechaStr.slice(0, 10) + 'T00:00:00');
-  if (isNaN(d.getTime())) return false;
+function formatIso(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getRangoPeriodo(p: PeriodoFiltro): { desde: string; hasta: string } {
   const hoy = new Date();
-  if (periodo === 'mes') {
-    return d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth();
+  const y = hoy.getFullYear();
+  if (p === 'mes') {
+    const ini = new Date(y, hoy.getMonth(), 1);
+    const fin = new Date(y, hoy.getMonth() + 1, 0);
+    return { desde: formatIso(ini), hasta: formatIso(fin) };
   }
-  if (periodo === 'semestre') {
-    const limite = new Date(hoy);
-    limite.setMonth(limite.getMonth() - 6);
-    return d >= limite && d <= hoy;
-  }
-  return d.getFullYear() === hoy.getFullYear();
+  if (p === 'sem1') return { desde: `${y}-01-01`, hasta: `${y}-06-30` };
+  if (p === 'sem2') return { desde: `${y}-07-01`, hasta: `${y}-12-31` };
+  if (p === 'anio') return { desde: `${y}-01-01`, hasta: `${y}-12-31` };
+  return { desde: '', hasta: '' };
+}
+
+function estaEnRango(fechaStr: string | null | undefined, desde: string, hasta: string): boolean {
+  if (!desde && !hasta) return true;
+  if (!fechaStr) return false;
+  const f = fechaStr.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+  if (desde && f < desde) return false;
+  if (hasta && f > hasta) return false;
+  return true;
 }
 
 type ExcelValue = string | number | null | undefined;
@@ -237,6 +253,27 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('resumen');
   const [periodo, setPeriodo] = useState<PeriodoFiltro>('anio');
+  const [fechaDesde, setFechaDesde] = useState<string>(() => getRangoPeriodo('anio').desde);
+  const [fechaHasta, setFechaHasta] = useState<string>(() => getRangoPeriodo('anio').hasta);
+
+  const seleccionarPeriodoRapido = (p: PeriodoFiltro) => {
+    setPeriodo(p);
+    const { desde, hasta } = getRangoPeriodo(p);
+    setFechaDesde(desde);
+    setFechaHasta(hasta);
+  };
+
+  const periodoLabel = useMemo(() => {
+    if (periodo === 'todo' && !fechaDesde && !fechaHasta) return 'Histórico Total';
+    if (periodo === 'custom') {
+      if (fechaDesde && fechaHasta) return `${fechaDesde} al ${fechaHasta}`;
+      if (fechaDesde) return `Desde ${fechaDesde}`;
+      if (fechaHasta) return `Hasta ${fechaHasta}`;
+      return 'Histórico Total';
+    }
+    return `${PERIODO_LABELS[periodo]} (${fechaDesde} al ${fechaHasta})`;
+  }, [periodo, fechaDesde, fechaHasta]);
+
   const { data, loading, error } = useQuery(GET_DASHBOARD_DATA, {
     fetchPolicy: 'cache-and-network'
   });
@@ -247,13 +284,13 @@ export default function Dashboard() {
   const puedeVerAsignaciones = !!(user?.esAdmin || user?.permisos?.includes('ver_asignaciones'));
   const puedeVerBajas = !!(user?.esAdmin || user?.permisos?.includes('ver_bajas'));
 
-  // Calculations (filtered by periodo where applicable)
+  // Calculations (filtered by fechaDesde / fechaHasta)
   const statsActivos = useMemo(() => {
     if (!data?.todosActivos) return null;
     const list = data.todosActivos;
     const activos = list.filter((a: any) => a.aB !== 'B');
     const bajas = list.filter((a: any) => a.aB === 'B');
-    const enPeriodo = activos.filter((a: any) => estaEnPeriodo(a.fecAdqui, periodo));
+    const enPeriodo = activos.filter((a: any) => estaEnRango(a.fecAdqui, fechaDesde, fechaHasta));
     const totalValoration = activos.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
     const valPeriodo = enPeriodo.reduce((acc: number, curr: any) => acc + (parseFloat(curr.monto) || 0), 0);
     return {
@@ -265,16 +302,16 @@ export default function Dashboard() {
       enPeriodoCount: enPeriodo.length,
       enPeriodoVal: valPeriodo,
     };
-  }, [data, periodo]);
+  }, [data, fechaDesde, fechaHasta]);
 
   const statsIngresos = useMemo(() => {
     if (!data?.todosIngresos) return null;
     const list = data.todosIngresos;
     const filtrados = list.filter((i: any) =>
-      periodo === 'todo'
+      !fechaDesde && !fechaHasta
         ? true
         : i.fechaRecep
-        ? estaEnPeriodo(i.fechaRecep, periodo)
+        ? estaEnRango(i.fechaRecep, fechaDesde, fechaHasta)
         : periodo === 'anio' && Number(i.gestion) === new Date().getFullYear()
     );
     const activos = filtrados.filter((i: any) => i.estado === 'A' || i.estado === '1');
@@ -284,23 +321,23 @@ export default function Dashboard() {
       activosCount: activos.length,
       recientes: filtrados.slice(-4).reverse()
     };
-  }, [data, periodo]);
+  }, [data, fechaDesde, fechaHasta, periodo]);
 
   const statsAsignaciones = useMemo(() => {
     if (!data?.todasAsignaciones) return null;
     const list = data.todasAsignaciones;
     const activas = list.filter((a: any) => a.estado === 'A');
-    const enPeriodo = list.filter((a: any) => estaEnPeriodo(a.fechaAsig, periodo));
+    const enPeriodo = list.filter((a: any) => estaEnRango(a.fechaAsig, fechaDesde, fechaHasta));
     return {
       total: list.length,
       activasCount: activas.length,
       enPeriodoCount: enPeriodo.length,
     };
-  }, [data, periodo]);
+  }, [data, fechaDesde, fechaHasta]);
 
   const statsTransferencias = useMemo(() => {
     const list = data?.todasTransferencias || [];
-    const filtradas = list.filter((t: any) => estaEnPeriodo(t.fechaTransf, periodo));
+    const filtradas = list.filter((t: any) => estaEnRango(t.fechaTransf, fechaDesde, fechaHasta));
     const pendientes = list.filter((t: any) => t.estado === 'P').length;
     const completadas = filtradas.filter((t: any) => t.estado === 'C').length;
     return {
@@ -308,12 +345,12 @@ export default function Dashboard() {
       completadasPeriodo: completadas,
       pendientesTotal: pendientes,
     };
-  }, [data, periodo]);
+  }, [data, fechaDesde, fechaHasta]);
 
   const statsBajas = useMemo(() => {
     if (!data?.todasBajasDetalladas) return null;
     const list = data.todasBajasDetalladas;
-    const filtradas = list.filter((b: any) => estaEnPeriodo(b.fechaBajaEf || b.fechaBajaTe, periodo));
+    const filtradas = list.filter((b: any) => estaEnRango(b.fechaBajaEf || b.fechaBajaTe, fechaDesde, fechaHasta));
     const efectivas = filtradas.filter((b: any) => (b.estado || 'A') === 'A');
     const pendientesTotal = list.filter((b: any) => b.estado === 'P').length;
     const totalImpacto = efectivas.reduce((acc: number, curr: any) => acc + (parseFloat(curr.valorFinal) || 0), 0);
@@ -322,7 +359,7 @@ export default function Dashboard() {
       pendientesTotal,
       impacto: totalImpacto
     };
-  }, [data, periodo]);
+  }, [data, fechaDesde, fechaHasta]);
 
   const incidenciasPendientes = useMemo(() => {
     return (data?.todasIncidencias || []).filter((inc: any) => inc.estado === 'P').length;
@@ -380,24 +417,24 @@ export default function Dashboard() {
             {puedeVerActivos && tab !== 'reportes' && <DashboardEjecutivo vista={tab} />}
 
             {tab === 'reportes' && (<>
-            {/* Selector Rápido de Período (1 clic) */}
+            {/* Selector Rápido de Período + Fechas Editables */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', marginBottom: '12px' }}>
               <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1a3c6e' }}>
-                Corte de Gestión: <span style={{ color: '#0f766e' }}>{PERIODO_LABELS[periodo]}</span>
+                Corte de Gestión: <span style={{ color: '#0f766e' }}>{periodoLabel}</span>
               </div>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {(['mes', 'semestre', 'anio', 'todo'] as PeriodoFiltro[]).map(p => (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                {(['mes', 'sem1', 'sem2', 'anio', 'todo'] as PeriodoFiltro[]).map(p => (
                   <button
                     key={p}
                     type="button"
-                    onClick={() => setPeriodo(p)}
+                    onClick={() => seleccionarPeriodoRapido(p)}
                     style={{
-                      padding: '6px 12px',
+                      padding: '6px 11px',
                       borderRadius: '6px',
                       border: periodo === p ? '1px solid #1a3c6e' : '1px solid #cbd5e1',
                       background: periodo === p ? '#1a3c6e' : '#f8fafc',
                       color: periodo === p ? '#ffffff' : '#334155',
-                      fontSize: '0.78rem',
+                      fontSize: '0.76rem',
                       fontWeight: 700,
                       cursor: 'pointer'
                     }}
@@ -405,6 +442,22 @@ export default function Dashboard() {
                     {PERIODO_LABELS[p]}
                   </button>
                 ))}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginLeft: '6px', fontSize: '0.76rem', color: '#475569' }}>
+                  <span style={{ fontWeight: 700 }}>Desde:</span>
+                  <input
+                    type="date"
+                    value={fechaDesde}
+                    onChange={e => { setFechaDesde(e.target.value); setPeriodo('custom'); }}
+                    style={{ padding: '4px 6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+                  />
+                  <span style={{ fontWeight: 700 }}>Hasta:</span>
+                  <input
+                    type="date"
+                    value={fechaHasta}
+                    onChange={e => { setFechaHasta(e.target.value); setPeriodo('custom'); }}
+                    style={{ padding: '4px 6px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '0.76rem' }}
+                  />
+                </div>
               </div>
             </div>
 
@@ -644,7 +697,7 @@ export default function Dashboard() {
       {/* HIDDEN PRINT COMPONENT */}
       <div className="print-container">
         <PrintableDashboard
-          periodoLabel={PERIODO_LABELS[periodo]}
+          periodoLabel={periodoLabel}
           statsActivos={statsActivos}
           statsIngresos={statsIngresos}
           statsAsignaciones={statsAsignaciones}
