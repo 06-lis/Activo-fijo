@@ -69,7 +69,7 @@ class CustomGraphQLView(GraphQLView):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('graphql/', csrf_exempt(CustomGraphQLView.as_view(graphiql=True))),
+    path('graphql/', csrf_exempt(CustomGraphQLView.as_view(graphiql=settings.DEBUG))),
     path('api/qr-config/', qr_config_api, name='qr_config_api'),
     path('upload/', csrf_exempt(upload_pdf), name='upload_pdf'),
     path('upload_image/', csrf_exempt(upload_image), name='upload_image'),

@@ -1,3 +1,4 @@
+import io
 import mimetypes
 import os
 import uuid
@@ -5,12 +6,15 @@ from django.utils.text import slugify
 from django.conf import settings
 from django.http import JsonResponse, FileResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.core.files.base import ContentFile
 from django.core.files.storage import FileSystemStorage
+from PIL import Image, ImageOps
 from activo.schema.auth_helper import get_authenticated_user_from_request
 
 
-MAX_IMAGE_BYTES = 5 * 1024 * 1024   # 5 MB
-MAX_PDF_BYTES = 15 * 1024 * 1024    # 15 MB
+MAX_IMAGE_BYTES = 5 * 1024 * 1024   # 5 MB entrada máxima
+MAX_PDF_BYTES = 15 * 1024 * 1024    # 15 MB entrada máxima
+MAX_IMAGE_DIM = 1280                # Redimensionar lado mayor a 1280px
 VALID_IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
 
 
@@ -29,6 +33,23 @@ def _is_valid_magic(file_obj, kind):
             (header.startswith(b'RIFF') and header[8:12] == b'WEBP')
         )
     return False
+
+
+def _compress_image_to_webp(file_obj):
+    """Valida, corrige orientación, redimensiona y comprime a WebP sin metadatos EXIF/GPS."""
+    file_obj.seek(0)
+    with Image.open(file_obj) as img:
+        img.verify()
+    file_obj.seek(0)
+    with Image.open(file_obj) as img:
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ('RGB', 'RGBA'):
+            img = img.convert('RGBA' if 'A' in img.getbands() else 'RGB')
+        img.thumbnail((MAX_IMAGE_DIM, MAX_IMAGE_DIM), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format='WEBP', quality=82, method=4)
+        buf.seek(0)
+        return ContentFile(buf.read())
 
 
 def _handle_upload(request, subdir, default_base, allowed_exts, max_bytes, kind):
@@ -58,12 +79,20 @@ def _handle_upload(request, subdir, default_base, allowed_exts, max_bytes, kind)
         os.makedirs(upload_dir, exist_ok=True)
         base, _ = os.path.splitext(file.name)
         safe_base = slugify(base)[:20] or default_base
-        unique_filename = f"{safe_base}_{uuid.uuid4().hex[:10]}{ext}"
+
+        if kind == 'image':
+            content_to_save = _compress_image_to_webp(file)
+            out_ext = '.webp'
+        else:
+            content_to_save = file
+            out_ext = ext
+
+        unique_filename = f"{safe_base}_{uuid.uuid4().hex[:10]}{out_ext}"
         fs = FileSystemStorage(location=upload_dir, base_url=f'/media/{subdir}/')
-        filename = fs.save(unique_filename, file)
+        filename = fs.save(unique_filename, content_to_save)
         return JsonResponse({'success': True, 'filePath': f"/media/{subdir}/{filename}"})
     except Exception:
-        return JsonResponse({'success': False, 'error': 'Error al guardar el archivo.'}, status=500)
+        return JsonResponse({'success': False, 'error': 'Error al procesar o guardar el archivo.'}, status=500)
 
 
 @csrf_exempt
