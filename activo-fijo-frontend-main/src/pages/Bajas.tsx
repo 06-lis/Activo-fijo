@@ -12,7 +12,7 @@ import {
   ELIMINAR_MOTIVO_BAJA
 } from '../graphql/mutations';
 
-const API_BASE = 'http://localhost:8000';
+const API_BASE = '';
 
 export default function Bajas() {
   const { user } = useAuth();
@@ -245,6 +245,7 @@ export default function Bajas() {
       formData.append('file', pdfFile);
       const uploadRes = await fetch(`${API_BASE}/upload_baja/`, {
         method: 'POST',
+        credentials: 'include',
         body: formData
       });
       const uploadData = await uploadRes.json();

@@ -1826,8 +1826,9 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:8000/upload_image/', {
+      const response = await fetch('/upload_image/', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
 
@@ -1855,8 +1856,9 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:8000/upload_image/', {
+      const response = await fetch('/upload_image/', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
 
@@ -1955,15 +1957,9 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                 <div style={{ width: '100%', height: '140px', background: '#f1f5f9', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #cbd5e1', position: 'relative' }}>
                   {form.imagen ? (
                     <img
-                      src={`http://localhost:8000${form.imagen}`}
+                      src={form.imagen}
                       alt="Vehículo"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (img.src.includes('http://localhost:8000/media/')) {
-                          img.src = form.imagen;
-                        }
-                      }}
                     />
                   ) : (
                     <span style={{ color: '#94a3b8', fontSize: '2.5rem' }}>🚗</span>
@@ -1986,15 +1982,9 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                 <div style={{ width: '100%', height: '140px', background: '#f1f5f9', borderRadius: '6px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #cbd5e1', position: 'relative' }}>
                   {form.fotoConductor ? (
                     <img
-                      src={`http://localhost:8000${form.fotoConductor}`}
+                      src={form.fotoConductor}
                       alt="Conductor"
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        if (img.src.includes('http://localhost:8000/media/')) {
-                          img.src = form.fotoConductor;
-                        }
-                      }}
                     />
                   ) : (
                     <span style={{ color: '#94a3b8', fontSize: '2.5rem' }}>👤</span>

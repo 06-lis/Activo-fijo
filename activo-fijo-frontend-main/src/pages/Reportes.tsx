@@ -702,10 +702,10 @@ export default function Reportes() {
 
     setExportandoXlsx(true);
     try {
-      const apiHost = window.location.hostname || 'localhost';
-      const resp = await fetch(`http://${apiHost}:8000/export_reporte_xlsx/`, {
+      const resp = await fetch('/export_reporte_xlsx/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ tipo, titulo, kpis, resumenes, headers, rows }),
       });
       if (!resp.ok) throw new Error('No se pudo generar el archivo XLSX');

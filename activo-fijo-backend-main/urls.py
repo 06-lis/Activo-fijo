@@ -2,13 +2,18 @@ import json
 import os
 import socket
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
 from graphene_django.views import GraphQLView
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
-from django.conf.urls.static import static
 from django.http import JsonResponse
-from activo.views import upload_pdf, upload_image, upload_baja_pdf, upload_ingreso_image
+from activo.views import (
+    upload_pdf,
+    upload_image,
+    upload_baja_pdf,
+    upload_ingreso_image,
+    serve_protected_media,
+)
 from activo.reportes_xlsx import export_reporte_xlsx
 
 def qr_config_api(request):
@@ -71,4 +76,5 @@ urlpatterns = [
     path('upload_ingreso_image/', csrf_exempt(upload_ingreso_image), name='upload_ingreso_image'),
     path('upload_baja/', csrf_exempt(upload_baja_pdf), name='upload_baja_pdf'),
     path('export_reporte_xlsx/', export_reporte_xlsx, name='export_reporte_xlsx'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    re_path(r'^media/(?P<path>.*)$', serve_protected_media, name='protected_media'),
+]

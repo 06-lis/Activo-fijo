@@ -143,8 +143,7 @@ const GUARDAR_VEHICULO = gql`
 const getMediaUrl = (path?: string) => {
   if (!path) return '';
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const clean = path.startsWith('/') ? path : `/${path}`;
-  return `http://localhost:8000${clean}`;
+  return path.startsWith('/') ? path : `/${path}`;
 };
 
 export default function Vehiculos() {
@@ -290,8 +289,9 @@ export default function Vehiculos() {
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:8000/upload_image/', {
+      const response = await fetch('/upload_image/', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
 

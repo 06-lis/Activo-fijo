@@ -1,18 +1,23 @@
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 module.exports = function(app) {
-  app.use(
+  const backendRoutes = [
     '/graphql',
-    createProxyMiddleware({
-      target: 'http://127.0.0.1:8000',
-      changeOrigin: true,
-    })
-  );
-  app.use(
     '/media',
-    createProxyMiddleware({
-      target: 'http://127.0.0.1:8000',
-      changeOrigin: true,
-    })
-  );
+    '/upload',
+    '/upload_image',
+    '/upload_ingreso_image',
+    '/upload_baja',
+    '/export_reporte_xlsx',
+  ];
+
+  backendRoutes.forEach(route => {
+    app.use(
+      route,
+      createProxyMiddleware({
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      })
+    );
+  });
 };

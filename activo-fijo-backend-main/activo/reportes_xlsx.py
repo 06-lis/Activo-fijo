@@ -349,6 +349,9 @@ def _build_detalle_sheet(wb, titulo, headers, rows):
 
 @csrf_exempt
 def export_reporte_xlsx(request):
+    from activo.schema.auth_helper import get_authenticated_user_from_request
+    if not get_authenticated_user_from_request(request):
+        return JsonResponse({'error': 'Autenticación requerida'}, status=401)
     if request.method != 'POST':
         return JsonResponse({'error': 'Método no permitido'}, status=405)
 

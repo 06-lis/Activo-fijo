@@ -189,8 +189,9 @@ export default function GestionarIncidencias() {
       if (evidenciaFile) {
         const formData = new FormData();
         formData.append('file', evidenciaFile);
-        const res = await fetch('http://localhost:8000/upload_ingreso_image/', {
+        const res = await fetch('/upload_ingreso_image/', {
           method: 'POST',
+          credentials: 'include',
           body: formData,
         });
         const dataUp = await res.json();
@@ -383,7 +384,7 @@ export default function GestionarIncidencias() {
                   {inc.evidenciaFoto && (
                     <div style={{ marginTop: '4px' }}>
                       <a
-                        href={inc.evidenciaFoto.startsWith('http') ? inc.evidenciaFoto : `http://localhost:8000${inc.evidenciaFoto}`}
+                        href={inc.evidenciaFoto.startsWith('http') ? inc.evidenciaFoto : (inc.evidenciaFoto.startsWith('/') ? inc.evidenciaFoto : `/${inc.evidenciaFoto}`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{ fontSize: '0.75rem', color: '#2563eb', textDecoration: 'underline', fontWeight: 600 }}
@@ -529,7 +530,7 @@ export default function GestionarIncidencias() {
                 {incidenciaAAtender.evidenciaFoto && (
                   <div>
                     <a
-                      href={incidenciaAAtender.evidenciaFoto.startsWith('http') ? incidenciaAAtender.evidenciaFoto : `http://localhost:8000${incidenciaAAtender.evidenciaFoto}`}
+                      href={incidenciaAAtender.evidenciaFoto.startsWith('http') ? incidenciaAAtender.evidenciaFoto : (incidenciaAAtender.evidenciaFoto.startsWith('/') ? incidenciaAAtender.evidenciaFoto : `/${incidenciaAAtender.evidenciaFoto}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: '#1d4ed8', fontWeight: 700, textDecoration: 'underline', fontSize: '0.8rem' }}

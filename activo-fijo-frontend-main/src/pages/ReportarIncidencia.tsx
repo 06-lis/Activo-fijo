@@ -44,7 +44,7 @@ export default function ReportarIncidencia() {
       if (evidenciaFile) {
         const formData = new FormData();
         formData.append('file', evidenciaFile);
-        const res = await fetch('http://localhost:8000/upload_ingreso_image/', {
+        const res = await fetch('/upload_ingreso_image/', {
           method: 'POST',
           credentials: 'include',
           body: formData,
