@@ -611,12 +611,7 @@ class Query(graphene.ObjectType):
         user = getattr(info.context, 'user', None)
         if not user or getattr(user, 'is_anonymous', False) or not hasattr(user, 'id_empleado'):
             user = get_authenticated_user(info)
-        
-        # Fallback por email si el contexto no lo tiene directamente
-        if (not user or getattr(user, 'is_anonymous', False)) and email:
-            from ..models.rbac import in_usuario
-            user = in_usuario.objects.filter(correo__iexact=email, estado='ACTIVO').first()
-            
+
         if not user or getattr(user, 'is_anonymous', False) or not hasattr(user, 'id_empleado') or not user.id_empleado:
             return []
             

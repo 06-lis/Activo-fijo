@@ -1,4 +1,6 @@
+from django.conf import settings
 from .schema.auth_helper import get_authenticated_user
+
 
 class GraphQLAuthMiddleware:
     def resolve(self, next, root, info, **args):
@@ -9,7 +11,17 @@ class GraphQLAuthMiddleware:
             if auth_user:
                 info.context.user = auth_user
 
-        # Protegemos sólo las mutaciones que requieren auth
+        # Protegemos las consultas raíz (Query) excepto usuarioActual (y schema en DEBUG)
+        if info.parent_type.name == 'Query':
+            allowed_queries = ['usuarioActual']
+            if settings.DEBUG:
+                allowed_queries.extend(['__schema', '__type'])
+            if info.field_name not in allowed_queries:
+                current_user = getattr(info.context, 'user', None)
+                if not current_user or getattr(current_user, 'is_anonymous', False):
+                    raise Exception("Autenticación requerida para realizar esta consulta.")
+
+        # Protegemos las mutaciones que requieren auth
         if info.parent_type.name == 'Mutation':
             allowed_mutations = ['tokenAuth', 'logout', 'verifyOtp']
             if info.field_name not in allowed_mutations:
