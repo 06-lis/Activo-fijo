@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useQuery, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import { agruparActivosPorRango } from '../utils/agruparActivos';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 // ==================== QUERY DE REPORTES GLOBALES ====================
 const GET_REPORTES_DATA = gql`
@@ -702,9 +703,13 @@ export default function Reportes() {
 
     setExportandoXlsx(true);
     try {
+      const csrfToken = await ensureCsrfCookie();
       const resp = await fetch('/export_reporte_xlsx/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
+        },
         credentials: 'include',
         body: JSON.stringify({ tipo, titulo, kpis, resumenes, headers, rows }),
       });

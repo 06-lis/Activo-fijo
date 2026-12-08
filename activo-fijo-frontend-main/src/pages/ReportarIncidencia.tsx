@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client';
 import { MIS_ACTIVOS } from '../graphql/queries';
 import { REPORTAR_INCIDENCIA } from '../graphql/mutations';
 import { showToast } from '../utils/toast';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 /**
  * Formulario para reportar una incidencia sobre un activo bajo la custodia del funcionario.
@@ -44,9 +45,11 @@ export default function ReportarIncidencia() {
       if (evidenciaFile) {
         const formData = new FormData();
         formData.append('file', evidenciaFile);
+        const csrfToken = await ensureCsrfCookie();
         const res = await fetch('/upload_ingreso_image/', {
           method: 'POST',
           credentials: 'include',
+          headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
           body: formData,
         });
         const data = await res.json();

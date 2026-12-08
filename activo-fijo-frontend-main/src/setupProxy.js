@@ -2,6 +2,7 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 
 module.exports = function(app) {
   const backendRoutes = [
+    '/api',
     '/graphql',
     '/media',
     '/upload',

@@ -5,6 +5,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { useAuth } from '../context/AuthContext';
 import { UagrmCrest, FICHA_CSS } from '../components/activos/FichaTecnicaModal';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 
 // ==================== QUERIES & MUTATIONS ====================
@@ -289,9 +290,11 @@ export default function Vehiculos() {
     formData.append('file', file);
 
     try {
+      const csrfToken = await ensureCsrfCookie();
       const response = await fetch('/upload_image/', {
         method: 'POST',
         credentials: 'include',
+        headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
         body: formData,
       });
 

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 export interface AuthUser {
   email: string;
@@ -39,11 +40,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser({ token: '', email, permisos, esAdmin });
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    const csrfToken = await ensureCsrfCookie();
     // Llamar al backend para eliminar la cookie
     fetch('/graphql/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
+      },
       credentials: 'include',
       body: JSON.stringify({ query: 'mutation { logout { success } }' })
     }).catch(console.error);
@@ -72,12 +77,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.removeItem('esAdmin');
       setUser(null);
     };
-    fetch('/graphql/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ query: '{ usuarioActual { idUsuario } }' })
-    })
+    ensureCsrfCookie().then(csrfToken =>
+      fetch('/graphql/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
+        },
+        credentials: 'include',
+        body: JSON.stringify({ query: '{ usuarioActual { idUsuario } }' })
+      })
+    )
       .then(r => r.json())
       .then(res => { if (!res?.data?.usuarioActual) clearLocal(); })
       .catch(() => clearLocal())

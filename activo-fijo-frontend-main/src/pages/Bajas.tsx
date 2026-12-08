@@ -11,6 +11,7 @@ import {
   EDITAR_MOTIVO_BAJA,
   ELIMINAR_MOTIVO_BAJA
 } from '../graphql/mutations';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 const API_BASE = '';
 
@@ -243,9 +244,11 @@ export default function Bajas() {
     try {
       const formData = new FormData();
       formData.append('file', pdfFile);
+      const csrfToken = await ensureCsrfCookie();
       const uploadRes = await fetch(`${API_BASE}/upload_baja/`, {
         method: 'POST',
         credentials: 'include',
+        headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
         body: formData
       });
       const uploadData = await uploadRes.json();

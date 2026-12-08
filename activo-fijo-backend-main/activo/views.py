@@ -5,7 +5,6 @@ import uuid
 from django.utils.text import slugify
 from django.conf import settings
 from django.http import JsonResponse, FileResponse, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.core.files.base import ContentFile
 from django.core.files.storage import FileSystemStorage
 from PIL import Image, ImageOps
@@ -95,22 +94,18 @@ def _handle_upload(request, subdir, default_base, allowed_exts, max_bytes, kind)
         return JsonResponse({'success': False, 'error': 'Error al procesar o guardar el archivo.'}, status=500)
 
 
-@csrf_exempt
 def upload_pdf(request):
     return _handle_upload(request, 'revaluos', 'documento', ['.pdf'], MAX_PDF_BYTES, 'pdf')
 
 
-@csrf_exempt
 def upload_image(request):
     return _handle_upload(request, 'vehiculos', 'vehiculo', VALID_IMAGE_EXTS, MAX_IMAGE_BYTES, 'image')
 
 
-@csrf_exempt
 def upload_baja_pdf(request):
     return _handle_upload(request, 'bajas', 'baja', ['.pdf'], MAX_PDF_BYTES, 'pdf')
 
 
-@csrf_exempt
 def upload_ingreso_image(request):
     """Sube una fotografía de ingreso o incidencia a media/ingresos/."""
     return _handle_upload(request, 'ingresos', 'ingreso', VALID_IMAGE_EXTS, MAX_IMAGE_BYTES, 'image')

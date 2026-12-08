@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,9 +9,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 load_dotenv(os.path.join(Path(__file__).resolve().parent, '.env'))
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-)%&-z(k^a#6v$&n=6dfxhw*+ryhx)@a*zmcbm+%kagzy_5mzag")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("La variable de entorno SECRET_KEY es obligatoria.")
 
-DEBUG = os.environ.get("DEBUG", "True") == "True"
+DEBUG = os.environ.get("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -61,12 +64,16 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'wsgi.application'
 
+DB_PASSWORD = os.environ.get("DB_PASSWORD")
+if not DB_PASSWORD:
+    raise ImproperlyConfigured("La variable de entorno DB_PASSWORD es obligatoria.")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("DB_NAME", "activo_fijo"),
         "USER": os.environ.get("DB_USER", "postgres"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "Aforo255#2019"),
+        "PASSWORD": DB_PASSWORD,
         "HOST": os.environ.get("DB_HOST", "localhost"),
         "PORT": os.environ.get("DB_PORT", "5433"),
         "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
@@ -125,6 +132,15 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
 CORS_ALLOW_ALL_ORIGINS = os.environ.get("CORS_ALLOW_ALL_ORIGINS", "False") == "True"
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,https://*.trycloudflare.com",
+    ).split(",")
+    if o.strip()
+]
 
 # Archivos de Medios (Subidas) — fuera de la carpeta del código fuente
 MEDIA_URL = '/media/'

@@ -1,23 +1,29 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { ApolloClient, InMemoryCache, ApolloProvider, createHttpLink } from '@apollo/client';
+import { setContext } from '@apollo/client/link/context';
 
 import App from './App';
 import './index.css';
-
-const isHttps = window.location.protocol === 'https:';
-const isTunnelOrProxy = isHttps || window.location.hostname.includes('trycloudflare.com') || window.location.hostname.includes('loca.lt');
-const graphqlUri = isTunnelOrProxy
-  ? '/graphql/'
-  : `http://${window.location.hostname || 'localhost'}:8000/graphql/`;
+import { ensureCsrfCookie } from './utils/csrf';
 
 const httpLink = createHttpLink({
-  uri: graphqlUri,
+  uri: '/graphql/',
   credentials: 'include',
 });
 
+const csrfLink = setContext(async (_, { headers }) => {
+  const csrfToken = await ensureCsrfCookie();
+  return {
+    headers: {
+      ...headers,
+      ...(csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
+    },
+  };
+});
+
 const client = new ApolloClient({
-  link: httpLink,
+  link: csrfLink.concat(httpLink),
   cache: new InMemoryCache(),
   defaultOptions: {
     watchQuery: {

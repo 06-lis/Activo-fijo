@@ -1,4 +1,5 @@
 import { showToast } from '../utils/toast';
+import { ensureCsrfCookie } from '../utils/csrf';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
 import { GET_ACTIVOS_PAGINADOS, GET_CATALOGOS_ACTIVOS } from '../graphql/queries';
@@ -1826,9 +1827,11 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
     formData.append('file', file);
 
     try {
+      const csrfToken = await ensureCsrfCookie();
       const response = await fetch('/upload_image/', {
         method: 'POST',
         credentials: 'include',
+        headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
         body: formData,
       });
 
@@ -1856,9 +1859,11 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
     formData.append('file', file);
 
     try {
+      const csrfToken = await ensureCsrfCookie();
       const response = await fetch('/upload_image/', {
         method: 'POST',
         credentials: 'include',
+        headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
         body: formData,
       });
 

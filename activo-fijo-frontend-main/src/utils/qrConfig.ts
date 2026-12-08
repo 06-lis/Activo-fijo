@@ -1,10 +1,15 @@
 // Configuración centralizada de URLs para Códigos QR escaneables públicamente
-export const PUBLIC_TUNNEL_URL = 'https://cheap-respect-practices-kid.trycloudflare.com';
+export const PUBLIC_TUNNEL_URL = 'https://resume-convenience-greetings-ports.trycloudflare.com';
 
 export function getQrBaseUrl(): string {
   // 1. Variable de entorno opcional
   const envUrl = process.env.REACT_APP_QR_BASE_URL?.trim();
   if (envUrl) return envUrl.replace(/\/+$/, '');
+
+  // 2. En producción, usar siempre el dominio real de despliegue (sin túneles temporales)
+  if (process.env.NODE_ENV === 'production' && typeof window !== 'undefined') {
+    return window.location.origin;
+  }
 
   // 2. Si PUBLIC_TUNNEL_URL está configurado con un túnel HTTPS público activo, priorizarlo para que los celulares y lectores externos puedan entrar desde cualquier red
   if (

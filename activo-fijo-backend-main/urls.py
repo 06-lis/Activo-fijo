@@ -4,7 +4,8 @@ import socket
 from django.contrib import admin
 from django.urls import path, re_path
 from graphene_django.views import GraphQLView
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.utils.decorators import method_decorator
 from django.conf import settings
 from django.http import JsonResponse
 from activo.views import (
@@ -44,7 +45,13 @@ def qr_config_api(request):
         'recommended_url': tunnel_url or f"http://{local_ip}:3000"
     })
 
+@ensure_csrf_cookie
+def csrf_token_api(request):
+    return JsonResponse({'ok': True})
+
+
 class CustomGraphQLView(GraphQLView):
+    @method_decorator(ensure_csrf_cookie)
     def dispatch(self, request, *args, **kwargs):
         response = super().dispatch(request, *args, **kwargs)
         
@@ -69,12 +76,13 @@ class CustomGraphQLView(GraphQLView):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('graphql/', csrf_exempt(CustomGraphQLView.as_view(graphiql=settings.DEBUG))),
+    path('graphql/', CustomGraphQLView.as_view(graphiql=settings.DEBUG)),
+    path('api/csrf/', csrf_token_api, name='csrf_token_api'),
     path('api/qr-config/', qr_config_api, name='qr_config_api'),
-    path('upload/', csrf_exempt(upload_pdf), name='upload_pdf'),
-    path('upload_image/', csrf_exempt(upload_image), name='upload_image'),
-    path('upload_ingreso_image/', csrf_exempt(upload_ingreso_image), name='upload_ingreso_image'),
-    path('upload_baja/', csrf_exempt(upload_baja_pdf), name='upload_baja_pdf'),
+    path('upload/', upload_pdf, name='upload_pdf'),
+    path('upload_image/', upload_image, name='upload_image'),
+    path('upload_ingreso_image/', upload_ingreso_image, name='upload_ingreso_image'),
+    path('upload_baja/', upload_baja_pdf, name='upload_baja_pdf'),
     path('export_reporte_xlsx/', export_reporte_xlsx, name='export_reporte_xlsx'),
     re_path(r'^media/(?P<path>.*)$', serve_protected_media, name='protected_media'),
 ]

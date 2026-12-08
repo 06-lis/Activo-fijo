@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { TODAS_INCIDENCIAS } from '../graphql/queries';
 import { ATENDER_INCIDENCIA, REPORTAR_INCIDENCIA } from '../graphql/mutations';
 import { showToast } from '../utils/toast';
+import { ensureCsrfCookie } from '../utils/csrf';
 
 const GET_DATOS_MODAL_INCIDENCIA = gql`
   query GetDatosModalIncidencia {
@@ -189,9 +190,11 @@ export default function GestionarIncidencias() {
       if (evidenciaFile) {
         const formData = new FormData();
         formData.append('file', evidenciaFile);
+        const csrfToken = await ensureCsrfCookie();
         const res = await fetch('/upload_ingreso_image/', {
           method: 'POST',
           credentials: 'include',
+          headers: csrfToken ? { 'X-CSRFToken': csrfToken } : undefined,
           body: formData,
         });
         const dataUp = await res.json();

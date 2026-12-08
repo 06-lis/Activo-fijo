@@ -2,7 +2,6 @@ import io
 import json
 from datetime import datetime
 from django.http import HttpResponse, JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -347,7 +346,6 @@ def _build_detalle_sheet(wb, titulo, headers, rows):
     ws.auto_filter.ref = f'A4:{last_col_letter}{last_row}'
 
 
-@csrf_exempt
 def export_reporte_xlsx(request):
     from activo.schema.auth_helper import get_authenticated_user_from_request
     if not get_authenticated_user_from_request(request):
