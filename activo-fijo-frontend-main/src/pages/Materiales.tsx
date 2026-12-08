@@ -104,7 +104,7 @@ export default function Materiales({ embedded }: { embedded?: boolean } = {}) {
       title="Tipos de Material"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

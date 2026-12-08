@@ -864,7 +864,7 @@ toolbar={
           cursor: 'pointer'
         }}
       >
-        + Nuevo
+        Nuevo
       </button>
     )}
   </div>
@@ -1053,6 +1053,7 @@ toolbar={
                         onFocus={() => setShowActivoNewDropdown(true)}
                         onBlur={() => setTimeout(() => setShowActivoNewDropdown(false), 200)}
                         placeholder="Buscar por código de activo o descripción..."
+className="transferencia-buscador"
                       />
                       {showActivoNewDropdown && (
                         <ul className="autocomplete-dropdown">
@@ -1072,8 +1073,8 @@ toolbar={
                               >
                                 <strong style={{ color: '#2563eb' }}>{a.codActivo}</strong> — {a.descripcion}
                                 <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px' }}>
-                                  <span>📍 {officeCode}</span>
-                                  {custodioLabel && <span style={{ marginLeft: '10px' }}>👤 {custodioLabel}</span>}
+                                  <span>Oficina: {officeCode}</span>
+                                  {custodioLabel && <span style={{ marginLeft: '10px' }}> {custodioLabel}</span>}
                                 </div>
                               </li>
                             );
@@ -1117,7 +1118,7 @@ toolbar={
                                   </div>
                                   <div style={{ fontSize: '0.72rem', color: '#475569', marginTop: '3px', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                                     <span>📍 <strong>Origen:</strong> {officeCode}</span>
-                                    <span>👤 <strong>A cargo:</strong> {custodioLabel || <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
+                                    <span> <strong>A cargo:</strong> {custodioLabel || <span style={{ color: '#94a3b8' }}>Sin custodio asignado</span>}</span>
                                   </div>
                                   {loteDisponible.length > 1 && (() => {
                                     const qLote = loteSearch.trim().toLowerCase();
@@ -1374,8 +1375,13 @@ toolbar={
                 </div>
 
                 <div className="modal-actions" style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
-                  <button className="btn btn-secondary" onClick={handleCerrarModal}>Cancelar</button>
-                  <button className="btn btn-primary" onClick={handleCrear}>Confirmar y Crear Transferencia</button>
+                  <button className="transferencia-cancelar" onClick={handleCerrarModal}>
+  Cancelar
+</button>
+
+<button className="transferencia-confirmar" onClick={handleCrear}>
+  Confirmar y Crear Transferencia
+</button>
                 </div>
               </>
             ) : (

@@ -107,7 +107,7 @@ export default function Funciones({ embedded }: { embedded?: boolean } = {}) {
       title="Funciones Administrativas"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

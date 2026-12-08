@@ -132,7 +132,7 @@ export default function Partes({ embedded }: { embedded?: boolean } = {}) {
       title="Partes y Componentes"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

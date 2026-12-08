@@ -604,7 +604,7 @@ export default function Vehiculos() {
                 whiteSpace:'nowrap'
               }}
             >
-              + Registrar ficha
+              Registrar ficha
             </button>
           )}
 
@@ -623,7 +623,7 @@ export default function Vehiculos() {
               whiteSpace:'nowrap'
             }}
           >
-            ↓ Exportar CSV
+             Exportar CSV
           </button>
         </div>
       </div>

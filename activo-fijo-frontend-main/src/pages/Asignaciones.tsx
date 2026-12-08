@@ -672,7 +672,7 @@ const handleEditarTipoAsig = async () => {
             cursor: 'pointer'
           }}
         >
-          + Nueva Asignación
+          Nueva Asignación
         </button>
 
         <button
@@ -693,7 +693,7 @@ const handleEditarTipoAsig = async () => {
             cursor: 'pointer'
           }}
         >
-          ▤ Tipos de Asignación
+          Tipos de Asignación
         </button>
       </div>
     )}
@@ -728,52 +728,67 @@ const handleEditarTipoAsig = async () => {
             <div key={key} className="bg-slate-800 rounded-xl border border-slate-700/60 overflow-hidden shadow-2xl transition-all duration-300 hover:shadow-blue-950/20 hover:border-slate-600/80">
 
               {/* Encabezado por Persona / Custodio */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  padding: '10px 14px',
-                  backgroundColor: '#eaf2fc',
-                  borderBottom: '1px solid #cbd5e1'
-                }}
-              >
-                <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-                  <span style={{ fontWeight: 700, color: '#17365d' }}>
-                    Responsable / Custodio:
-                  </span>{' '}
-                  <span style={{ color: '#1e293b', fontWeight: 600 }}>
-                    {label}
-                  </span>
-                </div>
+<div style={{
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: '12px',
+  padding: '10px 14px',
+  backgroundColor: '#eaf2fc',
+  borderBottom: '1px solid #cbd5e1'
+}}>
+  <div style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '5px',
+    flex: '1 1 300px',
+    minWidth: 0
+  }}>
+    <div>
+      <span style={{
+        fontWeight: 700,
+        color: '#17365d'
+      }}>
+        Responsable / Custodio:
+      </span>{' '}
+      <span style={{
+        color: '#1e293b',
+        fontWeight: 600
+      }}>
+        {label}
+      </span>
+    </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={() => handlePrintOficina(label, list)}
-                    title="Imprimir etiquetas QR y códigos de barras de los activos de este responsable"
-                    style={{
-                      backgroundColor: '#17365d',
-                      color: '#ffffff',
-                      border: '1px solid #17365d',
-                      borderRadius: '5px',
-                      padding: '6px 10px',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Imprimir etiquetas QR / Barras
-                  </button>
+    <span style={{
+      fontSize: '12px',
+      color: '#64748b'
+    }}>
+      {list.length} {list.length === 1
+        ? 'asignación'
+        : 'asignaciones'}
+    </span>
+  </div>
 
-                  <span style={{ fontSize: '12px', color: '#475569', whiteSpace: 'nowrap' }}>
-                    {list.length} {list.length === 1 ? 'asignación' : 'asignaciones'}
-                  </span>
-                </div>
-              </div>
-
+  <button
+    type="button"
+    onClick={() => handlePrintOficina(label, list)}
+    title="Imprimir etiquetas de los activos del responsable"
+    style={{
+      height: '32px',
+      padding: '0 14px',
+      background: '#1a3c6e',
+      color: '#ffffff',
+      border: '1px solid #1a3c6e',
+      borderRadius: '4px',
+      fontSize: '12px',
+      fontWeight: 700,
+      cursor: 'pointer'
+    }}
+  >
+    Imprimir etiqueta
+  </button>
+</div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead className="bg-slate-700/50 border-b border-slate-600">
@@ -867,7 +882,12 @@ const handleEditarTipoAsig = async () => {
                               </span>
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <div style={{
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '8px'
+}}>
                                 {([
                                   { type: 'temporal' as const, label: 'Asignación temporal', title: 'Generar la asignación temporal de activos' },
                                   { type: 'acta' as const, label: 'Acta de asignación', title: 'Generar el acta independiente de asignación de activos' }
@@ -875,19 +895,28 @@ const handleEditarTipoAsig = async () => {
                                   <button
                                     key={documento.type}
                                     type="button"
-                                    style={{
-                                      backgroundColor: documento.type === 'temporal' ? '#1a3c6e' : '#14532d',
-                                      color: '#ffffff',
-                                      border: `1px solid ${documento.type === 'temporal' ? '#2563eb' : '#15803d'}`,
-                                      borderRadius: '6px',
-                                      padding: '4px 8px',
-                                      fontSize: '10px',
-                                      fontWeight: 700,
-                                      cursor: 'pointer',
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                                    }}
+                                  style={{
+  backgroundColor: documento.type === 'temporal'
+    ? '#1a3c6e'
+    : '#28704e',
+  color: documento.type === 'temporal'
+    ? '#ffffff'
+    : '#ffffff',
+  border: documento.type === 'temporal'
+    ? '1px solid #1a3c6e'
+    : '1px solid #205c40',
+  borderRadius: '4px',
+  height: '32px',
+  padding: '0 12px',
+  fontSize: '12px',
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  whiteSpace: 'nowrap',
+  boxSizing: 'border-box'
+}}
                                     title={documento.title}
                                     onClick={() => {
                                       const activosAsignados = (a.inDetAsigSet || []).filter((d: any) => d.nroActivo?.aB !== 'B');
@@ -1191,18 +1220,23 @@ const handleEditarTipoAsig = async () => {
                     <span className="text-xl text-amber-500 font-bold"></span>
                     <span
   style={{
-    display: 'block',
-    color: '#991b1b',
-    backgroundColor: '#fee2e2',
-    border: '1px solid #fca5a5',
-    borderRadius: '8px',
-    padding: '10px 14px',
-    fontSize: '13px',
-    fontWeight: 600,
-    marginTop: '8px'
-  }}
+  backgroundColor: '#b91c1c',
+  color: '#ffffff',
+  border: '1px solid #991b1b',
+  borderRadius: '4px',
+  height: '32px',
+  padding: '0 12px',
+  fontSize: '12px',
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  whiteSpace: 'nowrap',
+  boxSizing: 'border-box'
+}}
 >
- ⚠  No se puede registrar la asignación. Uno o más activos ya tienen un custodio vigente. Retírelos de la lista para continuar.
+   No se puede registrar la asignación. Uno o más activos ya tienen un custodio vigente. Retírelos de la lista para continuar.
 </span>
                     Por favor, remuévalos antes de poder guardar la asignación.
                   </div>
@@ -1360,7 +1394,7 @@ const handleEditarTipoAsig = async () => {
       : handleCrearTipoAsig
   }
 >
-  {tipoAsigEditando !== null ? 'Guardar Cambios' : '+ Registrar Tipo'}
+  {tipoAsigEditando !== null ? 'Guardar Cambios' : 'Registrar Tipo'}
 </button>
 
 <button
@@ -1474,108 +1508,41 @@ const [printMode, setPrintMode] = useState<'qr' | 'barcode'>('qr');
     boxSizing: 'border-box'
   }}
 >
-        <div className="flex items-center justify-between no-print-btn">
-        <div className="flex items-center gap-2 mb-4">
-          <span className="text-2xl text-slate-800 font-bold">⎙</span>
-          <h2 className="text-xl font-bold text-slate-800">Imprimir {activos.length} Etiquetas</h2>
-        </div>
-          <div className="flex gap-4">
-            <div style={{
-  display: 'flex',
-  gap: '8px',
-  padding: '4px',
-  backgroundColor: '#e2e8f0',
-  borderRadius: '10px'
-}}>
-  <button
-    type="button"
-    onClick={() => setPrintMode('qr')}
-    style={{
-      padding: '9px 18px',
-      borderRadius: '8px',
-      border: 'none',
-      backgroundColor: printMode === 'qr' ? '#2563eb' : '#ffffff',
-      color: printMode === 'qr' ? '#ffffff' : '#334155',
-      fontWeight: 700,
-      fontSize: '13px',
-      cursor: 'pointer'
-    }}
-  >
-    Código QR
-  </button>
-
-  <button
-    type="button"
-    onClick={() => setPrintMode('barcode')}
-    style={{
-      padding: '9px 18px',
-      borderRadius: '8px',
-      border: 'none',
-      backgroundColor: printMode === 'barcode' ? '#2563eb' : '#ffffff',
-      color: printMode === 'barcode' ? '#ffffff' : '#334155',
-      fontWeight: 700,
-      fontSize: '13px',
-      cursor: 'pointer'
-    }}
-  >
-    Código de Barras
-  </button>
-</div>
-            <button className="btn btn-primary px-6" onClick={() => window.print()}>Imprimir ({activos.length})</button>
-            <button className="btn btn-secondary px-6" onClick={onClose}>Cerrar</button>
-          </div>
-        </div>
-
-
-<div
-  className="no-print-btn"
-  style={{
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '15px',
-    padding: '10px'
-  }}
->
-<button
-  type="button"
-  disabled={previewIndex === 0}
-  onClick={() => setPreviewIndex(prev => prev - 1)}
-  style={{
-    padding: '9px 18px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: previewIndex === 0 ? '#e2e8f0' : '#2563eb',
-    color: previewIndex === 0 ? '#94a3b8' : '#ffffff',
+        <div className="no-print-btn">
+  <h2 style={{
+    fontSize: '20px',
     fontWeight: 700,
-    fontSize: '13px',
-    cursor: previewIndex === 0 ? 'not-allowed' : 'pointer'
-  }}
->
-  Anterior
-</button>
+    color: '#1a3c6e',
+    margin: '0 0 6px'
+  }}>
+    Imprimir etiquetas
+  </h2>
 
-  <span style={{ color: '#1e293b', fontWeight: 'bold' }}>
-    Etiqueta {previewIndex + 1} de {activos.length}
-  </span>
-
-  <button
-  type="button"
-  disabled={previewIndex === activos.length - 1}
-  onClick={() => setPreviewIndex(prev => prev + 1)}
-  style={{
-    padding: '9px 18px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: previewIndex === activos.length - 1 ? '#e2e8f0' : '#2563eb',
-    color: previewIndex === activos.length - 1 ? '#94a3b8' : '#ffffff',
-    fontWeight: 700,
+  <p style={{
+    color: '#64748b',
     fontSize: '13px',
-    cursor: previewIndex === activos.length - 1 ? 'not-allowed' : 'pointer'
-  }}
->
-  Siguiente
-</button>
+    marginBottom: '16px'
+  }}>
+    {activos.length} activos seleccionados
+  </p>
+
+  <div className="etiquetas-selector">
+    <button
+      type="button"
+      className={`etiquetas-tab ${printMode === 'qr' ? 'activo' : ''}`}
+      onClick={() => setPrintMode('qr')}
+    >
+      Código QR
+    </button>
+
+    <button
+      type="button"
+      className={`etiquetas-tab ${printMode === 'barcode' ? 'activo' : ''}`}
+      onClick={() => setPrintMode('barcode')}
+    >
+      Código de Barras
+    </button>
+  </div>
 </div>
 
         <div id="bulk-print-container" className="flex-1 overflow-y-auto bg-slate-100 p-4 rounded-lg flex flex-wrap gap-4 justify-center items-start content-start">
@@ -1645,6 +1612,47 @@ const [printMode, setPrintMode] = useState<'qr' | 'barcode'>('qr');
             );
           })}
         </div>
+<div className="etiquetas-navegacion no-print-btn">
+  <button
+    type="button"
+    className="etiquetas-secundario"
+    disabled={previewIndex === 0}
+    onClick={() => setPreviewIndex(prev => prev - 1)}
+  >
+    Anterior
+  </button>
+
+  <span>
+    Etiqueta {previewIndex + 1} de {activos.length}
+  </span>
+
+  <button
+    type="button"
+    className="etiquetas-secundario"
+    disabled={previewIndex >= activos.length - 1}
+    onClick={() => setPreviewIndex(prev => prev + 1)}
+  >
+    Siguiente
+  </button>
+</div>
+
+<div className="etiquetas-footer no-print-btn">
+  <button
+    type="button"
+    className="etiquetas-secundario"
+    onClick={onClose}
+  >
+    Cerrar
+  </button>
+
+  <button
+    type="button"
+    className="etiquetas-primario"
+    onClick={() => window.print()}
+  >
+    Imprimir ({activos.length})
+  </button>
+</div>
       </div>
     </div>
   );

@@ -256,7 +256,6 @@ export default function GestionarIncidencias() {
       actions={[
         {
           label: 'Reportar Nueva Incidencia',
-          icon: '+',
           variant: 'primary',
           onClick: () => setModalAbierto(true),
         },

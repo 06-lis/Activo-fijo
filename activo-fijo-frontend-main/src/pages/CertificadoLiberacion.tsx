@@ -243,7 +243,7 @@ export default function CertificadoLiberacion() {
       actions={[
         {
           label: 'Imprimir Certificado',
-          icon: '🖨',
+          icon: '',
           variant: 'primary',
           onClick: handleImprimir,
           show: !!certActual,

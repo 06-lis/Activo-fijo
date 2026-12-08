@@ -275,6 +275,7 @@ export default function Activos() {
   const [error, setError] = useState('');
   const [modalError, setModalError] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [filtroFecha, setFiltroFecha] = useState('');
   const [debouncedBusqueda, setDebouncedBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
   const [activosGenerados, setActivosGenerados] = useState<number[] | null>(null);
@@ -320,7 +321,7 @@ export default function Activos() {
   const [progresoLote, setProgresoLote] = useState({ actual: 0, total: 0 });
 
   const busquedaActiva = Boolean(debouncedBusqueda.trim());
-  const filtroActivo = busquedaActiva || soloPendientes;
+  const filtroActivo = busquedaActiva || soloPendientes || Boolean(filtroFecha);
   const nrosActivosFiltro = filtroActivo ? null : activosGenerados;
   const listadoIniciado = filtroActivo || activosGenerados !== null;
 
@@ -332,7 +333,8 @@ export default function Activos() {
       search: debouncedBusqueda.trim() || "",
       nrosActivos: nrosActivosFiltro,
       soloActivos: false,
-      soloPendientes: soloPendientes
+      soloPendientes: soloPendientes,
+      fecha: filtroFecha || null
     }
   });
   const { data: cats, refetch: refetchCats } = useQuery(GET_CATALOGOS_ACTIVOS);
@@ -778,7 +780,6 @@ export default function Activos() {
   const acciones = [
     {
       label: 'Nuevo',
-      icon: '+',
       variant: 'primary' as const,
       disabled: !puedeCrear,
       onClick: () => { refetchCats(); setForm(FORM_VACIO); setGrupoSelDes(''); setGrupoSearch(''); setModalError(''); setShowModal(true); },
@@ -799,6 +800,41 @@ toolbar={
     padding: '6px 4px'
   }}>
     <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Código, descripción, serie, marca..." />
+
+    <input
+  type="date"
+  value={filtroFecha}
+  onChange={e => {
+    setFiltroFecha(e.target.value);
+    setPaginaActual(1);
+  }}
+  aria-label="Fecha de adquisición"
+  title="Filtrar por fecha de adquisición"
+  style={{
+    height: '40px',
+    padding: '0 12px',
+    fontSize: '14px',
+    border: '1px solid #94a9bf',
+    borderRadius: '4px',
+    background: '#ffffff',
+    color: '#1e293b',
+    boxSizing: 'border-box'
+  }}
+/>
+
+{filtroFecha && (
+  <button
+    type="button"
+    className="transferencia-cancelar"
+    onClick={() => {
+      setFiltroFecha('');
+      setPaginaActual(1);
+    }}
+  >
+    Limpiar fecha
+  </button>
+)}
+
 
     <label style={{
       display: 'flex',
@@ -837,7 +873,7 @@ toolbar={
         whiteSpace: 'nowrap'
       }}
     >
-      + Nuevo
+      Nuevo
     </button>
   </div>
 }
@@ -1082,7 +1118,7 @@ toolbar={
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-              <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>⚠️</span>
+              <span style={{ fontSize: '1.25rem', lineHeight: 1 }}></span>
               <div>
                 <span style={{ display: 'block', color: '#7f1d1d', fontWeight: 700, fontSize: '0.9rem', marginBottom: '2px' }}>
                   Atención: No se pudo registrar el activo
@@ -1392,7 +1428,7 @@ toolbar={
               fontSize: '0.85rem',
               fontWeight: 600
             }}>
-              ⚠️ {modalError}
+               {modalError}
             </div>
           )}
           <div className="modal-actions">
@@ -1585,7 +1621,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
     <div className="modal-overlay">
       <div className="modal" onClick={e => e.stopPropagation()} style={{ width: '620px' }}>
         <div className="modal-title">
-          <span>⚙️ ESPECIFICACIONES TÉCNICAS {activos.length > 1 ? '(MASIVO)' : ''}</span>
+          <span>⚙ ESPECIFICACIONES TÉCNICAS {activos.length > 1 ? '(MASIVO)' : ''}</span>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
 
@@ -1629,7 +1665,7 @@ function SpecsModal({ activos, onClose }: { activos: any[]; onClose: () => void 
                           disabled={creatingOptionAtribId === atrib.codAtrib}
                           style={{ background: 'none', border: 'none', color: 'var(--blue)', fontSize: '0.75rem', cursor: 'pointer', padding: 0 }}
                         >
-                          {creatingOptionAtribId === atrib.codAtrib ? 'Creando...' : '[+] Nuevo'}
+                          {creatingOptionAtribId === atrib.codAtrib ? 'Creando...' : 'Nuevo'}
                         </button>
                       </label>
                       <select value={currentVal.codDetAtrib} onChange={e => setTempValues({ ...tempValues, [atrib.codAtrib]: { ...currentVal, codDetAtrib: e.target.value } })}>
@@ -1824,7 +1860,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
       setForm(prev => ({ ...prev, imagen: result.filePath }));
       alert('📸 Imagen subida correctamente');
     } catch (err: any) {
-      alert('⚠️ Error al subir la imagen: ' + err.message);
+      alert(' Error al subir la imagen: ' + err.message);
     } finally {
       setUploading(false);
     }
@@ -1856,7 +1892,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
       setForm(prev => ({ ...prev, fotoConductor: result.filePath }));
       alert('📸 Foto del conductor subida correctamente');
     } catch (err: any) {
-      alert('⚠️ Error al subir la imagen: ' + err.message);
+      alert(' Error al subir la imagen: ' + err.message);
     } finally {
       setUploading(false);
     }
@@ -1972,7 +2008,7 @@ function VehiculoModal({ activo, onClose }: { activo: any; onClose: () => void }
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <span style={{ color: '#94a3b8', fontSize: '2.5rem' }}>👤</span>
+                    <span style={{ color: '#94a3b8', fontSize: '2.5rem' }}></span>
                   )}
                   {uploading && (
                     <div style={{ position: 'absolute', inset: 0, background: 'rgba(241, 245, 249, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', color: '#1a3c6e' }}>
@@ -2402,7 +2438,7 @@ function LabelModal({ activo, onClose }: { activo: any; onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <h3 style={{ margin: 0, color: '#0f172a', fontWeight: 700, fontSize: '1.05rem' }}>
-          🏷️ Impresión de Etiqueta
+          🏷 Impresión de Etiqueta
         </h3>
 
         {/* Toggle buttons */}
@@ -2488,7 +2524,7 @@ function LabelModal({ activo, onClose }: { activo: any; onClose: () => void }) {
             style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '0.8rem', padding: '8px' }}
             onClick={() => window.print()}
           >
-            🖨️ Imprimir
+             Imprimir
           </button>
           <button
             className="btn btn-secondary"

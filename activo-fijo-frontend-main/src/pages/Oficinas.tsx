@@ -110,7 +110,7 @@ export default function Oficinas() {
   const [busqueda, setBusqueda] = useState('');
   const [campoOficina, setCampoOficina] = useState('todos');
   const [paginaActual, setPaginaActual] = useState(1);
-  const ITEMS_POR_PAGINA = 9;
+  const ITEMS_POR_PAGINA = 15;
   const [focusCodigo, setFocusCodigo] = useState<string | null>(null);
   const [form, setForm] = useState({ codDpto: '', desDpto: '', codPadre: '', nivel: '1', aB: 'A', latitud: '', longitud: '' });
 
@@ -286,7 +286,7 @@ export default function Oficinas() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', width: '100%' }}>
           <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Buscar oficina..." campo={campoOficina} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoOficina(v); setBusqueda(''); setPaginaActual(1); }} />
           {puedeCrear && (
-            <button type="button" className="btn btn-primary" onClick={abrirNuevo} style={{ height: '40px', flexShrink: 0, marginLeft: 'auto' }}>+ Nuevo</button>
+            <button type="button" className="action-btn action-btn-primary catalog-new-btn" onClick={abrirNuevo} style={{ height: '40px', flexShrink: 0, marginLeft: 'auto' }}>Nuevo</button>
           )}
         </div>
       }

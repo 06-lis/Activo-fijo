@@ -756,7 +756,7 @@ export default function FichaTecnicaModal({ activo, onClose }: FichaTecnicaModal
             onClick={() => window.print()}
             disabled={!ficha}
           >
-            🖨️ Imprimir Ficha Técnica
+             Imprimir Ficha Técnica
           </button>
           <button className="btn btn-secondary" onClick={onClose}>Cerrar</button>
         </div>

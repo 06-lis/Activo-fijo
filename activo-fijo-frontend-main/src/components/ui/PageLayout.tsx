@@ -87,7 +87,7 @@ export default function PageLayout({
                   }}
                   title={btn.label}
                 >
-                  {btn.icon && <span>{btn.icon}</span>}
+
                   <span>{btn.label}</span>
                 </button>
               ))}
@@ -139,7 +139,7 @@ export default function PageLayout({
                   disabled={btn.disabled}
                   title={btn.label}
                 >
-                  {btn.icon && <span className="action-icon">{btn.icon}</span>}
+
                   <span className="action-label">{btn.label}</span>
                 </button>
               </React.Fragment>

@@ -129,7 +129,7 @@ export default function Tipos({ embedded }: { embedded?: boolean } = {}) {
       title="Tipos de Activo"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

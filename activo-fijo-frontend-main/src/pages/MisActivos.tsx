@@ -56,7 +56,7 @@ export default function MisActivos() {
       title="Mis Activos"
       subtitle={`Activos bajo tu custodia · ${user?.email}`}
       actions={[
-        ...(puedeReportar ? [{ label: 'Reportar Incidencia', icon: '⚠', variant: 'primary' as const, onClick: () => {} }] : []),
+        ...(puedeReportar ? [{ label: 'Reportar Incidencia', icon: '', variant: 'primary' as const, onClick: () => {} }] : []),
       ]}
     >
       {/* Tarjetas resumen */}

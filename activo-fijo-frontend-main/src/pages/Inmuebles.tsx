@@ -205,7 +205,7 @@ export default function Inmuebles() {
     flexShrink: 0
   }}
 >
-  + Nueva ficha
+  Nueva ficha
 </button>
         )}
       </div>

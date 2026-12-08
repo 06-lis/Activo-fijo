@@ -444,13 +444,12 @@ export default function Bajas() {
     const list = [];
     if (activeTab === 'bajas') {
       if (puedeCrearBaja) {
-        list.push({ label: 'Nueva Baja Formal', icon: '+', variant: 'primary' as const, onClick: () => setShowModal(true) });
+        list.push({ label: 'Nueva Baja Formal', variant: 'primary' as const, onClick: () => setShowModal(true) });
       }
     } else {
       if (puedeCrearMotivo) {
         list.push({
           label: 'Nuevo Motivo',
-          icon: '+',
           variant: 'primary' as const,
           onClick: () => {
             setEditingMotivo(null);

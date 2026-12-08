@@ -42,6 +42,8 @@ export default function PaginationBar({
   return (
     <div
       style={{
+        width: '100%',
+        boxSizing: 'border-box',
         marginTop: '14px',
         display: 'flex',
         alignItems: 'center',
@@ -60,7 +62,7 @@ export default function PaginationBar({
         {typeof mostrando === 'number'
           ? ` — Mostrando ${mostrando} de ${totalRegistros} ${etiqueta}`
           : ` — ${totalRegistros} ${etiqueta}`}{' '}
-        {totalPagsSegura > 1 && '(Atajo: ← / →)'}
+
       </span>
       <div style={{ display: 'flex', gap: '8px' }}>
         <button

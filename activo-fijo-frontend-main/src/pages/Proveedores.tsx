@@ -77,7 +77,7 @@ export default function Proveedores() {
   const [busqueda, setBusqueda] = useState('');
   const [campoProveedor, setCampoProveedor] = useState('todos');
   const [pagina, setPagina] = useState(1);
-  const porPagina = 9;
+  const porPagina = 15;
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_proveedor');
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_proveedor');
@@ -227,10 +227,10 @@ export default function Proveedores() {
 
         {puedeCrear && (
           <button
-            className="btn btn-primary"
+            className="action-btn action-btn-primary catalog-new-btn"
             onClick={abrirNuevoProv}
           >
-            + Nuevo
+            Nuevo
           </button>
         )}
       </div>
@@ -291,7 +291,7 @@ export default function Proveedores() {
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', border: '1px solid #cbd5e1' }}
                           onClick={(e) => { e.stopPropagation(); toggleExpand(p.codProv); }}
                         >
-                          📞 {contactCount} {contactCount === 1 ? 'contacto' : 'contactos'}
+                           {contactCount} {contactCount === 1 ? 'contacto' : 'contactos'}
                         </button>
                       </td>
                       <td onClick={e => e.stopPropagation()}>
@@ -325,14 +325,14 @@ export default function Proveedores() {
                         <td colSpan={8} style={{ padding: '1.25rem 2rem', borderLeft: '4px solid #3b82f6' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                             <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e3a8a' }}>
-                              👤 Personas de Contacto de: {p.nombre}
+                               Personas de Contacto de: {p.nombre}
                             </h4>
                             {puedeCrear && (
                               <button
                                 className="btn btn-primary btn-sm"
                                 onClick={() => abrirNuevoCont(p.codProv)}
                               >
-                                + Agregar Contacto
+                                Agregar Contacto
                               </button>
                             )}
                           </div>
@@ -396,6 +396,7 @@ export default function Proveedores() {
         totalRegistros={filtrados.length}
         mostrando={proveedoresPagina.length}
         etiqueta="proveedores"
+        siempreVisible
         onPageChange={p => {
           setPagina(p);
           setExpandedProvId(null);
