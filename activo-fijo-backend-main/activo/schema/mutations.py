@@ -1,7 +1,10 @@
 import graphene
+import logging
 from django.utils import timezone
 from decimal import Decimal
 import re
+
+logger = logging.getLogger(__name__)
 from ..models import in_semoviente
 from .types import InSemovienteType
 from ..models import in_pase_salida, in_det_pase
@@ -2024,8 +2027,9 @@ class CalcularDepreciacionMasiva(graphene.Mutation):
                 )
                 procesados += 1
 
-            except Exception as e:
-                errores.append(f"Activo {activo.cod_activo}: {str(e)}")
+            except Exception:
+                logger.exception("Error calculando depreciación para activo %s", activo.cod_activo)
+                errores.append(f"Activo {activo.cod_activo}: Error al calcular la depreciación.")
 
         return CalcularDepreciacionMasiva(
             procesados=procesados,

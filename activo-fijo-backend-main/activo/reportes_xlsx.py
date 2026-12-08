@@ -1,5 +1,6 @@
 import io
 import json
+import logging
 from datetime import datetime
 from django.http import HttpResponse, JsonResponse
 from openpyxl import Workbook
@@ -9,6 +10,8 @@ from openpyxl.chart import BarChart, DoughnutChart, Reference
 from openpyxl.chart.label import DataLabelList
 from openpyxl.chart.series import DataPoint
 from openpyxl.formatting.rule import DataBarRule
+
+logger = logging.getLogger(__name__)
 
 
 THIN_GRAY = Side(style='thin', color='CBD5E1')
@@ -378,5 +381,6 @@ def export_reporte_xlsx(request):
         )
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+    except Exception:
+        logger.exception("Error al generar reporte XLSX")
+        return JsonResponse({'error': 'Error al generar el reporte XLSX.'}, status=500)
