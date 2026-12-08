@@ -28,6 +28,7 @@ activo-fijo-infraestructura/
 *.jsonl
 *.txt
 !comandos_activo_fijo.txt
+!requirements.txt
 pdf_docs/
 uagrm_info/
 all_docs.json
