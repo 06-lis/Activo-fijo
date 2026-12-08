@@ -1684,92 +1684,101 @@ export default function Reportes() {
       {/* Estilos CSS Inline dinámicos e inyecciones para impresión */}
       <style dangerouslySetInnerHTML={{ __html: `
         .reportes-page-wrapper {
-          display: flex;
-          gap: 1.5rem;
+          display: block;
+          width: 100%;
           min-height: calc(100vh - 100px);
         }
 
-        .reportes-sidebar {
-          width: 280px;
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-          padding: 1.5rem;
-          flex-shrink: 0;
-          height: fit-content;
-        }
-
-        .reportes-sidebar h2 {
-          font-size: 1.1rem;
-          color: #1a3c6e;
-          margin-bottom: 1.2rem;
-          padding-bottom: 0.5rem;
-          border-bottom: 2px solid #f0f2f5;
-        }
-
-        .reportes-sidebar ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-        }
-
-        .reportes-sidebar li {
-          padding: 0.75rem 1rem;
-          border-radius: 8px;
-          font-size: 0.9rem;
-          font-weight: 500;
-          color: #555;
-          cursor: pointer;
-          transition: all 0.2s;
-          margin-bottom: 0.5rem;
-          display: flex;
-          align-items: center;
-        }
-
-        .reportes-sidebar li:hover {
-          background: #f0f2f5;
-          color: #1a3c6e;
-        }
-
-        .reportes-sidebar li.active {
-          background: linear-gradient(135deg, #1a3c6e 0%, #2a5298 100%);
-          color: white;
-          box-shadow: 0 4px 10px rgba(26,60,110,0.2);
-        }
-
         .reportes-main {
-          flex-grow: 1;
+          width: 100%;
           display: flex;
           flex-direction: column;
-          gap: 1.5rem;
+          gap: 1.25rem;
         }
 
         .report-content-card {
           background: white;
           border-radius: 12px;
           box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-          padding: 2rem;
+          padding: 1.5rem 1.75rem;
         }
 
         .report-header-panel {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 1.5rem;
+          flex-wrap: wrap;
+          gap: 1rem;
+          margin-bottom: 1.25rem;
           padding-bottom: 1rem;
           border-bottom: 1.5px solid #f0f2f5;
         }
 
+        .report-header-left {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 1.25rem;
+        }
+
+        .report-selector-box {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+        }
+
+        .report-selector-label {
+          font-size: 0.75rem;
+          font-weight: 700;
+          color: #1a3c6e;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .report-selector-select {
+          min-width: 260px;
+          height: 42px;
+          padding: 0 2.25rem 0 0.9rem;
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: #1a3c6e;
+          background-color: #eff6ff;
+          border: 2px solid #1a3c6e;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: all 0.15s;
+        }
+
+        .report-selector-select:hover,
+        .report-selector-select:focus {
+          outline: none;
+          background-color: #dbeafe;
+          box-shadow: 0 0 0 3px rgba(26, 60, 110, 0.12);
+        }
+
         .report-header-title h1 {
-          font-size: 1.4rem;
+          font-size: 1.5rem;
           color: #1a3c6e;
           font-weight: 700;
+          margin: 0;
         }
 
         .report-header-title p {
-          font-size: 0.82rem;
-          color: #777;
+          font-size: 0.9rem;
+          color: #555;
           margin-top: 0.2rem;
+        }
+
+        .reportes-main table th {
+          font-size: 0.84rem;
+          padding: 0.7rem 0.85rem;
+          white-space: nowrap;
+        }
+
+        .reportes-main table td {
+          font-size: 0.88rem;
+          padding: 0.65rem 0.85rem;
+          line-height: 1.4;
         }
 
         .report-actions {
@@ -1949,15 +1958,16 @@ export default function Reportes() {
         }
 
         .filter-item label {
-          font-size: 0.78rem;
+          font-size: 0.86rem;
           font-weight: 600;
-          color: #666;
+          color: #475569;
         }
 
         .filter-item select, .filter-item input {
-          padding: 0.4rem 0.6rem;
-          font-size: 0.85rem;
-          border: 1.5px solid #ddd;
+          padding: 0.5rem 0.75rem;
+          min-height: 38px;
+          font-size: 0.92rem;
+          border: 1.5px solid #cbd5e1;
           border-radius: 6px;
           background: white;
         }
@@ -1994,17 +2004,17 @@ export default function Reportes() {
         .kpi-card.dark-gray { border-left-color: #343a40; background: #f1f2f4; }
 
         .kpi-label {
-          font-size: 0.8rem;
-          font-weight: 600;
-          color: #666;
+          font-size: 0.85rem;
+          font-weight: 700;
+          color: #475569;
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
 
         .kpi-value {
-          font-size: 1.35rem;
+          font-size: 1.55rem;
           font-weight: 700;
-          color: #333;
+          color: #1e293b;
         }
 
         /* Progress bars contables */
@@ -2058,21 +2068,21 @@ export default function Reportes() {
         }
 
         .office-card-header h3 {
-          font-size: 0.95rem;
+          font-size: 1.05rem;
           color: #1a3c6e;
           font-weight: 700;
           margin-bottom: 0.2rem;
         }
 
         .office-card-header p {
-          font-size: 0.78rem;
-          color: #666;
+          font-size: 0.85rem;
+          color: #555;
           margin: 0;
         }
 
         .office-stats {
-          font-size: 0.82rem;
-          color: #555;
+          font-size: 0.9rem;
+          color: #444;
         }
 
         .office-card-body {
@@ -2090,13 +2100,13 @@ export default function Reportes() {
 
         .office-card-body th {
           background: #1a3c6e;
-          padding: 0.5rem 0.75rem;
-          font-size: 0.75rem;
+          padding: 0.65rem 0.85rem;
+          font-size: 0.84rem;
         }
 
         .office-card-body td {
-          padding: 0.5rem 0.75rem;
-          font-size: 0.8rem;
+          padding: 0.65rem 0.85rem;
+          font-size: 0.88rem;
         }
 
         .mini-assets-list {
@@ -2293,26 +2303,7 @@ export default function Reportes() {
         }
       ` }} />
 
-      {/* SIDEBAR DE OPCIONES (NO SE IMPRIME) */}
-      <div className="reportes-sidebar no-print">
-        <h2>Reportes y Consultas</h2>
-        <ul>
-          <li className={selectedReport === 'inventario' ? 'active' : ''} onClick={() => setSelectedReport('inventario')}>
-            Inventario General
-          </li>
-          <li className={selectedReport === 'asignacion' ? 'active' : ''} onClick={() => setSelectedReport('asignacion')}>
-            Asignación por Oficina
-          </li>
-          <li className={selectedReport === 'transferencia' ? 'active' : ''} onClick={() => setSelectedReport('transferencia')}>
-            Historial Transferencias
-          </li>
-          <li className={selectedReport === 'bajas' ? 'active' : ''} onClick={() => setSelectedReport('bajas')}>
-            Bajas de Activos
-          </li>
-        </ul>
-      </div>
-
-      {/* CONTENIDO PRINCIPAL */}
+      {/* CONTENIDO PRINCIPAL A PANTALLA COMPLETA */}
       <div className="reportes-main">
         {/* CABECERA FORMAL PARA LA IMPRESIÓN */}
         <div className="print-only">
@@ -2327,11 +2318,29 @@ export default function Reportes() {
         </div>
 
         <div className="report-content-card">
-          {/* PANEL DE TITULO E IMPRESIÓN / EXPORTACIÓN */}
+          {/* PANEL DE TITULO, SELECTOR DE REPORTE E IMPRESIÓN / EXPORTACIÓN */}
           <div className="report-header-panel">
-            <div className="report-header-title">
-              <h1>{getReportTitle()}</h1>
-              <p className="no-print">Consulte y filtre la información en tiempo real para generar reportes oficiales.</p>
+            <div className="report-header-left">
+              <div className="report-selector-box no-print">
+                <label htmlFor="report-type-select" className="report-selector-label">
+                  Reportes y Consultas
+                </label>
+                <select
+                  id="report-type-select"
+                  className="report-selector-select"
+                  value={selectedReport}
+                  onChange={e => setSelectedReport(e.target.value as any)}
+                >
+                  <option value="inventario">Inventario General</option>
+                  <option value="asignacion">Asignación por Oficina</option>
+                  <option value="transferencia">Historial Transferencias</option>
+                  <option value="bajas">Bajas de Activos</option>
+                </select>
+              </div>
+              <div className="report-header-title">
+                <h1>{getReportTitle()}</h1>
+                <p className="no-print">Consulte y filtre la información en tiempo real para generar reportes oficiales.</p>
+              </div>
             </div>
             {puedeExportar && (
               <div className="report-actions no-print">

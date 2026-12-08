@@ -174,14 +174,36 @@ export default function Logs() {
       </div>
 
       {/* FILTER & SEARCH PANEL */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 mb-6 shadow-sm">
-        <div className="flex gap-3 items-center">
-          <div className="flex-1">
-            <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Buscar en bitácora..." />
-          </div>
-          <div className="text-xs font-semibold text-slate-400 bg-slate-100 px-3 py-2 rounded-lg">
-            Total Logs: {totalCount}
-          </div>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: '12px',
+        flexWrap: 'wrap',
+        background: '#ffffff',
+        border: '1px solid #cbd5e1',
+        borderRadius: '8px',
+        padding: '10px 14px',
+        marginBottom: '1rem',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+      }}>
+        <BuscadorInteligente
+          valor={busqueda}
+          onCambio={v => { setBusqueda(v); setPaginaActual(1); }}
+          placeholder={`Buscar en bitácora de ${activeTab.replace('_', ' ')}...`}
+          ancho="520px"
+        />
+        <div style={{
+          fontSize: '0.85rem',
+          fontWeight: 700,
+          color: '#1a3c6e',
+          background: '#eff6ff',
+          border: '1px solid #bfdbfe',
+          padding: '7px 14px',
+          borderRadius: '6px',
+          whiteSpace: 'nowrap'
+        }}>
+          Total Logs: {totalCount}
         </div>
       </div>
 
