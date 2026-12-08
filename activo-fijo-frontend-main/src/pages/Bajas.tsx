@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
@@ -26,6 +27,7 @@ export default function Bajas() {
 
   const [showModal, setShowModal] = useState(false);
   const [busquedaBajas, setBusquedaBajas] = useState('');
+  const [campoBajas, setCampoBajas] = useState('todos');
   const [soloPendientes, setSoloPendientes] = useState(false);
   const [paginaBajas, setPaginaBajas] = useState(1);
   const ITEMS_BAJAS_POR_PAGINA = 7;
@@ -118,18 +120,9 @@ export default function Bajas() {
     return activosBaja.filter((b: any) => {
       if (soloPendientes && b.estado !== 'P') return false;
       if (!q) return true;
-      const campos = [
-        `#${b.nro}`,
-        b.nroActivo?.codActivo,
-        b.nroActivo?.descripcion,
-        b.unidadTecnica,
-        b.nroInforme,
-        b.documento,
-        getMotivoLabel(b.motivo)
-      ];
-      return campos.some(c => String(c || '').toLowerCase().includes(q));
+      return coincideBusqueda({ numero: `#${b.nro}`, codigo: b.nroActivo?.codActivo, descripcion: b.nroActivo?.descripcion, unidad: b.unidadTecnica, informe: b.nroInforme, resolucion: b.documento, motivo: getMotivoLabel(b.motivo) }, campoBajas, q);
     });
-  }, [activosBaja, busquedaBajas, soloPendientes, data?.todosMotivos]);
+  }, [activosBaja, busquedaBajas, campoBajas, soloPendientes, data?.todosMotivos]);
 
   const totalPaginasBajas = Math.max(1, Math.ceil(bajasFiltradas.length / ITEMS_BAJAS_POR_PAGINA));
   const paginaBajasSegura = Math.min(paginaBajas, totalPaginasBajas);
@@ -478,24 +471,7 @@ export default function Bajas() {
       actions={pageActions}
       toolbar={activeTab === 'bajas' ? (
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, width: '100%', padding: '6px 4px' }}>
-          <input
-            autoComplete="off"
-            type="text"
-            value={busquedaBajas}
-            onChange={e => { setBusquedaBajas(e.target.value); setPaginaBajas(1); }}
-            placeholder="Buscar por código de activo, N° informe, resolución o unidad..."
-            style={{
-              width: '430px',
-              maxWidth: '100%',
-              flex: '0 1 430px',
-              height: '40px',
-              padding: '0 12px',
-              fontSize: '14px',
-              border: '1px solid #94a9bf',
-              borderRadius: '4px',
-              boxSizing: 'border-box'
-            }}
-          />
+          <BuscadorInteligente valor={busquedaBajas} onCambio={v => { setBusquedaBajas(v); setPaginaBajas(1); }} placeholder="Buscar bajas..." campo={campoBajas} criterios={[{ value: "todos", label: "Todos" }, { value: "numero", label: "Nro." }, { value: "codigo", label: "Código" }, { value: "descripcion", label: "Descripción" }, { value: "unidad", label: "Unidad" }, { value: "informe", label: "Informe" }, { value: "resolucion", label: "Resolución" }, { value: "motivo", label: "Motivo" }]} onCampo={v => { setCampoBajas(v); setBusquedaBajas(''); setPaginaBajas(1); }} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '13px', whiteSpace: 'nowrap' }}>
             <input
               type="checkbox"

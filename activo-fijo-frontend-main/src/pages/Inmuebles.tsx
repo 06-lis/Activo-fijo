@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import PaginationBar from '../components/ui/PaginationBar';
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -185,24 +186,7 @@ export default function Inmuebles() {
         padding: '12px',
         background: '#f8fafc'
       }}>
-        <input
-          type="text"
-          className="search-input"
-          value={busqueda}
-          onChange={e => setBusqueda(e.target.value)}
-          placeholder="Buscar por código, descripción, UV, manzana, lote o código catastral..."
-          style={{
-           width: '600px',
-maxWidth: '100%',
-flex: '0 1 600px',
-            height: '40px',
-            padding: '0 12px',
-            fontSize: '14px',
-            border: '1px solid #94a9bf',
-            borderRadius: '4px',
-            boxSizing: 'border-box'
-          }}
-        />
+        <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPagina(1); }} placeholder="Código, descripción, UV, manzana..." />
 
         {puedeEditar && (
 <button

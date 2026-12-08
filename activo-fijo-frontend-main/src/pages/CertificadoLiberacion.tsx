@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import PaginationBar from '../components/ui/PaginationBar';
 import React, { useState, useMemo } from 'react';
@@ -62,6 +63,7 @@ interface ActivoAsignado {
 
 export default function CertificadoLiberacion() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [campoEmpleado, setCampoEmpleado] = useState('todos');
   const [empleadoSel, setEmpleadoSel] = useState<Empleado | null>(null);
   const [certificado, setCertificado] = useState<any>(null);
   const [certificadoSeleccionado, setCertificadoSeleccionado] = useState<any>(null);
@@ -116,9 +118,9 @@ export default function CertificadoLiberacion() {
       const nombreCompleto = `${e.nombre} ${e.apellido}`.toLowerCase();
       const ci = (e.numeroDocumento || '').toLowerCase();
       const cargo = (e.cargo || '').toLowerCase();
-      return nombreCompleto.includes(term) || ci.includes(term) || cargo.includes(term);
+      return coincideBusqueda({ nombre: nombreCompleto, ci, cargo }, campoEmpleado, term);
     }).slice(0, 8);
-  }, [searchTerm, empleados]);
+  }, [searchTerm, empleados, campoEmpleado]);
 
   // Activos asignados actualmente al empleado
   const activosDelEmpleado = useMemo(() => {
@@ -259,20 +261,7 @@ export default function CertificadoLiberacion() {
 
         <div style={{ position: 'relative', maxWidth: '600px' }}>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Ej: Hugo, Guzman, 6745774..."
-              style={{
-                flex: 1,
-                padding: '9px 12px',
-                border: '1px solid #cbd5e1',
-                borderRadius: '6px',
-                fontSize: '0.88rem',
-                outline: 'none',
-              }}
-            />
+            <BuscadorInteligente valor={searchTerm} onCambio={v => { setSearchTerm(v); }} placeholder="Buscar funcionario..." campo={campoEmpleado} criterios={[{ value: "todos", label: "Todos" }, { value: "nombre", label: "Nombre" }, { value: "ci", label: "C.I." }, { value: "cargo", label: "Cargo" }]} onCampo={v => { setCampoEmpleado(v); handleLimpiarEmpleado(); }} onLimpiar={handleLimpiarEmpleado} />
             {empleadoSel && (
               <button
                 onClick={handleLimpiarEmpleado}

@@ -1,3 +1,4 @@
+import BuscadorInteligente from '../components/ui/BuscadorInteligente';
 import { showToast } from '../utils/toast';
 import { ensureCsrfCookie } from '../utils/csrf';
 import React, { useState, useEffect } from 'react';
@@ -797,28 +798,7 @@ toolbar={
     width: '100%',
     padding: '6px 4px'
   }}>
-    <input
-      autoComplete="off"
-      type="text"
-      className="search-input"
-      placeholder="Buscar por código, descripción, serie, marca, grupo o proveedor..."
-      value={busqueda}
-      onChange={e => {
-        setBusqueda(e.target.value);
-        setPaginaActual(1);
-      }}
-      style={{
-        width: '450px',
-        maxWidth: '100%',
-        flex: '0 1 450px',
-        height: '40px',
-        padding: '0 12px',
-        fontSize: '14px',
-        border: '1px solid #94a9bf',
-        borderRadius: '4px',
-        boxSizing: 'border-box'
-      }}
-    />
+    <BuscadorInteligente valor={busqueda} onCambio={v => { setBusqueda(v); setPaginaActual(1); }} placeholder="Código, descripción, serie, marca..." />
 
     <label style={{
       display: 'flex',

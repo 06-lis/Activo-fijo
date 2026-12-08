@@ -1,3 +1,4 @@
+import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState } from 'react';
 import { useQuery, useMutation, gql } from '@apollo/client';
@@ -20,7 +21,9 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
 
   const [pestana, setPestana] = useState<'marcas' | 'modelos'>('marcas');
   const [busquedaMarca, setBusquedaMarca] = useState('');
+  const [campoMarca, setCampoMarca] = useState('todos');
   const [busquedaModelo, setBusquedaModelo] = useState('');
+  const [campoModelo, setCampoModelo] = useState('todos');
   const [showMarcaModal, setShowMarcaModal] = useState(false);
   const [showModeloModal, setShowModeloModal] = useState(false);
   const [editandoMarca, setEditandoMarca] = useState<any>(null);
@@ -52,9 +55,8 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
     } catch (e: any) { alert('Error: ' + e.message); }
   };
 
-  const normalizar = (v: any) => String(v ?? '').toLowerCase().trim();
-  const marcasFiltradas = (marcasData?.todasMarcas || []).filter((m: any) => [m.codMarca, m.desMarca].some(v => normalizar(v).includes(normalizar(busquedaMarca))));
-  const modelosFiltrados = (modelosData?.todosModelos || []).filter((m: any) => [m.codModelo, m.desModelo, m.codMarca?.desMarca].some(v => normalizar(v).includes(normalizar(busquedaModelo))));
+  const marcasFiltradas = (marcasData?.todasMarcas || []).filter((m: any) => coincideBusqueda({ codigo: m.codMarca, nombre: m.desMarca }, campoMarca, busquedaMarca));
+  const modelosFiltrados = (modelosData?.todosModelos || []).filter((m: any) => coincideBusqueda({ codigo: m.codModelo, nombre: m.desModelo, marca: m.codMarca?.desMarca }, campoModelo, busquedaModelo));
 
   if (loading) return <div className="loading">Cargando...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
@@ -84,13 +86,8 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
           title=""
           toolbar={
             <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
-              <input
-                style={{width:'400px',maxWidth:'100%',height:'40px',padding:'0 12px',fontSize:'14px',border:'1px solid #94a9bf',borderRadius:'4px',boxSizing:'border-box'}}
-                placeholder="Buscar marca por nombre o código..."
-                value={busquedaMarca}
-                onChange={e => setBusquedaMarca(e.target.value)}
-              />
-              <button className="btn btn-secondary" onClick={() => setBusquedaMarca('')}>Limpiar</button>
+              <BuscadorInteligente valor={busquedaMarca} onCambio={v => { setBusquedaMarca(v); }} placeholder="Buscar..." campo={campoMarca} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoMarca(v); setBusquedaMarca(''); }} />
+              
               <span>{marcasFiltradas.length} de {marcasData?.todasMarcas?.length || 0} registros</span>
             </div>
           }
@@ -182,13 +179,8 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
           title=""
           toolbar={
             <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
-              <input
-                style={{width:'400px',maxWidth:'100%',height:'40px',padding:'0 12px',fontSize:'14px',border:'1px solid #94a9bf',borderRadius:'4px',boxSizing:'border-box'}}
-                placeholder="Buscar modelo, código o marca..."
-                value={busquedaModelo}
-                onChange={e => setBusquedaModelo(e.target.value)}
-              />
-              <button className="btn btn-secondary" onClick={() => setBusquedaModelo('')}>Limpiar</button>
+              <BuscadorInteligente valor={busquedaModelo} onCambio={v => { setBusquedaModelo(v); }} placeholder="Buscar..." campo={campoModelo} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Modelo" }, { value: "marca", label: "Marca" }]} onCampo={v => { setCampoModelo(v); setBusquedaModelo(''); }} />
+              
               <span>{modelosFiltrados.length} de {modelosData?.todosModelos?.length || 0} registros</span>
             </div>
           }
