@@ -101,11 +101,15 @@ Una vez ejecutado `python manage.py cargar_base`, ingrese en `http://localhost:3
 
 ---
 
-## 4. Prueba de Escaneo de Códigos QR desde Dispositivo Móvil
+## 4. Prueba de Escaneo de Códigos QR desde Dispositivo Móvil (Datos Móviles 4G/5G o Wi-Fi)
 
-1. Conecte su teléfono celular a la **misma red Wi-Fi** que la computadora donde corre el sistema.
-2. El sistema detecta automáticamente la dirección IP local de la computadora para generar las etiquetas QR (`/api/qr-config/`).
-3. Al escanear el código QR de cualquier activo registrado con la cámara del móvil, el navegador abrirá la ficha del activo (`/consulta/<codigo>`), solicitará iniciar sesión por seguridad y mostrará el detalle técnico, ubicación y custodia del bien.
+El sistema soporta escaneo desde **cualquier red** (celular con datos móviles 4G/5G en una red distinta a la de la laptop, o en la misma red Wi-Fi):
+
+- **Con datos móviles / redes distintas (Recomendado en Windows):**
+  Ejecute `iniciar_servidores_con_qr.bat` en la raíz del proyecto (para detener todo luego, ejecute `DETENER_SISTEMA.bat`). Este lanzador levanta automáticamente Django, React (con cabeceras externas habilitadas) y un túnel HTTPS temporal de Cloudflare (`iniciar_tunel.py`), inyectando la URL pública `https://*.trycloudflare.com` en todos los códigos QR generados sin configuración manual.
+- **En la misma red Wi-Fi (sin túnel):**
+  Si levanta únicamente Django y React de forma manual, `/api/qr-config/` detecta automáticamente la IP local de la computadora.
+- Al escanear cualquier etiqueta QR con la cámara del teléfono, abrirá `/consulta/<codigo>`, pedirá iniciar sesión por seguridad y mostrará la ficha completa del activo.
 
 ---
 

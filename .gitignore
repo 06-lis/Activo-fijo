@@ -28,8 +28,7 @@ activo-fijo-infraestructura/
 *.jsonl
 *.txt
 !requirements.txt
-*.bat
-iniciar_tunel.py
+iniciar_tunel.bat
 desktop.ini
 pdf_docs/
 uagrm_info/

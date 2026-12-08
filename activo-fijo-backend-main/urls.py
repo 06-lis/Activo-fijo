@@ -17,6 +17,30 @@ from activo.views import (
 )
 from activo.reportes_xlsx import export_reporte_xlsx
 
+def _is_pid_running(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == 'nt':
+        try:
+            import ctypes
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            handle = ctypes.windll.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+            if not handle:
+                return False
+            exit_code = ctypes.c_ulong()
+            ok = ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return bool(ok and exit_code.value == STILL_ACTIVE)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
 def qr_config_api(request):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -26,17 +50,29 @@ def qr_config_api(request):
         local_ip = '127.0.0.1'
     finally:
         s.close()
-        
+
     tunnel_url = None
-    tunnel_file = os.path.join(settings.BASE_DIR, '..', 'tunnel_url.txt')
-    if os.path.exists(tunnel_file):
-        try:
-            with open(tunnel_file, 'r', encoding='utf-8') as f:
-                t = f.read().strip()
-                if t.startswith('http'):
-                    tunnel_url = t
-        except Exception:
-            pass
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(str(settings.BASE_DIR), 'tunnel_url.txt'),
+        os.path.join(os.path.dirname(here), 'tunnel_url.txt'),
+        os.path.join(here, 'tunnel_url.txt'),
+    ]
+    for tunnel_file in candidates:
+        if os.path.exists(tunnel_file):
+            try:
+                with open(tunnel_file, 'r', encoding='utf-8') as f:
+                    raw = f.read().strip()
+                if '|' in raw:
+                    pid_str, url_part = raw.split('|', 1)
+                    if url_part.startswith('http') and _is_pid_running(int(pid_str)):
+                        tunnel_url = url_part.strip()
+                        break
+                elif raw.startswith('http'):
+                    tunnel_url = raw
+                    break
+            except Exception:
+                pass
 
     return JsonResponse({
         'local_ip': local_ip,
