@@ -1714,46 +1714,38 @@ export default function Reportes() {
           border-bottom: 1.5px solid #f0f2f5;
         }
 
-        .report-header-left {
+        .report-tabs-bar {
           display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 1.25rem;
+          gap: 6px;
+          border-bottom: 2px solid #e2e8f0;
+          margin-bottom: 1.25rem;
+          overflow-x: auto;
         }
 
-        .report-selector-box {
-          display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-        }
-
-        .report-selector-label {
-          font-size: 0.75rem;
-          font-weight: 700;
-          color: #1a3c6e;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-        }
-
-        .report-selector-select {
-          min-width: 260px;
-          height: 42px;
-          padding: 0 2.25rem 0 0.9rem;
-          font-size: 0.95rem;
-          font-weight: 700;
-          color: #1a3c6e;
-          background-color: #eff6ff;
-          border: 2px solid #1a3c6e;
-          border-radius: 8px;
+        .report-tab-btn {
+          padding: 0.7rem 1.35rem;
+          border: none;
+          border-bottom: 3px solid transparent;
+          border-radius: 8px 8px 0 0;
+          background: transparent;
+          font-size: 0.93rem;
+          font-weight: 600;
+          color: #64748b;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: all 0.15s ease;
+          white-space: nowrap;
         }
 
-        .report-selector-select:hover,
-        .report-selector-select:focus {
-          outline: none;
-          background-color: #dbeafe;
-          box-shadow: 0 0 0 3px rgba(26, 60, 110, 0.12);
+        .report-tab-btn:hover {
+          color: #1a3c6e;
+          background: #f8fafc;
+        }
+
+        .report-tab-btn.active {
+          color: #1a3c6e;
+          font-weight: 700;
+          background: #eff6ff;
+          border-bottom: 3px solid #1a3c6e;
         }
 
         .report-header-title h1 {
@@ -1769,16 +1761,22 @@ export default function Reportes() {
           margin-top: 0.2rem;
         }
 
+        .reportes-main table {
+          table-layout: auto !important;
+        }
+
         .reportes-main table th {
-          font-size: 0.84rem;
-          padding: 0.7rem 0.85rem;
-          white-space: nowrap;
+          font-size: 0.84rem !important;
+          padding: 0.7rem 0.85rem !important;
+          white-space: nowrap !important;
+          word-break: normal !important;
+          overflow-wrap: normal !important;
         }
 
         .reportes-main table td {
-          font-size: 0.88rem;
-          padding: 0.65rem 0.85rem;
-          line-height: 1.4;
+          font-size: 0.88rem !important;
+          padding: 0.65rem 0.85rem !important;
+          line-height: 1.4 !important;
         }
 
         .report-actions {
@@ -2318,29 +2316,30 @@ export default function Reportes() {
         </div>
 
         <div className="report-content-card">
-          {/* PANEL DE TITULO, SELECTOR DE REPORTE E IMPRESIÓN / EXPORTACIÓN */}
+          {/* PESTAÑAS HORIZONTALES DE REPORTES (NO SE IMPRIMEN) */}
+          <div className="report-tabs-bar no-print">
+            {[
+              { id: 'inventario', label: 'Inventario General' },
+              { id: 'asignacion', label: 'Asignación por Oficina' },
+              { id: 'transferencia', label: 'Historial Transferencias' },
+              { id: 'bajas', label: 'Bajas de Activos' },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`report-tab-btn ${selectedReport === tab.id ? 'active' : ''}`}
+                onClick={() => setSelectedReport(tab.id as any)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* PANEL DE TITULO E IMPRESIÓN / EXPORTACIÓN */}
           <div className="report-header-panel">
-            <div className="report-header-left">
-              <div className="report-selector-box no-print">
-                <label htmlFor="report-type-select" className="report-selector-label">
-                  Reportes y Consultas
-                </label>
-                <select
-                  id="report-type-select"
-                  className="report-selector-select"
-                  value={selectedReport}
-                  onChange={e => setSelectedReport(e.target.value as any)}
-                >
-                  <option value="inventario">Inventario General</option>
-                  <option value="asignacion">Asignación por Oficina</option>
-                  <option value="transferencia">Historial Transferencias</option>
-                  <option value="bajas">Bajas de Activos</option>
-                </select>
-              </div>
-              <div className="report-header-title">
-                <h1>{getReportTitle()}</h1>
-                <p className="no-print">Consulte y filtre la información en tiempo real para generar reportes oficiales.</p>
-              </div>
+            <div className="report-header-title">
+              <h1>{getReportTitle()}</h1>
+              <p className="no-print">Consulte y filtre la información en tiempo real para generar reportes oficiales.</p>
             </div>
             {puedeExportar && (
               <div className="report-actions no-print">
