@@ -77,7 +77,7 @@ export default function Proveedores() {
   const [busqueda, setBusqueda] = useState('');
   const [campoProveedor, setCampoProveedor] = useState('todos');
   const [pagina, setPagina] = useState(1);
-  const porPagina = 9;
+  const porPagina = 15;
   const { user } = useAuth();
   const puedeCrear = user?.esAdmin || user?.permisos.includes('crear_proveedor');
   const puedeEditar = user?.esAdmin || user?.permisos.includes('editar_proveedor');
@@ -227,10 +227,10 @@ export default function Proveedores() {
 
         {puedeCrear && (
           <button
-            className="btn btn-primary"
+            className="action-btn action-btn-primary catalog-new-btn"
             onClick={abrirNuevoProv}
           >
-            + Nuevo
+            Nuevo
           </button>
         )}
       </div>
@@ -332,7 +332,7 @@ export default function Proveedores() {
                                 className="btn btn-primary btn-sm"
                                 onClick={() => abrirNuevoCont(p.codProv)}
                               >
-                                + Agregar Contacto
+                                Agregar Contacto
                               </button>
                             )}
                           </div>
@@ -396,6 +396,7 @@ export default function Proveedores() {
         totalRegistros={filtrados.length}
         mostrando={proveedoresPagina.length}
         etiqueta="proveedores"
+        siempreVisible
         onPageChange={p => {
           setPagina(p);
           setExpandedProvId(null);

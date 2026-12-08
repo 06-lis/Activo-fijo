@@ -101,7 +101,7 @@ export default function Estados({ embedded }: { embedded?: boolean } = {}) {
       title="Estados de Activos"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

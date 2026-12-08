@@ -107,7 +107,7 @@ export default function Unidades({ embedded }: { embedded?: boolean } = {}) {
       title="Unidades de Medida"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: abrirNuevo },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: abrirNuevo },
         ] : [
         ]
       }

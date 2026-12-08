@@ -434,7 +434,7 @@ export default function Usuarios() {
 
       // Medida de seguridad: impedir que el usuario actual se quite su permiso de gestionar roles
       if (usuarioSeleccionado.correo === currentUserEmail && permName === 'gestionar_roles' && !newStatus) {
-        if (!window.confirm('⚠️ Está a punto de revocar su propio permiso de Administrador/Gestionar Roles. Esto podría dejarlo sin acceso a esta sección. ¿Desea continuar?')) {
+        if (!window.confirm(' Está a punto de revocar su propio permiso de Administrador/Gestionar Roles. Esto podría dejarlo sin acceso a esta sección. ¿Desea continuar?')) {
           setIsSaving(false);
           return;
         }
@@ -574,10 +574,8 @@ export default function Usuarios() {
       title="Personal, Usuarios y Permisos"
       actions={
         puedeCrear ? [
-          { label: 'Nuevo', icon: '+', variant: 'primary' as const, onClick: () => setShowModal(true) },
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
+          { label: 'Nuevo', variant: 'primary' as const, onClick: () => setShowModal(true) },
         ] : [
-          { label: 'Actualizar', icon: '↺', onClick: () => refetch() },
         ]
       }
     >

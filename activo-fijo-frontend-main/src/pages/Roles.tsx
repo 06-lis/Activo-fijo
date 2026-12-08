@@ -359,8 +359,8 @@ export default function Roles() {
       title="Configuración de Roles y Permisos (RBAC)"
       actions={
         puedeGestionarRoles ? [
-          { label: 'Nuevo Rol', icon: '+', variant: 'primary' as const, onClick: () => { setEditRolObj(null); setRolName(''); setRolDesc(''); setShowRolModal(true); } },
-          { label: 'Nuevo Permiso', icon: '+', onClick: () => { setEditPermObj(null); setPermName(''); setShowPermModal(true); } },
+          { label: 'Nuevo Rol', variant: 'primary' as const, onClick: () => { setEditRolObj(null); setRolName(''); setRolDesc(''); setShowRolModal(true); } },
+          { label: 'Nuevo Permiso', onClick: () => { setEditPermObj(null); setPermName(''); setShowPermModal(true); } },
         ] : [
         ]
       }

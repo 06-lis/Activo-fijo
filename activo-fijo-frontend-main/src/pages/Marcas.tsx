@@ -1,3 +1,4 @@
+import PaginationBar from '../components/ui/PaginationBar';
 import BuscadorInteligente, { coincideBusqueda } from '../components/ui/BuscadorInteligente';
 import PageLayout from '../components/ui/PageLayout';
 import React, { useState } from 'react';
@@ -20,6 +21,10 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
 
 
   const [pestana, setPestana] = useState<'marcas' | 'modelos'>('marcas');
+  const [paginaMarca, setPaginaMarca] = useState(1);
+  const [paginaModelo, setPaginaModelo] = useState(1);
+  const ITEMS_POR_PAGINA = 20;
+  const MODELOS_POR_PAGINA = 15;
   const [busquedaMarca, setBusquedaMarca] = useState('');
   const [campoMarca, setCampoMarca] = useState('todos');
   const [busquedaModelo, setBusquedaModelo] = useState('');
@@ -58,6 +63,13 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
   const marcasFiltradas = (marcasData?.todasMarcas || []).filter((m: any) => coincideBusqueda({ codigo: m.codMarca, nombre: m.desMarca }, campoMarca, busquedaMarca));
   const modelosFiltrados = (modelosData?.todosModelos || []).filter((m: any) => coincideBusqueda({ codigo: m.codModelo, nombre: m.desModelo, marca: m.codMarca?.desMarca }, campoModelo, busquedaModelo));
 
+  const totalPaginasMarca = Math.max(1, Math.ceil(marcasFiltradas.length / ITEMS_POR_PAGINA));
+  const totalPaginasModelo = Math.max(1, Math.ceil(modelosFiltrados.length / MODELOS_POR_PAGINA));
+  const paginaMarcaSegura = Math.min(paginaMarca, totalPaginasMarca);
+  const paginaModeloSegura = Math.min(paginaModelo, totalPaginasModelo);
+  const marcasPaginadas = marcasFiltradas.slice((paginaMarcaSegura - 1) * ITEMS_POR_PAGINA, paginaMarcaSegura * ITEMS_POR_PAGINA);
+  const modelosPaginados = modelosFiltrados.slice((paginaModeloSegura - 1) * MODELOS_POR_PAGINA, paginaModeloSegura * MODELOS_POR_PAGINA);
+
   if (loading) return <div className="loading">Cargando...</div>;
   if (error) return <div className="error">Error: {error.message}</div>;
 
@@ -86,14 +98,13 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
           title=""
           toolbar={
             <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
-              <BuscadorInteligente valor={busquedaMarca} onCambio={v => { setBusquedaMarca(v); }} placeholder="Buscar..." campo={campoMarca} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoMarca(v); setBusquedaMarca(''); }} />
+              <BuscadorInteligente valor={busquedaMarca} onCambio={v => { setBusquedaMarca(v); setPaginaMarca(1); }} placeholder="Buscar..." campo={campoMarca} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Nombre" }]} onCampo={v => { setCampoMarca(v); setPaginaMarca(1); setBusquedaMarca(''); }} />
               
               <span>{marcasFiltradas.length} de {marcasData?.todasMarcas?.length || 0} registros</span>
             </div>
           }
           actions={puedeCrearMarca ? [{
             label: 'Nueva Marca',
-            icon: '+',
             variant: 'primary' as const,
             onClick: () => {
               setEditandoMarca(null);
@@ -120,7 +131,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
                   </tr>
                 )}
 
-                {marcasFiltradas.map((m: any) => (
+                {marcasPaginadas.map((m: any) => (
                   <tr key={m.codMarca}>
                     <td><strong>#{m.codMarca}</strong></td>
                     <td>{m.desMarca}</td>
@@ -170,6 +181,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
               </tbody>
             </table>
           </div>
+          <PaginationBar paginaActual={paginaMarcaSegura} totalPaginas={totalPaginasMarca} totalRegistros={marcasFiltradas.length} mostrando={marcasPaginadas.length} etiqueta="marcas" onPageChange={setPaginaMarca} siempreVisible />
         </PageLayout>
       )}
 
@@ -179,14 +191,13 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
           title=""
           toolbar={
             <div style={{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}}>
-              <BuscadorInteligente valor={busquedaModelo} onCambio={v => { setBusquedaModelo(v); }} placeholder="Buscar..." campo={campoModelo} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Modelo" }, { value: "marca", label: "Marca" }]} onCampo={v => { setCampoModelo(v); setBusquedaModelo(''); }} />
+              <BuscadorInteligente valor={busquedaModelo} onCambio={v => { setBusquedaModelo(v); setPaginaModelo(1); }} placeholder="Buscar..." campo={campoModelo} criterios={[{ value: "todos", label: "Todos" }, { value: "codigo", label: "Código" }, { value: "nombre", label: "Modelo" }, { value: "marca", label: "Marca" }]} onCampo={v => { setCampoModelo(v); setPaginaModelo(1); setBusquedaModelo(''); }} />
               
               <span>{modelosFiltrados.length} de {modelosData?.todosModelos?.length || 0} registros</span>
             </div>
           }
           actions={puedeCrearModelo ? [{
             label: 'Nuevo Modelo',
-            icon: '+',
             variant: 'primary' as const,
             onClick: () => setShowModeloModal(true)
           }] : []}
@@ -209,7 +220,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
                   </tr>
                 )}
 
-                {modelosFiltrados.map((m: any) => (
+                {modelosPaginados.map((m: any) => (
                   <tr key={m.codModelo}>
                     <td><strong>#{m.codModelo}</strong></td>
                     <td>{m.desModelo}</td>
@@ -219,6 +230,7 @@ export default function Marcas({ embedded }: { embedded?: boolean } = {}) {
               </tbody>
             </table>
           </div>
+          <PaginationBar paginaActual={paginaModeloSegura} totalPaginas={totalPaginasModelo} totalRegistros={modelosFiltrados.length} mostrando={modelosPaginados.length} etiqueta="modelos" onPageChange={setPaginaModelo} siempreVisible />
         </PageLayout>
       )}
       {showMarcaModal && (

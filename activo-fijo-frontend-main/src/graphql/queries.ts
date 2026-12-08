@@ -359,8 +359,8 @@ export const GET_CATALOGOS_ACTIVOS = gql`
 // ==================== PAGINATED QUERIES ====================
 
 export const GET_ACTIVOS_PAGINADOS = gql`
-  query GetActivosPaginados($limit: Int, $offset: Int, $search: String, $nrosActivos: [Int], $soloActivos: Boolean, $soloAprobados: Boolean, $soloPendientes: Boolean) {
-    todosActivosPaginados(limit: $limit, offset: $offset, search: $search, nrosActivos: $nrosActivos, soloActivos: $soloActivos, soloAprobados: $soloAprobados, soloPendientes: $soloPendientes) {
+  query GetActivosPaginados($limit: Int, $offset: Int, $search: String, $nrosActivos: [Int], $soloActivos: Boolean, $soloAprobados: Boolean, $soloPendientes: Boolean, $fecha: Date) {
+    todosActivosPaginados(limit: $limit, offset: $offset, search: $search, nrosActivos: $nrosActivos, soloActivos: $soloActivos, soloAprobados: $soloAprobados, soloPendientes: $soloPendientes, fecha: $fecha) {
       totalCount
       results {
         nroActivo

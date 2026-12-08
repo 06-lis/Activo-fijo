@@ -271,7 +271,6 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
       actions={[
         ...(puedeCrear && selectedGrupoId ? [{
           label: 'Nuevo Atributo',
-          icon: '+',
           variant: 'primary' as const,
           onClick: () => { setEditAtribObj(null); setAtribDes(''); setShowAtribModal(true); }
         }] : []),
@@ -340,7 +339,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
                     setShowAtribModal(true);
                   }}
                 >
-                  + Nuevo Atributo
+                  Nuevo Atributo
                 </button>
               )}
             </div>
@@ -434,7 +433,7 @@ export default function Atributos({ embedded }: { embedded?: boolean } = {}) {
                       setShowOptionModal(true);
                     }}
                   >
-                    + Nueva Opción
+                    Nueva Opción
                   </button>
                 </div>
               )}

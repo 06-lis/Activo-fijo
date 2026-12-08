@@ -16,7 +16,6 @@ function getOfficeFullCode(ofic: any): string {
 function getOfficeUnifiedCode(ofic: any): string {
   return getOfficeFullCode(ofic);
 }
-
 const GET_INGRESOS = gql`
   query IngresosPaginados(
     $limit: Int!, $offset: Int!, $search: String, $anio: Int,
@@ -444,26 +443,10 @@ export default function Ingresos() {
                   cursor: 'pointer',
                 }}
               >
-                + Nuevo
+                Nuevo
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => refetch()}
-              style={{
-                height: '40px',
-                padding: '0 14px',
-                background: '#ffffff',
-                color: '#334155',
-                border: '1px solid #cbd5e1',
-                borderRadius: '4px',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              ↺ Actualizar
-            </button>
+
           </div>
         </div>
       }
@@ -518,7 +501,7 @@ export default function Ingresos() {
                     <td className="max-w-[200px] truncate" title={i.glosa}>{i.glosa || '-'}</td>
                    <td>{i.codProv?.codProv ?? '-'}</td>
 
-                
+
 <td>
   {i.codOficDest
     ? `${getOfficeUnifiedCode(i.codOficDest)}${i.codOficDest.desDpto ? ` ${i.codOficDest.desDpto}` : ''}`
@@ -634,7 +617,7 @@ export default function Ingresos() {
                     </select>
                   </div>
                 )}
-                
+
                 <div className="form-group">
                   <label>Oficina Destino (Nivel 3) *</label>
                   <div className="autocomplete-container">
@@ -755,7 +738,7 @@ export default function Ingresos() {
                     <div className="form-group">
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <label className="mb-0">Nro. Factura</label>
-                        <span 
+                        <span
                           className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
                           title="Opcional. Número de la factura comercial asociada a la adquisición."
                         >
@@ -771,7 +754,7 @@ export default function Ingresos() {
                     <div className="form-group">
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <label className="mb-0">Nro. Egreso</label>
-                        <span 
+                        <span
                           className="cursor-help text-blue-400 hover:text-blue-300 font-bold font-mono text-[10px] select-none bg-blue-500/10 border border-blue-500/20 w-4 h-4 rounded-full flex items-center justify-center transition-all"
                           title="Opcional. Número de comprobante de egreso de caja/banco si aplica."
                         >

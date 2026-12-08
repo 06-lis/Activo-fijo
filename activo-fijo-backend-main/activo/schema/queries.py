@@ -239,7 +239,8 @@ class Query(graphene.ObjectType):
         nros_activos=graphene.List(graphene.Int),
         solo_activos=graphene.Boolean(default_value=True),
         solo_aprobados=graphene.Boolean(default_value=False),
-        solo_pendientes=graphene.Boolean(default_value=False)
+        solo_pendientes=graphene.Boolean(default_value=False),
+        fecha=graphene.Date()
     )
 
     todos_inmuebles = graphene.List(InInmuebleType, search=graphene.String())
@@ -905,7 +906,7 @@ class Query(graphene.ObjectType):
  
     def resolve_todos_activos_paginados(
         root, info, limit=15, offset=0, search=None, nros_activos=None,
-        solo_activos=True, solo_aprobados=False, solo_pendientes=False
+        solo_activos=True, solo_aprobados=False, solo_pendientes=False, fecha=None
     ):
         qs = in_activo.objects.select_related(
             'cod_gest', 'cod_grupo', 'cod_unidad', 'cod_marca',
@@ -919,6 +920,8 @@ class Query(graphene.ObjectType):
             qs = qs.filter(estado_registro='APROBADO')
         if solo_pendientes:
             qs = qs.filter(estado_registro='ELABORADO')
+        if fecha is not None:
+            qs = qs.filter(fec_adqui=fecha)
         if search:
             from django.db.models import Q
             q_obj = (

@@ -339,7 +339,7 @@ export default function Grupos() {
 
     {puedeCrear && (
       <button
-        className="btn btn-primary"
+        className="action-btn action-btn-primary catalog-new-btn"
         onClick={() => {
           setEditId(null);
           setForm({
@@ -354,7 +354,7 @@ export default function Grupos() {
           setShowModal(true);
         }}
       >
-        + Nuevo
+        Nuevo
       </button>
     )}
   </div>
