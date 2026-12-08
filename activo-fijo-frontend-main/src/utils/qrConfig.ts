@@ -1,17 +1,32 @@
-// Configuración centralizada de URLs para Códigos QR escaneables públicamente
-export const PUBLIC_TUNNEL_URL = 'https://resume-convenience-greetings-ports.trycloudflare.com';
+// Configuración centralizada de URLs para Códigos QR escaneables desde dispositivos móviles
+export const PUBLIC_TUNNEL_URL: string = '';
+
+let detectedRecommendedUrl = '';
+
+if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
+  fetch('/api/qr-config/', { credentials: 'include' })
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => {
+      if (data?.recommended_url && typeof data.recommended_url === 'string') {
+        detectedRecommendedUrl = data.recommended_url.replace(/\/+$/, '');
+      }
+    })
+    .catch(() => {
+      // Ignorar si aún no responde el backend al iniciar
+    });
+}
 
 export function getQrBaseUrl(): string {
-  // 1. Variable de entorno opcional
+  // 1. Variable de entorno explícita
   const envUrl = process.env.REACT_APP_QR_BASE_URL?.trim();
   if (envUrl) return envUrl.replace(/\/+$/, '');
 
-  // 2. En producción, usar siempre el dominio real de despliegue (sin túneles temporales)
+  // 2. En producción, usar siempre el dominio real de despliegue
   if (process.env.NODE_ENV === 'production' && typeof window !== 'undefined') {
     return window.location.origin;
   }
 
-  // 2. Si PUBLIC_TUNNEL_URL está configurado con un túnel HTTPS público activo, priorizarlo para que los celulares y lectores externos puedan entrar desde cualquier red
+  // 3. Si PUBLIC_TUNNEL_URL fue inyectado por el túnel local activo
   if (
     PUBLIC_TUNNEL_URL &&
     PUBLIC_TUNNEL_URL.startsWith('https://') &&
@@ -20,25 +35,26 @@ export function getQrBaseUrl(): string {
     return PUBLIC_TUNNEL_URL.replace(/\/+$/, '');
   }
 
-  // 3. Si ya estamos navegando en el navegador mediante HTTPS o túnel
+  // 4. Si ya estamos navegando mediante HTTPS, túnel o IP de red local
   if (typeof window !== 'undefined') {
     if (
       window.location.protocol === 'https:' ||
-      window.location.hostname.includes('trycloudflare.com') ||
-      window.location.hostname.includes('loca.lt')
+      (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
     ) {
       return window.location.origin;
     }
   }
 
-  // 4. Si estamos navegando directamente con la IP de red local o un dominio distinto a localhost
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    const port = window.location.port ? `:${window.location.port}` : '';
-    return `${window.location.protocol}//${window.location.hostname}${port}`;
+  // 5. URL detectada dinámicamente por el backend (/api/qr-config/: túnel activo o IP Wi-Fi de esta PC)
+  if (detectedRecommendedUrl) {
+    return detectedRecommendedUrl;
   }
 
-  // 5. Fallback a la IP de red local actual detectada
-  return 'http://192.168.0.105:3000';
+  // 6. Fallback limpio al origen actual
+  if (typeof window !== 'undefined') {
+    return window.location.origin;
+  }
+  return 'http://localhost:3000';
 }
 
 export function getAssetQrUrl(codActivo: string): string {

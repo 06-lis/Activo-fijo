@@ -142,6 +142,30 @@ CSRF_TRUSTED_ORIGINS = [
     if o.strip()
 ]
 
+if DEBUG:
+    import socket
+    _local_ips = {"127.0.0.1"}
+    try:
+        for _ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if _ip and not _ip.startswith("127."):
+                _local_ips.add(_ip)
+    except Exception:
+        pass
+    try:
+        _s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        _s.connect(("8.8.8.8", 80))
+        _local_ips.add(_s.getsockname()[0])
+        _s.close()
+    except Exception:
+        pass
+    for _ip in _local_ips:
+        if _ip not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_ip)
+        for _port in (3000, 8000):
+            _origin = f"http://{_ip}:{_port}"
+            if _origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(_origin)
+
 # Archivos de Medios (Subidas) — fuera de la carpeta del código fuente
 MEDIA_URL = '/media/'
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", str(BASE_DIR.parent / "activo_fijo_media")))

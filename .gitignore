@@ -27,8 +27,10 @@ activo-fijo-infraestructura/
 *.vbs
 *.jsonl
 *.txt
-!comandos_activo_fijo.txt
 !requirements.txt
+*.bat
+iniciar_tunel.py
+desktop.ini
 pdf_docs/
 uagrm_info/
 all_docs.json
