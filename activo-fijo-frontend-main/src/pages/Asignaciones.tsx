@@ -1437,7 +1437,8 @@ const [printMode, setPrintMode] = useState<'qr' | 'barcode'>('qr');
             width: 100% !important;
             display: block !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 10mm 12mm !important;
+            box-sizing: border-box !important;
             background: transparent !important;
           }
           .print-label {
@@ -1701,7 +1702,7 @@ function FormularioOficialUAGRMModal({
     body * { visibility: hidden !important; }
           @page {
             size: A4 portrait;
-            margin: 10mm 12mm;
+            margin: 0;
           }
           body * {
             visibility: hidden !important;
@@ -1716,7 +1717,8 @@ function FormularioOficialUAGRMModal({
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 10mm 12mm !important;
+            box-sizing: border-box !important;
             box-shadow: none !important;
             border: none !important;
             background: white !important;

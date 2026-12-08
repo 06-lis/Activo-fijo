@@ -325,7 +325,7 @@ export default function Proveedores() {
                         <td colSpan={8} style={{ padding: '1.25rem 2rem', borderLeft: '4px solid #3b82f6' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                             <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#1e3a8a' }}>
-                              👤 Personas de Contacto de: {p.nombre}
+                              Personas de Contacto de: {p.nombre}
                             </h4>
                             {puedeCrear && (
                               <button
@@ -404,14 +404,22 @@ export default function Proveedores() {
       {/* ==================== MODAL: PROVEEDOR ==================== */}
       {showProvModal && (
         <div className="modal-overlay">
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{editandoProv ? 'Editar Proveedor' : 'Nuevo Proveedor'}</h2>
-            <div className="form-grid">
+          <div className="modal" style={{ maxWidth: '580px' }} onClick={e => e.stopPropagation()}>
+            <div className="modal-title">
+              <span>{editandoProv ? 'Editar Proveedor' : 'Nuevo Proveedor'}</span>
+              <button className="modal-close" onClick={() => setShowProvModal(false)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p style={{ margin: '0 0 0.85rem', fontSize: '0.82rem', color: '#64748b' }}>
+                Complete los datos fiscales y de ubicación del proveedor.
+              </p>
+              <div className="form-grid">
               <div className="form-group form-group-full">
-                <label>Nombre *</label>
+                <label>Nombre / Razón Social *</label>
                 <input
                   type="text"
                   maxLength={45}
+                  placeholder="Ej. Distribuidora Santa Cruz S.R.L."
                   value={provForm.nombre}
                   onChange={e => setProvForm({ ...provForm, nombre: e.target.value })}
                 />
@@ -419,11 +427,12 @@ export default function Proveedores() {
               <div className="form-group">
                 <label>
                   RUC / NIT
-                  <span className="text-blue-500 cursor-help ml-1" title="Número de Registro Único de Contribuyentes o Número de Identificación Tributaria del proveedor.">🛈</span>
+                  <span style={{ color: '#2563eb', cursor: 'help', marginLeft: '4px' }} title="Número de Registro Único de Contribuyentes o Número de Identificación Tributaria del proveedor.">🛈</span>
                 </label>
                 <input
                   type="text"
                   maxLength={12}
+                  placeholder="Ej. 1020304021"
                   value={provForm.ruc}
                   onChange={e => setProvForm({ ...provForm, ruc: e.target.value })}
                 />
@@ -433,6 +442,7 @@ export default function Proveedores() {
                 <input
                   type="text"
                   maxLength={12}
+                  placeholder="Ej. 3-3456789 / 70012345"
                   value={provForm.telefono}
                   onChange={e => setProvForm({ ...provForm, telefono: e.target.value })}
                 />
@@ -440,26 +450,29 @@ export default function Proveedores() {
               <div className="form-group">
                 <label>
                   Ciudad
-                  <span className="text-blue-500 cursor-help ml-1" title="Ciudad base o departamento de la sucursal del proveedor.">🛈</span>
+                  <span style={{ color: '#2563eb', cursor: 'help', marginLeft: '4px' }} title="Ciudad base o departamento de la sucursal del proveedor.">🛈</span>
                 </label>
                 <input
                   type="text"
                   maxLength={25}
+                  placeholder="Ej. Santa Cruz"
                   value={provForm.ciudad}
                   onChange={e => setProvForm({ ...provForm, ciudad: e.target.value })}
                 />
               </div>
-              <div className="form-group form-group-full">
+              <div className="form-group">
                 <label>Dirección</label>
                 <input
                   type="text"
                   maxLength={40}
+                  placeholder="Ej. Av. Busch #123"
                   value={provForm.direccion}
                   onChange={e => setProvForm({ ...provForm, direccion: e.target.value })}
                 />
               </div>
+              </div>
             </div>
-            <div className="modal-actions" style={{ marginTop: '1.5rem' }}>
+            <div className="modal-actions">
               <button className="btn btn-secondary" onClick={() => setShowProvModal(false)}>Cancelar</button>
               <button className="btn btn-primary" onClick={handleSubmitProv}>Guardar</button>
             </div>
@@ -471,8 +484,12 @@ export default function Proveedores() {
       {showContModal && (
         <div className="modal-overlay">
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h2 className="modal-title">{editandoCont ? 'Editar Persona de Contacto' : 'Nueva Persona de Contacto'}</h2>
-            <div className="form-grid">
+            <div className="modal-title">
+              <span>{editandoCont ? 'Editar Persona de Contacto' : 'Nueva Persona de Contacto'}</span>
+              <button className="modal-close" onClick={() => setShowContModal(false)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="form-grid">
               <div className="form-group form-group-full">
                 <label>Nombre del Contacto *</label>
                 <input
@@ -529,8 +546,9 @@ export default function Proveedores() {
                   onChange={e => setContForm({ ...contForm, telefono: e.target.value })}
                 />
               </div>
+              </div>
             </div>
-            <div className="modal-actions" style={{ marginTop: '1.5rem' }}>
+            <div className="modal-actions">
               <button className="btn btn-secondary" onClick={() => setShowContModal(false)}>Cancelar</button>
               <button className="btn btn-primary" onClick={handleSubmitCont}>Guardar Contacto</button>
             </div>

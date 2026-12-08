@@ -160,8 +160,8 @@ const GrupoFila = ({
         <td>{grupo.codigoContable || '-'}</td>
         <td><span className={`badge ${grupo.aB === 'A' ? 'badge-success' : 'badge-danger'}`}>{grupo.aB === 'A' ? 'Activo' : 'Baja'}</span></td>
         <td>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            {puedeEditar && <button className="btn btn-secondary btn-sm" onClick={() => onEditar(grupo)}>Editar</button>}
+          <div className="btn-group">
+            {puedeEditar && <button className="btn btn-warning btn-sm" onClick={() => onEditar(grupo)}>Editar</button>}
             {puedeEliminar && <button className="btn btn-danger btn-sm" onClick={() => onEliminar(grupo.codGrupo)}>Eliminar</button>}
           </div>
         </td>

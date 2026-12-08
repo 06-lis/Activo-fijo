@@ -1308,7 +1308,7 @@ export default function Bajas() {
             @media print {
               @page {
                 size: A4 portrait;
-                margin: 10mm 12mm;
+                margin: 0;
               }
               body * {
                 visibility: hidden !important;
@@ -1323,7 +1323,8 @@ export default function Bajas() {
                 width: 100% !important;
                 max-width: 100% !important;
                 margin: 0 !important;
-                padding: 0 !important;
+                padding: 10mm 12mm !important;
+                box-sizing: border-box !important;
                 box-shadow: none !important;
                 border: none !important;
                 background: white !important;

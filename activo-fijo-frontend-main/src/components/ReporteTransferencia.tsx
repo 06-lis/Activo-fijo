@@ -299,7 +299,7 @@ export default function ReporteTransferencia({
         @media print {
           @page {
             size: letter portrait;
-            margin: 12mm;
+            margin: 0;
           }
 
           body > *:not(#reporte-transferencia-modal) {
@@ -315,7 +315,8 @@ export default function ReporteTransferencia({
 
           #reporte-transferencia-modal {
             position: static !important;
-            padding: 0 !important;
+            padding: 12mm !important;
+            box-sizing: border-box !important;
             overflow: visible !important;
             background: white !important;
           }
@@ -324,7 +325,8 @@ export default function ReporteTransferencia({
             width: 100% !important;
             max-width: none !important;
             min-height: 0 !important;
-            padding: 0 !important;
+            padding: 12mm !important;
+            box-sizing: border-box !important;
             margin: 0 !important;
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;

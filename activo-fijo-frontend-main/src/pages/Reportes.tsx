@@ -2335,7 +2335,7 @@ export default function Reportes() {
             </div>
             {puedeExportar && (
               <div className="report-actions no-print">
-                <button className="btn btn-secondary" onClick={handlePrint}>
+                <button className="btn btn-primary" onClick={handlePrint}>
                   Imprimir Reporte
                 </button>
                 <button className="btn btn-success" onClick={() => exportarExcel(selectedReport)} disabled={exportandoXlsx}>

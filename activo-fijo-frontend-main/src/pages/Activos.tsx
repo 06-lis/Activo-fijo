@@ -2488,7 +2488,7 @@ function LabelModal({ activo, onClose }: { activo: any; onClose: () => void }) {
             style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '0.8rem', padding: '8px' }}
             onClick={() => window.print()}
           >
-            🖨️ Imprimir
+            Imprimir
           </button>
           <button
             className="btn btn-secondary"

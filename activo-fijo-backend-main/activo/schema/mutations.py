@@ -2621,12 +2621,19 @@ class TokenAuth(graphene.Mutation):
 
     def mutate(self, info, username, password, captcha):
         try:
-            user = in_usuario.objects.get(correo=username, estado='ACTIVO')
+            user = in_usuario.objects.get(correo=username)
         except in_usuario.DoesNotExist:
-            raise Exception("Credenciales incorrectas o usuario inactivo")
+            raise Exception("Credenciales incorrectas")
 
         if not user.check_password(password):
             raise Exception("Credenciales incorrectas")
+
+        if user.estado == 'INACTIVO':
+            raise Exception("Tu cuenta se encuentra inactiva. Contacta al administrador.")
+        if user.estado == 'BLOQUEADO':
+            raise Exception("Tu cuenta se encuentra bloqueada. Contacta al administrador.")
+        if user.estado != 'ACTIVO':
+            raise Exception("Tu cuenta no está habilitada para iniciar sesión.")
 
         from .auth_helper import generate_token
 
@@ -2679,9 +2686,16 @@ class VerifyOtp(graphene.Mutation):
             raise Exception("Token temporal inválido o expirado")
 
         try:
-            user = in_usuario.objects.get(pk=user_id, estado='ACTIVO')
+            user = in_usuario.objects.get(pk=user_id)
         except in_usuario.DoesNotExist:
-            raise Exception("Usuario no encontrado o inactivo")
+            raise Exception("Usuario no encontrado")
+
+        if user.estado == 'INACTIVO':
+            raise Exception("Tu cuenta se encuentra inactiva. Contacta al administrador.")
+        if user.estado == 'BLOQUEADO':
+            raise Exception("Tu cuenta se encuentra bloqueada. Contacta al administrador.")
+        if user.estado != 'ACTIVO':
+            raise Exception("Tu cuenta no está habilitada para iniciar sesión.")
 
         if not user.otp_secret:
             raise Exception("El doble factor no está configurado para este usuario")

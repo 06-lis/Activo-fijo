@@ -68,7 +68,7 @@ export default function MiCuenta() {
       await activar2FA({
         variables: { code: verificationCode }
       });
-      alert('✅ Autenticación en Dos Pasos (2FA) activada correctamente.');
+      alert('Autenticación en Dos Pasos (2FA) activada correctamente.');
       setPreConfig(null);
       setVerificationCode('');
       refetch();
@@ -85,7 +85,7 @@ export default function MiCuenta() {
     }
     try {
       await desactivar2FA();
-      alert('✅ Autenticación en Dos Pasos (2FA) desactivada correctamente.');
+      alert('Autenticación en Dos Pasos (2FA) desactivada correctamente.');
       refetch();
     } catch (e: any) {
       alert('Error: ' + e.message);
@@ -126,7 +126,9 @@ export default function MiCuenta() {
             <div className="panel-header">Información Personal</div>
             <div className="panel-body">
               <div className="profile-avatar">
-                {emp ? `${emp.nombre[0]}${emp.apellido[0]}` : infoUser?.correo[0].toUpperCase()}
+                {emp
+                  ? `${emp.nombre?.[0] || ''}${emp.apellido?.[0] || ''}`.toUpperCase() || 'U'
+                  : (infoUser?.correo?.[0] || 'U').toUpperCase()}
               </div>
               <h2 className="profile-name">
                 {emp ? `${emp.nombre} ${emp.apellido}` : 'Usuario Registrado'}
@@ -158,7 +160,7 @@ export default function MiCuenta() {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                           {data.oficinasACargo.map((o: any) => (
                             <span key={o.codOfic} style={{ background: 'var(--blue-pale)', color: 'var(--blue)', fontSize: '0.75rem', padding: '4px 8px', borderRadius: '6px', fontWeight: 600 }}>
-                              🏢 {o.desDpto}
+                              {o.desDpto}
                             </span>
                           ))}
                         </div>

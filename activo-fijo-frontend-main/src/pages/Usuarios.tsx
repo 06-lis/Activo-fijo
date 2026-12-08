@@ -724,7 +724,7 @@ export default function Usuarios() {
                           </button>
                         )}
                         <button
-                          className="btn btn-info btn-sm"
+                          className="btn btn-primary btn-sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             setUsuarioSeleccionado(u);

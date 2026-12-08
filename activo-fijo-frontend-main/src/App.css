@@ -889,6 +889,22 @@ tbody td:last-child { border-right: none; }
 
 .modal-body { padding: 12px 14px; flex: 1; }
 
+.modal > .form-grid,
+.modal > .form-group,
+.modal > p {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.modal > .modal-title + .form-grid,
+.modal > .modal-title + .form-group,
+.modal > .modal-title + p {
+  padding-top: 12px;
+}
+.modal > .form-grid:has(+ .modal-actions),
+.modal > .form-group:has(+ .modal-actions) {
+  padding-bottom: 12px;
+}
+
 .modal-actions {
   display: flex;
   gap: 6px;
@@ -1169,8 +1185,9 @@ tbody td:last-child { border-right: none; }
    PRINT
    ═══════════════════════════════════════════════════════════════ */
 @media print {
+  @page { margin: 0; }
   .sidebar, .topbar, .action-panel, .page-nav-bar { display: none !important; }
-  .main-content { padding: 0; }
+  .main-content { padding: 10mm; }
   .app-layout { display: block; }
   .page-card { border: none; box-shadow: none; }
 }
