@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, gql } from '@apollo/client';
+import PageLayout from '../components/ui/PageLayout';
 import { useAuth } from '../context/AuthContext';
 import { agruparActivosPorRango } from '../utils/agruparActivos';
 import { ensureCsrfCookie } from '../utils/csrf';
@@ -1680,27 +1681,30 @@ export default function Reportes() {
   }
 
   return (
+    <PageLayout
+      title="Reportes y Consultas"
+      subtitle="Generación, consulta y exportación de inventarios y reportes oficiales del sistema"
+    >
     <div className="reportes-page-wrapper">
       {/* Estilos CSS Inline dinámicos e inyecciones para impresión */}
       <style dangerouslySetInnerHTML={{ __html: `
         .reportes-page-wrapper {
           display: block;
           width: 100%;
-          min-height: calc(100vh - 100px);
         }
 
         .reportes-main {
           width: 100%;
           display: flex;
           flex-direction: column;
-          gap: 1.25rem;
+          gap: 1rem;
         }
 
         .report-content-card {
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-          padding: 1.5rem 1.75rem;
+          background: transparent;
+          border-radius: 0;
+          box-shadow: none;
+          padding: 0.25rem 0;
         }
 
         .report-header-panel {
@@ -1777,6 +1781,11 @@ export default function Reportes() {
           font-size: 0.88rem !important;
           padding: 0.65rem 0.85rem !important;
           line-height: 1.4 !important;
+        }
+
+        .reportes-main table td:last-child,
+        .reportes-main table td:nth-last-child(2) {
+          white-space: nowrap !important;
         }
 
         .report-actions {
@@ -2158,7 +2167,7 @@ export default function Reportes() {
             box-shadow: none !important;
           }
 
-          .navbar, .reportes-sidebar, .report-filters-grid, .report-actions, .no-print {
+          .navbar, .page-header, .tabs, .reportes-sidebar, .report-filters-grid, .report-actions, .no-print {
             display: none !important;
           }
 
@@ -2301,6 +2310,26 @@ export default function Reportes() {
         }
       ` }} />
 
+      {/* PESTAÑAS ESTILO OTROS CATÁLOGOS (NO SE IMPRIMEN) */}
+      <div className="tabs no-print" style={{ marginBottom: '16px', flexWrap: 'wrap' }}>
+        {[
+          { id: 'inventario', label: 'Inventario General' },
+          { id: 'asignacion', label: 'Asignación por Oficina' },
+          { id: 'transferencia', label: 'Historial Transferencias' },
+          { id: 'bajas', label: 'Bajas de Activos' },
+        ].map(tab => (
+          <button
+            key={tab.id}
+            type="button"
+            style={{ flex: 1, textAlign: 'center' }}
+            onClick={() => setSelectedReport(tab.id as any)}
+            className={`tab-btn ${selectedReport === tab.id ? 'active' : ''}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* CONTENIDO PRINCIPAL A PANTALLA COMPLETA */}
       <div className="reportes-main">
         {/* CABECERA FORMAL PARA LA IMPRESIÓN */}
@@ -2316,25 +2345,6 @@ export default function Reportes() {
         </div>
 
         <div className="report-content-card">
-          {/* PESTAÑAS HORIZONTALES DE REPORTES (NO SE IMPRIMEN) */}
-          <div className="report-tabs-bar no-print">
-            {[
-              { id: 'inventario', label: 'Inventario General' },
-              { id: 'asignacion', label: 'Asignación por Oficina' },
-              { id: 'transferencia', label: 'Historial Transferencias' },
-              { id: 'bajas', label: 'Bajas de Activos' },
-            ].map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`report-tab-btn ${selectedReport === tab.id ? 'active' : ''}`}
-                onClick={() => setSelectedReport(tab.id as any)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
           {/* PANEL DE TITULO E IMPRESIÓN / EXPORTACIÓN */}
           <div className="report-header-panel">
             <div className="report-header-title">
@@ -2410,6 +2420,7 @@ export default function Reportes() {
         </div>
       )}
     </div>
+    </PageLayout>
   );
 }
 
