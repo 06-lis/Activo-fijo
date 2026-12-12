@@ -23,6 +23,8 @@ activo-fijo-backend/
 activo-fijo-frontend/
 activo-fijo-infraestructura/
 *.docx
+!Documento/
+!Documento/*.docx
 ~$*.docx
 *.vbs
 *.jsonl
