@@ -17,9 +17,8 @@ export default function MisActivos() {
   const porPagina = 8;
   const { user } = useAuth();
   const navigate = useNavigate();
-  const puedeReportar = user?.esAdmin || (user?.permisos?.includes('reportar_incidencia') ?? false);
 
-  const { data, loading, error, refetch } = useQuery(MIS_ACTIVOS, {
+  const { data, loading, error } = useQuery(MIS_ACTIVOS, {
     variables: { email: user?.email },
     fetchPolicy: 'cache-and-network',
   });
@@ -55,9 +54,6 @@ export default function MisActivos() {
     <PageLayout
       title="Mis Activos"
       subtitle={`Activos bajo tu custodia · ${user?.email}`}
-      actions={[
-        ...(puedeReportar ? [{ label: 'Reportar Incidencia', icon: '', variant: 'primary' as const, onClick: () => {} }] : []),
-      ]}
     >
       {/* Tarjetas resumen */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>

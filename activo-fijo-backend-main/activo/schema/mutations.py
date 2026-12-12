@@ -3012,6 +3012,11 @@ class GuardarVehiculo(graphene.Mutation):
             raise Exception("No se puede editar un activo que se encuentra dado de baja.")
         from ..grupos_validacion import validar_activo, GRUPOS_VEHICULO
         validar_activo(nro_activo, GRUPOS_VEHICULO, 'vehículo')
+        for field in in_vehic._meta.concrete_fields:
+            max_len = getattr(field, 'max_length', None)
+            val = kwargs.get(field.name)
+            if max_len and isinstance(val, str):
+                kwargs[field.name] = val.strip()[:max_len]
         obj, created = in_vehic.objects.update_or_create(
             nro_activo_id=nro_activo,
             defaults=kwargs
